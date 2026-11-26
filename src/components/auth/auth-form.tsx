@@ -30,6 +30,7 @@ export function AuthForm({
   onSuccess,
   next,
   submitLabel,
+  inModal = false,
 }: {
   mode: Mode;
   onSuccess?: () => void;
@@ -37,6 +38,8 @@ export function AuthForm({
   next?: string;
   /** Overrides the button copy, e.g. a shorter label inside the dialog. */
   submitLabel?: string;
+  /** Modal mode never navigates: the caller resumes its pending action in place. */
+  inModal?: boolean;
 }) {
   const isSignUp = mode === "signup";
   const pending = useAuthStore((s) => s.pending);
@@ -84,9 +87,11 @@ export function AuthForm({
       // away — check-email is the honest "here is where a real one would wait"
       // stop (plan.md Phase 1B U3, D-093). `next` rides along so the
       // return-to-guarded-route contract survives the extra hop.
-      const params = new URLSearchParams({ email });
-      if (next) params.set("next", sanitizeNext(next));
-      router.push(`/auth/check-email?${params.toString()}`);
+      if (!inModal) {
+        const params = new URLSearchParams({ email });
+        if (next) params.set("next", sanitizeNext(next));
+        router.push(`/auth/check-email?${params.toString()}`);
+      }
       onSuccess?.();
       return;
     } else {
@@ -98,7 +103,7 @@ export function AuthForm({
       }
     }
 
-    if (next) router.push(sanitizeNext(next));
+    if (next && !inModal) router.push(sanitizeNext(next));
     onSuccess?.();
   }
 

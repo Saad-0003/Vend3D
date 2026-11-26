@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { FileDown } from "lucide-react";
 
@@ -42,6 +42,21 @@ export function DecalDropzone({
     setError(problem);
     onFile?.(problem ? null : file, problem ?? undefined);
   }
+
+  // Clipboard artwork is a first-class upload path; text fields keep their paste.
+  useEffect(() => {
+    function onPaste(event: ClipboardEvent) {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('input, textarea, [contenteditable="true"]')) return;
+      const file = Array.from(event.clipboardData?.files ?? []).find((f) => f.type.startsWith("image/"));
+      if (!file) return;
+      const problem = isDecalAccepted(file);
+      setError(problem);
+      if (!problem) onFile?.(file);
+    }
+    window.addEventListener("paste", onPaste);
+    return () => window.removeEventListener("paste", onPaste);
+  }, [onFile]);
 
   return (
     <div className={cn("flex flex-col gap-2", className)}>

@@ -8,6 +8,7 @@ import { Copy, ExternalLink, MoreHorizontal, Pencil, ShoppingBag, Trash2 } from 
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { useAuthAction } from "@/components/auth/auth-gate";
 import { Input } from "@/components/ui/input";
 import {
   DropdownMenu,
@@ -40,6 +41,7 @@ import { useDesignsStore, type SavedDesign } from "@/stores/designs-store";
  */
 export function DesignCard({ design, now }: { design: SavedDesign; now: number }) {
   const router = useRouter();
+  const run = useAuthAction();
   const [renaming, setRenaming] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [draft, setDraft] = useState(design.name);
@@ -179,7 +181,7 @@ export function DesignCard({ design, now }: { design: SavedDesign; now: number }
             <Link href={openHref}>Open in studio</Link>
           </Button>
           <Button
-            onClick={addToCart}
+            onClick={() => run(addToCart)}
             disabled={!config}
             aria-label={`Add ${design.name} to cart`}
             className="h-11 rounded-full bg-[var(--lime)] px-4 text-[var(--ink)] hover:bg-[var(--lime)]/90"

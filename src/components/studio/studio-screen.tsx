@@ -7,6 +7,7 @@ import { useReducedMotion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 
+import { useAuthAction } from "@/components/auth/auth-gate";
 import type { CanvasHandle } from "@/components/studio/three/product-canvas";
 import { useModelSource } from "@/components/studio/three/use-model-source";
 import { DetailsPanel } from "@/components/studio/studio-customization";
@@ -65,6 +66,7 @@ export function StudioScreen({ slug, catalog }: { slug: string; catalog: Product
 
 function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: Product[] }) {
   const router = useRouter();
+  const run = useAuthAction();
   const search = useSearchParams();
   const reduced = !!useReducedMotion();
   const store = useMemo(() => getConfiguratorStore(product), [product]);
@@ -151,6 +153,7 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const anchor = event.target instanceof Element ? event.target.closest("a[href]") : null;
       if (!(anchor instanceof HTMLAnchorElement)) return;
+      if (anchor.closest("[data-auth-modal]")) return;
       if (anchor.target && anchor.target !== "_self") return;
       if (anchor.hasAttribute("download")) return;
       const url = new URL(anchor.href, window.location.href);
@@ -288,7 +291,7 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
         <StudioSidebar
           product={product}
           configuration={configuration}
-          onChange={(next) => update(product, next)}
+          onChange={(next) => run(() => update(product, next))}
           decalUrl={decalUrl}
           onDecalChange={() => setDecalUrl(getDecalAsset(product.slug)?.url ?? null)}
           reduced={reduced}
@@ -301,8 +304,8 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
         quantity={quantity}
         totalCents={totalCents}
         onQuantity={setQuantity}
-        onAddToCart={handleAddToCart}
-        onSaveDesign={handleSaveDesign}
+        onAddToCart={() => run(handleAddToCart)}
+        onSaveDesign={(name) => run(() => handleSaveDesign(name))}
         saveOpen={saveOpen}
         onSaveOpenChange={handleSaveOpenChange}
       />

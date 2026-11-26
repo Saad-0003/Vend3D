@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 import { CheckoutProgress } from "@/components/checkout/checkout-progress";
+import { useAuthAction } from "@/components/auth/auth-gate";
 import { DetailsStep } from "@/components/checkout/details-step";
 import { OrderSummaryCard } from "@/components/checkout/order-summary-card";
 import { PaymentStep } from "@/components/checkout/payment-step";
@@ -34,6 +35,7 @@ const PLACE_ORDER_DELAY_MS = 1500;
  */
 export function CheckoutScreen() {
   const router = useRouter();
+  const run = useAuthAction();
   const reduced = useReducedMotion();
 
   const lines = useCartStore((s) => s.lines);
@@ -186,7 +188,7 @@ export function CheckoutScreen() {
                   card={card ?? { brand: "VISA", last4: "0000" }}
                   placing={placing}
                   onBack={() => goTo(1)}
-                  onPlaceOrder={handlePlaceOrder}
+                  onPlaceOrder={() => run(handlePlaceOrder)}
                   error={error}
                 />
               ) : null}

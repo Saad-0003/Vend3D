@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { CheckoutScreen } from "@/components/checkout/checkout-screen";
+import { CheckoutGate } from "@/components/checkout/checkout-gate";
 
 export const metadata: Metadata = {
   title: "Checkout",
@@ -13,5 +14,9 @@ export const metadata: Metadata = {
  * Phase 9 server action lands.
  */
 export default function CheckoutPage() {
-  return <CheckoutScreen />;
+  return (
+    <CheckoutGate>
+      <CheckoutScreen />
+    </CheckoutGate>
+  );
 }

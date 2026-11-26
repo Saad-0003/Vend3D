@@ -11,11 +11,8 @@ import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { ExtraConfig, ProductConfig } from "@/lib/products/config";
 import type { Configuration } from "@/lib/products/configuration";
-import {
-  clearDecalAsset,
-  rememberDecalAsset,
-  setDecalAsset,
-} from "@/lib/products/decal-assets";
+import { useAuthAction } from "@/components/auth/auth-gate";
+import { clearDecalAsset, rememberDecalAsset, setDecalAsset } from "@/lib/products/decal-assets";
 
 /**
  * The decal, options and details sections of the customization panel. Each one
@@ -37,6 +34,7 @@ export function DecalPanel({
   reduced: boolean;
 }) {
   const [error, setError] = useState<string | null>(null);
+  const run = useAuthAction();
   const zones = product.decal.zones;
   const settings = configuration.decal;
 
@@ -46,28 +44,32 @@ export function DecalPanel({
       return;
     }
     setError(null);
-    const name = file.name.slice(0, 80);
-    setDecalAsset(product.slug, { url: URL.createObjectURL(file), name, mime: file.type });
-    onChange({
-      ...configuration,
-      decal: {
-        name,
-        zone: zones[0]?.id ?? "",
-        scale: 1,
-        rotation: 0,
-        offsetX: 0,
-        offsetY: 0,
-        avoidSeams: true,
-      },
+    // The chosen File lives in this closure until sign-in succeeds, so the
+    // shopper never has to pick it again.
+    run(() => {
+      const name = file.name.slice(0, 80);
+      setDecalAsset(product.slug, { url: URL.createObjectURL(file), name, mime: file.type });
+      onChange({
+        ...configuration,
+        decal: {
+          name,
+          zone: zones[0]?.id ?? "",
+          scale: 1,
+          rotation: 0,
+          offsetX: 0,
+          offsetY: 0,
+          avoidSeams: true,
+        },
+      });
+      onDecalChange();
+      // Persist the bytes too: a cart line or saved design reopened after a
+      // reload must restore the artwork, not just its transform settings.
+      const reader = new FileReader();
+      reader.onload = () => {
+        rememberDecalAsset(product.slug, name, String(reader.result), file.type);
+      };
+      reader.readAsDataURL(file);
     });
-    onDecalChange();
-    // Persist the bytes too: a cart line or saved design reopened after a
-    // reload must restore the artwork, not just its transform settings.
-    const reader = new FileReader();
-    reader.onload = () => {
-      rememberDecalAsset(product.slug, name, String(reader.result), file.type);
-    };
-    reader.readAsDataURL(file);
   }
 
   function removeDecal() {
