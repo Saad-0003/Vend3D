@@ -11,7 +11,24 @@ import type { Page } from "@playwright/test";
  * Shared by the checkout spec and the legal spec, which needs to reach the
  * review step to assert its terms checkbox.
  */
+export async function seedAuth(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const user = {
+      id: "user-e2e",
+      email: "ayesha@example.com",
+      name: "Ayesha Khan",
+      role: "user",
+    };
+    localStorage.setItem("vend3d-auth-accounts", JSON.stringify([user]));
+    localStorage.setItem(
+      "vend3d-auth-user",
+      JSON.stringify({ ...user, expiresAt: Date.now() + 24 * 60 * 60 * 1000 }),
+    );
+  });
+}
+
 export async function seedCart(page: Page): Promise<void> {
+  await seedAuth(page);
   await page.addInitScript(() => {
     const line = {
       id: "line-e2e",

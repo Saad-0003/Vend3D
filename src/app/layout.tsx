@@ -6,6 +6,7 @@ import { OfflineNotice } from "@/components/system/offline-notice";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { SiteChrome } from "@/components/shared/site-chrome";
+import { ScrollToTop } from "@/components/shared/scroll-to-top";
 import { AuthGateProvider } from "@/components/auth/auth-gate";
 import "./globals.css";
 
@@ -50,6 +51,7 @@ export default function RootLayout({
         <ThemeProvider>
           <SmoothScroll>
             <AuthGateProvider>
+              <ScrollToTop />
               <a
                 href="#main"
               className="bg-glass text-foreground sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-100 focus:rounded-full focus:px-4 focus:py-2"

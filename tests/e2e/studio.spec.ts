@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { seedAuth } from "./seed-cart";
+
 /**
  * Studio completion: the load overlay, the reset confirmation, the
  * unsaved-changes guard and the fullscreen toggle, in both engines.
@@ -9,6 +11,11 @@ import { expect, test } from "@playwright/test";
  */
 
 test.describe("studio", () => {
+  // Custom design edits and add-to-cart are auth-gated; seed a signed-in demo user.
+  test.beforeEach(async ({ page }) => {
+    await seedAuth(page);
+  });
+
   test("shows determinate load progress, then hands over to the model", async ({ page }) => {
     test.slow();
 

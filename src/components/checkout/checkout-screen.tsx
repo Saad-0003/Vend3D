@@ -50,6 +50,8 @@ export function CheckoutScreen() {
   const [placing, setPlacing] = useState(false);
 
   const errorNonce = useRef(0);
+  /** Scroll/focus target for the currently mounted step. */
+  const stepRef = useRef<HTMLDivElement | null>(null);
   /** Set once an order is placed, so the empty-cart guard never fights the redirect. */
   const placedRef = useRef(false);
   /** One key per checkout attempt: a retry of the same submit must not double-order. */
@@ -75,6 +77,29 @@ export function CheckoutScreen() {
     setStep(next);
     setError(null);
   }
+
+  // Every step change (next, back, or a re-entry) opens at the top and moves
+  // focus to the new step's heading. AnimatePresence delays the new mount, so
+  // wait with rAF for the container carrying this step's marker.
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+    let frameId = 0;
+    let frames = 0;
+    function focusHeading() {
+      const node = stepRef.current;
+      if (node?.getAttribute("data-step") === String(step)) {
+        const heading = node.querySelector("h1, h2, h3") as HTMLElement | null;
+        if (heading) {
+          heading.tabIndex = -1;
+          heading.focus({ preventScroll: true });
+          return;
+        }
+      }
+      if (frames++ < 90) frameId = requestAnimationFrame(focusHeading);
+    }
+    frameId = requestAnimationFrame(focusHeading);
+    return () => cancelAnimationFrame(frameId);
+  }, [step, reduced]);
 
   function handleDetailsNext(values: DetailsValues) {
     setDetails(values);
@@ -137,6 +162,7 @@ export function CheckoutScreen() {
       // The repository wrote the order and cleared the cart atomically from
       // the UI's point of view; a storage failure cannot un-place the order.
       placedRef.current = true;
+      window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
       router.push(`/order/${record.id}`);
     } catch {
       fail("The order could not be placed. Nothing was charged — try again.");
@@ -166,6 +192,8 @@ export function CheckoutScreen() {
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={step}
+              ref={stepRef}
+              data-step={step}
               initial={reduced ? { opacity: 0 } : { opacity: 0, x: direction * 24 }}
               animate={{ opacity: 1, x: 0 }}
               exit={reduced ? { opacity: 0 } : { opacity: 0, x: direction * -24 }}
