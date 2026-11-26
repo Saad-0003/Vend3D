@@ -6,6 +6,7 @@ import Image from "next/image";
 import { ListOrdered, Printer } from "lucide-react";
 
 import { ConfirmationCheck } from "@/components/order/confirmation-check";
+import { PrintReceipt } from "@/components/order/print-receipt";
 import { OrderTimeline } from "@/components/order/order-timeline";
 import { PageShell } from "@/components/ui/page-shell";
 import { Button } from "@/components/ui/button";
@@ -50,6 +51,7 @@ export function OrderScreen({ id }: { id: string }) {
             <OrderProgress status={order.status} />
             <OrderSummary order={order} />
             <OrderActions />
+            <PrintReceipt order={order} />
           </>
         )}
       </div>
@@ -60,7 +62,7 @@ export function OrderScreen({ id }: { id: string }) {
 /** Centred confirmation: the drawn check, the serif line, the mono order number. */
 function OrderConfirmation({ order }: { order: OrderRecord }) {
   return (
-    <section aria-labelledby="order-confirmed" className="flex flex-col items-center gap-6 pt-4 text-center sm:pt-10">
+    <section data-print-hide aria-labelledby="order-confirmed" className="flex flex-col items-center gap-6 pt-4 text-center sm:pt-10">
       <ConfirmationCheck />
 
       <div className="flex flex-col gap-3">
@@ -88,6 +90,7 @@ function OrderConfirmation({ order }: { order: OrderRecord }) {
 function OrderProgress({ status }: { status: OrderRecord["status"] }) {
   return (
     <section
+      data-print-hide
       aria-labelledby="order-progress"
       className="flex flex-col gap-5 rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] p-6 [box-shadow:var(--inner-highlight)] sm:p-7"
     >
@@ -111,6 +114,7 @@ function OrderSummary({ order }: { order: OrderRecord }) {
 
   return (
     <section
+      data-print-hide
       aria-labelledby="order-summary"
       className="flex flex-col gap-6 rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] p-6 [box-shadow:var(--inner-highlight)] sm:p-7"
     >
@@ -237,7 +241,7 @@ function OrderSummary({ order }: { order: OrderRecord }) {
 /** Primary back to the shop; secondary to designs; receipt printing is optional. */
 function OrderActions() {
   return (
-    <div className="flex flex-col gap-4">
+    <div data-print-hide className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
         <Button asChild className="h-11 rounded-full bg-[var(--lime)] px-6 text-[15px] font-medium text-[var(--ink)] hover:bg-[var(--lime)]/90">
           <Link href="/shop">Back to shop</Link>

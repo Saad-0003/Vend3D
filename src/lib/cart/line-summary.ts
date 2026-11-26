@@ -1,7 +1,17 @@
 import { getProductConfig } from "@/lib/products/config";
+import { METAL_FINISH_THRESHOLD } from "@/lib/products/material";
 import type { CartLine } from "@/stores/cart-store";
 
 export type LineChip = { key: string; label: string };
+
+/** Human finish names — a roughness/percent number is not a product option. */
+function finishLabel(finish: number): string {
+  if (finish >= METAL_FINISH_THRESHOLD) return "Polished metal";
+  if (finish >= 70) return "Gloss";
+  if (finish >= 45) return "Satin";
+  if (finish >= 20) return "Soft matte";
+  return "Matte";
+}
 
 /**
  * Summary chips for one cart line: colour name, finish, decal and engraving.
@@ -19,7 +29,7 @@ export function lineSummary(line: CartLine): LineChip[] {
     const swatch = part.swatches.find((s) => s.hex.toLowerCase() === cfg.color.toLowerCase());
     if (swatch) chips.push({ key: `colour-${part.id}`, label: swatch.name });
     if (part.finishable && cfg.finish > 0) {
-      chips.push({ key: `finish-${part.id}`, label: `Finish ${Math.round(cfg.finish)}%` });
+      chips.push({ key: `finish-${part.id}`, label: `Finish: ${finishLabel(cfg.finish)}` });
     }
   }
 
