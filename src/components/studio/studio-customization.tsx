@@ -11,7 +11,11 @@ import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { ExtraConfig, ProductConfig } from "@/lib/products/config";
 import type { Configuration } from "@/lib/products/configuration";
-import { clearDecalAsset, setDecalAsset } from "@/lib/products/decal-assets";
+import {
+  clearDecalAsset,
+  rememberDecalAsset,
+  setDecalAsset,
+} from "@/lib/products/decal-assets";
 
 /**
  * The decal, options and details sections of the customization panel. Each one
@@ -42,11 +46,12 @@ export function DecalPanel({
       return;
     }
     setError(null);
-    setDecalAsset(product.slug, { url: URL.createObjectURL(file), name: file.name, mime: file.type });
+    const name = file.name.slice(0, 80);
+    setDecalAsset(product.slug, { url: URL.createObjectURL(file), name, mime: file.type });
     onChange({
       ...configuration,
       decal: {
-        name: file.name.slice(0, 80),
+        name,
         zone: zones[0]?.id ?? "",
         scale: 1,
         rotation: 0,
@@ -56,6 +61,13 @@ export function DecalPanel({
       },
     });
     onDecalChange();
+    // Persist the bytes too: a cart line or saved design reopened after a
+    // reload must restore the artwork, not just its transform settings.
+    const reader = new FileReader();
+    reader.onload = () => {
+      rememberDecalAsset(product.slug, name, String(reader.result), file.type);
+    };
+    reader.readAsDataURL(file);
   }
 
   function removeDecal() {

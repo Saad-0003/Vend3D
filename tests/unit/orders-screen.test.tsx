@@ -210,10 +210,10 @@ describe("OrdersScreen", () => {
     await user.click(screen.getAllByRole("button", { name: "Reorder" })[0]!);
 
     const cart = useCartStore.getState();
-    expect(cart.lines).toHaveLength(2);
+    // Same product + same design is one merged line with both quantities.
+    expect(cart.lines).toHaveLength(1);
     expect(cart.lines.map((line) => [line.slug, line.unitCents, line.qty])).toEqual([
-      ["heavyweight-boxy-tee", 4800, 1],
-      ["heavyweight-boxy-tee", 4800, 1],
+      ["heavyweight-boxy-tee", 4800, 2],
     ]);
     expect(cart.drawerOpen).toBe(true);
   });

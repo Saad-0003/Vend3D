@@ -28,6 +28,7 @@ import {
   type Configuration,
 } from "@/lib/products/configuration";
 import { getDecalAsset } from "@/lib/products/decal-assets";
+import { makeCustomization } from "@/lib/products/customization";
 import { isConfigurationDirty } from "@/lib/studio/dirty";
 import { getConfiguratorStore, selectTotalCents } from "@/stores/configurator-store";
 import { useCartStore } from "@/stores/cart-store";
@@ -126,7 +127,7 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
   }, [init, product, search, store]);
 
   useEffect(() => {
-    setDecalUrl(getDecalAsset(product.slug)?.url ?? null);
+    setDecalUrl(getDecalAsset(product.slug, configuration.decal?.name)?.url ?? null);
   }, [product.slug, configuration.decal]);
 
   // Tab close or reload: the browser owns the wording, we only ask it to prompt.
@@ -170,12 +171,13 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
   }
 
   function handleAddToCart() {
+    const customization = makeCustomization(configuration, quantity);
     useCartStore.getState().addLine({
       slug: product.slug,
       name: product.name,
-      configuration,
+      configuration: customization.configuration,
       thumbnail: handle.current?.capture() ?? "",
-      qty: quantity,
+      qty: customization.quantity,
       unitCents: product.priceCents,
     });
     // The design now exists in the cart, so a navigation no longer loses work.

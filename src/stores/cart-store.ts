@@ -4,6 +4,7 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
 import type { Configuration } from "@/lib/products/configuration";
+import { clampQuantity, configurationKey } from "@/lib/products/customization";
 
 /**
  * Client cart mirror. Phase 8 makes the server the source of truth; until then
@@ -57,8 +58,20 @@ export const useCartStore = create<CartState & CartActions>()(
       hydrated: false,
 
       addLine(input) {
+        const qty = clampQuantity(input.qty);
+        // Same product + same design is one line: adding twice increases the
+        // quantity instead of creating a duplicate (plan.md Phase 8 edge case).
+        const key = configurationKey(input.configuration);
+        const existing = get().lines.find((l) => configurationKey(l.configuration) === key);
+        if (existing) {
+          const merged = clampQuantity(existing.qty + qty);
+          set((s) => ({
+            lines: s.lines.map((l) => (l.id === existing.id ? { ...l, qty: merged } : l)),
+            pulse: s.pulse + 1,
+          }));
+          return existing.id;
+        }
         const id = newLineId(input.slug);
-        const qty = Math.min(CART_QTY_MAX, Math.max(1, Math.round(input.qty)));
         set((s) => ({
           lines: [...s.lines, { ...input, qty, id }],
           pulse: s.pulse + 1,
@@ -75,7 +88,7 @@ export const useCartStore = create<CartState & CartActions>()(
       },
 
       setQty(id, qty) {
-        const clamped = Math.min(CART_QTY_MAX, Math.max(1, Math.round(qty)));
+        const clamped = clampQuantity(qty);
         set((s) => ({ lines: s.lines.map((l) => (l.id === id ? { ...l, qty: clamped } : l)) }));
       },
 
