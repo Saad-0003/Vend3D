@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
-import { Canvas, useThree } from "@react-three/fiber";
+import { useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
@@ -13,9 +13,8 @@ import { ModelLoadOverlay } from "@/components/studio/three/model-load-overlay";
 import { ProductModel, retryGlb } from "@/components/studio/three/product-model";
 import type { ModelSource } from "@/components/studio/three/use-model-source";
 import { markGlbReady } from "@/lib/studio/glb";
+import ProductViewer3D, { useViewerWebGL } from "@/components/three/product-viewer-3d";
 
-/** plan.md §Phase 5: cap device pixel ratio at 2 for the viewer. */
-const DPR: [number, number] = [1, 2];
 /**
  * Zoom bounds adapt to the stage (see zoomBounds below); the floor values are
  * also safe defaults for canvases that report an extreme size.
@@ -65,7 +64,6 @@ export type CanvasHandle = {
 // Module-level so the StrictMode remount doesn't replay them: a remount that
 // restarted both states would fade the canvas out and probe again — the model
 // visibly disappears for a beat on every dev reload.
-let webglKnown: boolean | null = null;
 let canvasEverShown = false;
 
 export default function ProductCanvas({
@@ -87,18 +85,13 @@ export default function ProductCanvas({
   onInteract?: () => void;
   handle: MutableRefObject<CanvasHandle | null>;
 }) {
-  const [webgl, setWebgl] = useState<boolean | null>(() => webglKnown);
+  const webgl = useViewerWebGL();
   // Mount cross-fade: softens the swap when the route carries a new product.
   const [shown, setShown] = useState(canvasEverShown);
   // Manual retry remounts the model subtree so its error boundary resets.
   const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
-    if (webglKnown === null) {
-      const probe = document.createElement("canvas");
-      webglKnown = !!(probe.getContext("webgl2") || probe.getContext("webgl"));
-    }
-    setWebgl(webglKnown);
     const id = requestAnimationFrame(() => {
       canvasEverShown = true;
       setShown(true);
@@ -132,14 +125,11 @@ export default function ProductCanvas({
     <div
       className={`relative size-full transition-opacity duration-500 ${shown ? "opacity-100" : "opacity-0"}`}
     >
-      <Canvas
-        dpr={DPR}
+      <ProductViewer3D
+        className="size-full"
         camera={{ position: product.model.cameraPresets.front, fov: 35 }}
         gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}
-        onCreated={({ gl }) => {
-          gl.toneMapping = THREE.ACESFilmicToneMapping;
-          gl.outputColorSpace = THREE.SRGBColorSpace;
-        }}
+        controls={false}
       >
         <StudioEnvironment />
         <ambientLight intensity={0.25} />
@@ -162,7 +152,7 @@ export default function ProductCanvas({
           onInteract={onInteract}
           handle={handle}
         />
-      </Canvas>
+      </ProductViewer3D>
       <ModelLoadOverlay url={product.model.glb} onRetry={handleRetry} />
     </div>
   );

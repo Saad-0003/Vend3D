@@ -17,6 +17,7 @@ import { DecalGeometry } from "three/examples/jsm/geometries/DecalGeometry.js";
 import type { ProductConfig } from "@/lib/products/config";
 import { productConfigs } from "@/lib/products/config";
 import type { Configuration } from "@/lib/products/configuration";
+import { metalnessForPart } from "@/lib/products/material";
 import { buildPlaceholder } from "@/components/studio/three/placeholder-models";
 import type { ModelSource } from "@/components/studio/three/use-model-source";
 import {
@@ -148,7 +149,7 @@ export function roughnessFromFinish(finish: number): number {
   return THREE.MathUtils.lerp(0.9, 0.12, finish / 100);
 }
 
-type Target = { color: THREE.Color; roughness: number };
+type Target = { color: THREE.Color; roughness: number; metalness: number };
 
 /**
  * Renders the product: a GLB when `source` is `glb`, otherwise the placeholder
@@ -323,7 +324,11 @@ function ModelShell({
       if (!(obj instanceof THREE.Mesh)) return;
       const part = product.parts.find((p) => p.meshNames.includes(obj.name));
       if (!part) return;
-      const material = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.6 });
+      const material = new THREE.MeshStandardMaterial({
+        color: "#ffffff",
+        roughness: 0.6,
+        metalness: 0,
+      });
       obj.material = material;
       mats.set(part.id, material);
     });
@@ -340,9 +345,10 @@ function ModelShell({
       targets.current.set(part.id, {
         color: new THREE.Color(cfg.color),
         roughness: roughnessFromFinish(cfg.finish),
+        metalness: metalnessForPart(cfg.finish, part.id, configuration.extras[part.id === "lid" ? "lid-finish" : ""]),
       });
     }
-  }, [configuration.parts, product.parts]);
+  }, [configuration.parts, configuration.extras, product.parts]);
 
   useFrame((_, delta) => {
     const step = Math.min(1, delta / (TWEEN_MS / 1000));
@@ -351,10 +357,11 @@ function ModelShell({
       if (!material) continue;
       material.color.lerp(target.color, step);
       material.roughness = THREE.MathUtils.lerp(material.roughness, target.roughness, step);
+      material.metalness = THREE.MathUtils.lerp(material.metalness, target.metalness, step);
       // Rougher surfaces reflect the room probe dimmer and softer; glossier ones
       // pick up more of it. Without this the roughness change reads as a flat
       // colour shift instead of a matte→shiny response.
-      const env = 0.35 + (1 - target.roughness) * 1.35;
+      const env = 0.35 + (1 - target.roughness) * 1.35 + target.metalness * 0.4;
       material.envMapIntensity = THREE.MathUtils.lerp(material.envMapIntensity, env, step);
     }
   });

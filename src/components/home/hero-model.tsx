@@ -2,7 +2,6 @@
 
 import {
   Component,
-  Suspense,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -10,21 +9,21 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import { ContactShadows, Environment, OrbitControls, useGLTF } from "@react-three/drei";
+import { useFrame } from "@react-three/fiber";
+import { ContactShadows, Environment, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
-import { useReducedMotion } from "framer-motion";
+import ProductViewer3D from "@/components/three/product-viewer-3d";
 
-import bottleGlb from "@/assets/models/bottle.glb";
 import capGlb from "@/assets/models/cap.glb";
 import mugGlb from "@/assets/models/mug.glb";
 import shirtGlb from "@/assets/models/shirt.glb";
+import bottleGlb from "@/assets/models/bottle.glb";
 
-const BOTTLE_URL = bottleGlb;
+const SHIRT_URL = shirtGlb;
 // Hovering the hero preloads the other models so their first studio visit is instant.
-const OTHER_MODEL_URLS = [capGlb, shirtGlb, mugGlb];
+const OTHER_MODEL_URLS = [capGlb, mugGlb, bottleGlb];
 /** drei's autoRotateSpeed of 2 means one revolution per 30s; ~22s keeps it alive. */
 const AUTO_ROTATE_SPEED = 2 / (22 / 30);
 /** plan.md: colour updates tween over 300ms. */
@@ -33,9 +32,9 @@ const COLOUR_TWEEN_S = 0.3;
 const CLICK_TOLERANCE_PX = 6;
 
 /**
- * The hero's real-time bottle. Transparent canvas over the poster PNG (which
+ * The hero's real-time shirt. Transparent canvas over the poster PNG (which
  * hero.tsx hides once this reports loaded) with a true 360° camera orbit: the
- * idle auto-spin resumes between drags, a full polar range views the bottle
+ * idle auto-spin resumes between drags, a full polar range views the shirt
  * from above and below, and a plain click cycles the body colourway.
  * Owned: three.js must never leak into the shared storefront bundle, so the
  * hero mounts this chunk through `next/dynamic` with `ssr: false`.
@@ -46,12 +45,11 @@ export function HeroModel({
   onCycleColor,
 }: {
   onLoaded?: () => void;
-  /** Body colourway (hex) to apply to the bottle's `body` mesh. */
+  /** Body colourway (hex) to apply to the shirt's `body` mesh. */
   color: string;
   /** A no-movement pointer-up is a click: the parent advances the colourway. */
   onCycleColor?: () => void;
 }) {
-  const reduced = !!useReducedMotion();
   const [ready, setReady] = useState(false);
   const [interacting, setInteracting] = useState(false);
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
@@ -59,7 +57,7 @@ export function HeroModel({
   const othersPreloaded = useRef(false);
 
   useEffect(() => {
-    useGLTF.preload(BOTTLE_URL);
+    useGLTF.preload(SHIRT_URL);
   }, []);
 
   const onCycleRef = useRef(onCycleColor);
@@ -67,84 +65,72 @@ export function HeroModel({
 
   return (
     <SilentErrorBoundary>
-      <div
-        aria-hidden
+      <ProductViewer3D
         className={`absolute inset-0 [touch-action:pan-y] transition-opacity duration-700 ease-out [&_canvas]:[touch-action:pan-y] ${
           ready ? "opacity-100" : "opacity-0"
         }`}
-        onPointerEnter={() => {
-          if (othersPreloaded.current) return;
-          othersPreloaded.current = true;
-          for (const url of OTHER_MODEL_URLS) useGLTF.preload(url);
+        wrapperProps={{
+          "aria-hidden": true,
+          onPointerEnter: () => {
+            if (othersPreloaded.current) return;
+            othersPreloaded.current = true;
+            for (const url of OTHER_MODEL_URLS) useGLTF.preload(url);
+          },
+          // OrbitControls consumes canvas drags; these wrapper handlers see the
+          // same events by bubbling and are only used to tell click from drag.
+          onPointerDown: (e) => {
+            click.current = { active: true, travelled: 0, lastX: e.clientX, lastY: e.clientY };
+          },
+          onPointerMove: (e) => {
+            if (!click.current.active) return;
+            click.current.travelled += Math.abs(e.clientX - click.current.lastX) + Math.abs(e.clientY - click.current.lastY);
+            click.current.lastX = e.clientX;
+            click.current.lastY = e.clientY;
+          },
+          onPointerUp: () => {
+            if (!click.current.active) return;
+            click.current.active = false;
+            if (click.current.travelled < CLICK_TOLERANCE_PX) onCycleRef.current?.();
+          },
+          onPointerCancel: () => {
+            click.current.active = false;
+          },
+          onDoubleClick: () => controlsRef.current?.reset(),
         }}
-        // OrbitControls consumes canvas drags; these wrapper handlers see the
-        // same events by bubbling and are only used to tell click from drag.
-        onPointerDown={(e) => {
-          click.current = { active: true, travelled: 0, lastX: e.clientX, lastY: e.clientY };
+        camera={{ fov: 30, position: [0, 0.35, 2.3] }}
+        gl={{ alpha: true, antialias: true }}
+        autoRotate={!interacting}
+        autoRotateSpeed={AUTO_ROTATE_SPEED}
+        controlsRef={controlsRef}
+        controlsProps={{
+          target: [0, 0.02, 0],
+          enableZoom: false,
+          // Full vertical range: the camera may go over the top and under
+          // the shirt (poles are trimmed to avoid a gimbal singularity).
+          minPolarAngle: 0.2,
+          maxPolarAngle: Math.PI - 0.2,
+          onStart: () => setInteracting(true),
+          onEnd: () => setInteracting(false),
         }}
-        onPointerMove={(e) => {
-          if (!click.current.active) return;
-          click.current.travelled += Math.abs(e.clientX - click.current.lastX) + Math.abs(e.clientY - click.current.lastY);
-          click.current.lastX = e.clientX;
-          click.current.lastY = e.clientY;
-        }}
-        onPointerUp={() => {
-          if (!click.current.active) return;
-          click.current.active = false;
-          if (click.current.travelled < CLICK_TOLERANCE_PX) onCycleRef.current?.();
-        }}
-        onPointerCancel={() => {
-          click.current.active = false;
-        }}
-        onDoubleClick={() => controlsRef.current?.reset()}
       >
-        <Canvas
-          dpr={[1, 2]}
-          camera={{ fov: 30, position: [0, 0.35, 2.3] }}
-          gl={{ alpha: true, antialias: true }}
-          onCreated={({ gl }) => {
-            gl.toneMapping = THREE.ACESFilmicToneMapping;
-            gl.outputColorSpace = THREE.SRGBColorSpace;
+        <HeroLights />
+        <ShirtRig
+          color={color}
+          onLoaded={() => {
+            setReady(true);
+            onLoaded?.();
           }}
-        >
-          <Suspense fallback={null}>
-            <HeroLights />
-            <BottleRig
-              color={color}
-              onLoaded={() => {
-                setReady(true);
-                onLoaded?.();
-              }}
-            />
-            <ContactShadows
-              position={[0, -0.52, 0]}
-              opacity={0.45}
-              scale={2.6}
-              blur={2.4}
-              far={1.6}
-              resolution={256}
-              color="#050505"
-            />
-            <OrbitControls
-              ref={controlsRef}
-              makeDefault
-              target={[0, 0.02, 0]}
-              enablePan={false}
-              enableZoom={false}
-              enableDamping
-              dampingFactor={0.08}
-              // Full vertical range: the camera may go over the top and under
-              // the bottle (poles are trimmed to avoid a gimbal singularity).
-              minPolarAngle={0.2}
-              maxPolarAngle={Math.PI - 0.2}
-              autoRotate={!reduced && !interacting}
-              autoRotateSpeed={AUTO_ROTATE_SPEED}
-              onStart={() => setInteracting(true)}
-              onEnd={() => setInteracting(false)}
-            />
-          </Suspense>
-        </Canvas>
-      </div>
+        />
+        <ContactShadows
+          position={[0, -0.52, 0]}
+          opacity={0.45}
+          scale={2.6}
+          blur={2.4}
+          far={1.6}
+          resolution={256}
+          color="#050505"
+        />
+      </ProductViewer3D>
     </SilentErrorBoundary>
   );
 }
@@ -179,14 +165,14 @@ function HeroLights() {
   );
 }
 
-function BottleRig({
+function ShirtRig({
   color,
   onLoaded,
 }: {
   color: string;
   onLoaded: () => void;
 }) {
-  const { scene } = useGLTF(BOTTLE_URL);
+  const { scene } = useGLTF(SHIRT_URL);
   // Clone so unmount-time disposal never poisons drei's loader cache.
   const model = useMemo(() => scene.clone(true), [scene]);
   const group = useRef<THREE.Group>(null);
@@ -197,8 +183,19 @@ function BottleRig({
     onLoadedRef.current();
   }, [model]);
 
-  // Body material takes the selected colourway; lid and trim keep the baked
-  // graphite/lime look so the bottle stays recognisable in every colourway.
+  useLayoutEffect(() => {
+    const bounds = new THREE.Box3().setFromObject(model);
+    const size = bounds.getSize(new THREE.Vector3());
+    const longest = Math.max(size.x, size.y, size.z) || 1;
+
+    // Fit the raw asset to the hero viewport, then centre it for orbiting.
+    model.scale.setScalar(1.15 / longest);
+    const centred = new THREE.Box3().setFromObject(model).getCenter(new THREE.Vector3());
+    model.position.sub(centred);
+  }, [model]);
+
+  // Body material takes the selected colourway while the model's other
+  // materials stay intact.
   // Created once — later colourway changes tween this material, not replace it.
   const latestColor = useRef(color);
   latestColor.current = color;
@@ -227,10 +224,9 @@ function BottleRig({
     bodyMaterial.color.lerp(targetColor.current, Math.min(1, delta / COLOUR_TWEEN_S));
   });
 
-  // The camera orbits (OrbitControls); the bottle itself stays put.
+  // The camera orbits (OrbitControls); the shirt itself stays put.
   return (
-    // `position` centres the normalised model (base at y=0, height 1) on origin.
-    <group position={[0, -0.48, 0]} ref={group}>
+    <group position={[0, -0.04, 0]} ref={group}>
       <primitive object={model} />
     </group>
   );

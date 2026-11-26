@@ -20,14 +20,12 @@ const HeroModel = dynamic(() => import("@/components/home/hero-model").then((m) 
 
 const headlineLines = ["See it. Shape it.", "Own it."];
 
-// Colourways for the hero bottle: a plain click on the bottle applies the next
+// Colourways for the hero shirt: a plain click on the shirt applies the next
 // one to its body (the row of swatch circles was removed).
 const swatches = [
   { name: "Signal Lime", color: "#c6f135" },
   { name: "Ivory", color: "#f3f0e8" },
-  { name: "Graphite", color: "#2a2a2c" },
-  { name: "Clay", color: "#6b6a63" },
-  { name: "Midnight", color: "#121214" },
+  { name: "Onyx", color: "#1b1b1d" },
 ];
 
 const avatars = [
@@ -170,8 +168,7 @@ export function Hero() {
           </motion.div>
         </div>
 
-        {/* Visual column — a simple, borderless product shot. This is the drop-in
-            slot for the future real-time 3D bottle model (no card, ring, or stage). */}
+        {/* Visual column — a simple, borderless product shot. */}
         <motion.div
           initial={{ opacity: 0, scale: 0.98 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -191,8 +188,8 @@ export function Hero() {
             transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
           >
             <Image
-              src="/products/insulated-steel-bottle.png"
-              alt="Insulated steel bottle rendered in the 3D studio"
+              src="/products/heavyweight-boxy-tee.png"
+              alt="Heavyweight boxy tee rendered in the 3D studio"
               fill
               priority
               sizes="(max-width: 1024px) 90vw, 440px"
@@ -207,12 +204,12 @@ export function Hero() {
             />
             {/* Attribution for the baked CC BY model (public/models/CREDITS.md). */}
             <span className="lux-mono absolute right-2 bottom-2 rounded-full bg-black/40 px-2 py-0.5 text-[9px] tracking-[0.14em] text-[var(--faint)] uppercase backdrop-blur">
-              Bottle model · Poly by Google · CC BY 3.0
+              T-shirt model · Poly by Google · CC BY 3.0
             </span>
           </motion.div>
 
-          {/* Colourway hint — the swatch circles were removed; a plain click on
-              the bottle cycles them, so the current colour stays discoverable. */}
+          {/* Colourway hint — a plain click on the shirt cycles them, so the
+              current colour stays discoverable. */}
           <p className="lux-mono text-center text-[10px] tracking-[0.16em] text-[var(--muted)] uppercase">
             Drag to orbit · Click to try {swatches[(active + 1) % swatches.length]?.name}
           </p>

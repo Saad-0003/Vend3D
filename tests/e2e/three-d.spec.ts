@@ -3,7 +3,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 
 /**
- * Real-model smoke: the hero renders the 3D bottle and the studio stage loads
+ * Real-model smoke: the hero renders the 3D shirt and the studio stage loads
  * a real GLB (not the placeholder Primitive). Chromium-only because headless
  * WebGL outside Chromium is unreliable in CI drivers — the studio's own unit
  * and jsdom tests cover the non-GL logic.
@@ -16,7 +16,7 @@ test.use({
 });
 
 /** Poll a numeric predicate until it settles or times out. */
-async function until(truth: () => Promise<boolean>, timeout = 20_000) {
+async function until(truth: () => Promise<boolean>, timeout = 30_000) {
   await expect.poll(async () => ((await truth()) ? "ok" : "pending"), { timeout }).toBe("ok");
 }
 
@@ -43,7 +43,9 @@ test.describe("real 3D models", () => {
     }
   });
 
-  test("hero: 3D bottle cross-fades over the poster and stays draggable", async ({ page }) => {
+  test("hero: 3D shirt cross-fades over the poster and stays draggable", async ({ page }) => {
+    // Cold dev compile of the lazy hero chunk can take ~20s on this machine.
+    test.setTimeout(120_000);
     page.on("pageerror", (e) => pageErrors.push("pageerror: " + String(e).slice(0, 300)));
     page.on("console", (m) => {
       if (m.type() === "error") pageErrors.push("console: " + m.text().slice(0, 300));
@@ -54,7 +56,7 @@ test.describe("real 3D models", () => {
 
     // The canvas takes over the exact poster slot (aspect-square, dpr-scaled).
     const slot = page.locator(".aspect-square").first();
-    await expect(slot.locator("canvas")).toBeVisible({ timeout: 20_000 });
+    await expect(slot.locator("canvas")).toBeVisible({ timeout: 30_000 });
     await until(async () =>
       slot.locator("canvas").evaluate((c) => {
         const rect = c.getBoundingClientRect();
@@ -67,19 +69,19 @@ test.describe("real 3D models", () => {
     );
 
     // The GLB resolves and the poster cross-fades away (opacity-0 class applied).
-    await expect(slot.locator('img[alt*="Insulated steel bottle"]')).toHaveClass(/opacity-0/, {
-      timeout: 20_000,
+    await expect(slot.locator('img[alt*="Heavyweight boxy tee"]')).toHaveClass(/opacity-0/, {
+      timeout: 30_000,
     });
 
     // Attribution chip for the CC BY hero model.
-    await expect(page.getByText("Bottle model · Poly by Google · CC BY 3.0")).toBeVisible();
+    await expect(page.getByText(/T-shirt model · Poly by Google · CC BY 3\.0/)).toBeVisible();
 
     await shot(page, "hero-desktop.png");
   });
 
   test("studio: every product loads its real GLB (no placeholder badge)", async ({ page }) => {
     // Five sequential navigations, each of which may cold-compile in dev.
-    test.setTimeout(90_000);
+    test.setTimeout(180_000);
     page.on("pageerror", (e) => pageErrors.push("pageerror: " + String(e).slice(0, 300)));
     page.on("console", (m) => {
       if (m.type() === "error") pageErrors.push("console: " + m.text().slice(0, 300));
@@ -94,7 +96,7 @@ test.describe("real 3D models", () => {
     for (const slug of slugs) {
       await page.goto(`/products/${slug}`);
       const stage = page.locator("section[aria-label*='stage']");
-      await expect(stage.locator("canvas")).toBeVisible({ timeout: 20_000 });
+      await expect(stage.locator("canvas")).toBeVisible({ timeout: 30_000 });
       // Placeholder badge absent once the real model wins the HEAD check.
       await expect(stage.getByText("Placeholder model")).toHaveCount(0);
       await until(async () => stage.locator("canvas").evaluate((c) => c.width > 300));
@@ -120,7 +122,7 @@ test.describe("real 3D models", () => {
     }
     // Visual sample of one stage (bottle).
     await page.goto("/products/insulated-steel-bottle");
-    await expect(page.locator("canvas")).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator("canvas")).toBeVisible({ timeout: 30_000 });
     await shot(page, "studio-bottle.png");
   });
 
@@ -128,7 +130,7 @@ test.describe("real 3D models", () => {
     await page.setViewportSize({ width: 360, height: 780 });
     await page.goto("/");
     const slot = page.locator(".aspect-square").first();
-    await expect(slot.locator("canvas")).toBeVisible({ timeout: 20_000 });
+    await expect(slot.locator("canvas")).toBeVisible({ timeout: 30_000 });
     await until(async () =>
       page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     );
