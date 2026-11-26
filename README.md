@@ -1,107 +1,94 @@
 # Vend3D
 
-A 3D print-on-demand storefront: browse blank products, customize color, material, decals and
-text in a live in-browser 3D studio, save designs, and check out with a **demo** card form. No
-real payment gateway is integrated and no card data ever leaves the browser.
+A 3D print-on-demand storefront: browse four blank products, customise colour,
+finish/metal, decals and engraving in a live in-browser 3D studio, save designs,
+add them to a cart, and check out with a **demo** card form. No real payment
+gateway is used and no card data ever leaves the browser.
 
-The project is built phase by phase from [`plan.md`](./plan.md) against
-[`ARCHITECTURE.md`](./ARCHITECTURE.md), with every deviation logged in
-[`DECISIONS.md`](./DECISIONS.md) and the rules of engagement in [`AGENTS.md`](./AGENTS.md).
-
-**Status:** Phase 1 complete (project scaffolding & design system). Phases 2–14 are not built
-yet — the routes below render placeholders.
+**Status:** all UI/UX is complete and frozen. The shipped runtime uses a static
+catalog and browser-local storage behind one repository seam
+(`src/lib/data/repository.ts`). A Supabase/Prisma schema with migrations, RLS,
+storage policies and an idempotent seed is committed and was applied to the
+demo project; swapping the repository implementation is the documented backend
+path (see `ARCHITECTURE.md` §13 and `DECISIONS.md` D-098..D-100).
 
 ## Requirements
 
-- Node.js 20 or newer
-- npm (a committed `package-lock.json` pins every dependency)
-- A free-tier Supabase project (Auth + Postgres + Storage) — needed from Phase 2 onward
+- Node.js 20 or newer, npm (the lockfile is committed)
+- A Supabase project is **optional** for the local demo; required only for the
+  backend swap
 
 ## Setup
 
 ```bash
 npm install
-cp .env.example .env.local     # then fill in every value
-npm run dev
+cp .env.example .env.local   # fill in the values you have; demo vars have defaults
+npm run dev                  # http://localhost:3000
 ```
-
-The app is at <http://localhost:3000>.
 
 ### Environment variables
 
-| Variable                        | Scope           | Purpose                                                         |
-| ------------------------------- | --------------- | --------------------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`      | client          | Supabase project URL                                            |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | client          | public anon key, RLS-scoped                                     |
-| `SUPABASE_SERVICE_ROLE_KEY`     | **server only** | bypasses RLS; never in a client bundle or a `NEXT_PUBLIC_*` var |
-| `DATABASE_URL`                  | server          | pooled Postgres connection (port 6543) for Prisma               |
-| `DIRECT_URL`                    | server          | direct connection (port 5432) for migrations                    |
-| `NEXT_PUBLIC_APP_URL`           | client          | canonical app origin                                            |
+| Variable | Scope | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | client | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | client | public anon key, RLS-scoped |
+| `SUPABASE_SERVICE_ROLE_KEY` | **server only** | bypasses RLS; never in a client bundle |
+| `DATABASE_URL` | server | pooled Postgres URL (port 6543) |
+| `DIRECT_URL` | server | direct/session URL (port 5432) for migrations |
+| `NEXT_PUBLIC_APP_URL` | client | canonical app origin |
+| `NEXT_PUBLIC_DEMO_ADMIN_EMAIL` | client | demo admin email (default `admin@vend3d.demo`) |
+| `NEXT_PUBLIC_DEMO_ADMIN_PASSWORD` | client | **public demo credential**, default `DemoAdmin!2026` |
 
-`src/env.ts` validates all six with zod and the server boots through
-`src/instrumentation.ts`, so a missing or malformed value fails immediately with the offending
-key named — never a silent 500 later. `.env*` is gitignored; `.env.example` is committed with
-empty values only.
+`src/env.ts` validates all of them with zod. `.env*` is gitignored;
+`.env.example` is committed with empty values only. The two demo admin vars are
+public by design — the browser-local guard is a demo prompt, not security.
 
-## Scripts
+## Commands
 
-| Command                   | What it does                                       |
-| ------------------------- | -------------------------------------------------- |
-| `npm run dev`             | local dev server                                   |
-| `npm run build`           | production build (also type-checks and lints)      |
-| `npm run start`           | serve the production build                         |
-| `npm run lint`            | ESLint (`next/core-web-vitals`, `next/typescript`) |
-| `npm run typecheck`       | `tsc --noEmit`                                     |
-| `npm run test`            | Vitest unit/component suite                        |
-| `npm run test:e2e`        | Playwright suite (Chromium + WebKit)               |
-| `npm run format`          | Prettier write (`format:check` verifies)           |
-| `npm run db:migrate`      | `prisma migrate dev` (Phase 2)                     |
-| `npm run db:seed`         | `prisma db seed` (Phase 2)                         |
-| `npm run optimize:models` | gltf-transform Draco/meshopt pipeline (Phase 11)   |
-| `npm run analyze`         | production build with the bundle analyzer          |
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | local development server |
+| `npm run build` / `npm run start` | production build / serve |
+| `npm run lint` / `npm run typecheck` | static checks (both must be clean) |
+| `npm run test` / `npm run test:e2e` | Vitest / Playwright suites |
+| `npm run optimize:models` | meshopt + prune pipeline → `public/models/optimized/` |
+| `npm run db:apply` | apply migration + RLS + storage SQL idempotently |
+| `npm run db:seed:local` | seed 4 products (upsert by slug) through `.env.local` |
+| `npm run db:migrate` / `npm run db:seed` | Prisma CLI equivalents (need CLI DB access) |
 
-Playwright browsers install once with `npx playwright install`.
+> On networks where the Prisma CLI cannot reach Supabase (P1001) but
+> `PrismaClient` can, use `db:apply` and `db:seed:local`. They load `.env.local`
+> silently — no value is printed. Run `npm run build` with no dev server
+> running (D-025).
 
-> Run `npm run build` only when no dev server is running — both write to `.next`, and a concurrent
-> `npm run dev` corrupts the build output (see DECISIONS D-025).
+## Demo flow
 
-## Routes
+1. Browse `/shop`, open a product, orbit the 3D stage, change colour/finish,
+   upload a decal, add engraving, then **Add current design to cart**.
+2. `/cart` → `/checkout`: shipping details, then **Demo payment, no real
+   charge**. Use test card `4242 4242 4242 4242`, any future expiry, any 3-digit
+   CVC. Only the brand and last four digits are stored.
+3. Confirmation is read-only at `/order/[id]`; the order appears in `/orders`.
+4. Admin: sign in as `admin@vend3d.demo` with the demo password above, then
+   manage products and advance order status at `/admin`.
 
-| Route                         | Phase | State                                               |
-| ----------------------------- | ----- | --------------------------------------------------- |
-| `/`                           | 1     | storefront: hero, featured collection, how it works |
-| `/products`, `/products/[id]` | 4     | placeholders                                        |
-| `/customize/[productId]`      | 5–6   | placeholder                                         |
-| `/cart`                       | 8     | placeholder                                         |
-| `/checkout`                   | 9     | placeholder (demo card form comes later)            |
-| `/orders`                     | 9     | placeholder                                         |
-| `/designs`                    | 7     | placeholder                                         |
-| `/admin`                      | 10    | placeholder                                         |
-| `/login`, `/signup`           | 3     | placeholder forms                                   |
+Legal pages (`/privacy`, `/terms`, `/shipping-returns`) are intentionally
+reachable only from inline links in checkout, signup and the info pages.
 
-Unknown paths render `src/app/not-found.tsx`; an unhandled render error renders
-`src/app/error.tsx` with a working "Try again" reset.
+## Architecture
 
-## Design system
+Next.js 15 App Router, React 19, TypeScript strict, Tailwind v4, shadcn/ui,
+three.js + R3F (lazy, client-side), zustand. One WebGL shell
+(`src/components/three/product-viewer-3d.tsx`) serves the hero and the studio.
+All reads/writes are routed through `src/lib/data/repository.ts`; the shipped
+implementation is local, and a Prisma-backed implementation can be installed
+with `setRepository()` without changing a screen. Models are CC0/CC-BY — see
+`docs/CREDITS.md`.
 
-`src/app/globals.css` holds the tokens from `docs/ui-reference/DESIGN.md`: dark obsidian stage
-`#0A0A0B`, recessed deck `#121214`, elevated glass `#1A1A1D`, hairline borders at 8% white,
-Geist type, and the Acid Lime accent `#C6F135` exposed as `--color-signal`. The accent is a
-functional marker only — active swatch rings, the status dot, the active tool pip and slider
-fill — never a button or badge fill. shadcn/ui (Radix primitives) provides the component layer
-in `src/components/ui`.
+## Known limitations (MVP)
 
-## Architecture in one paragraph
-
-Next.js 15 App Router with React Server Components by default; all 3D rendering and
-customization happen client-side on the user's GPU via three.js + React Three Fiber, loaded in
-a lazy `next/dynamic` chunk. The server only ever handles tiny `DesignConfig` JSON documents
-and asset URLs, which is what keeps the whole system on free tiers. Business logic lives in
-pure functions under `src/lib`, mutations in thin server actions under `src/server/actions`,
-and every user-scoped read/write re-checks ownership in code because Prisma connects with the
-service role and therefore bypasses RLS.
-
-## License / attribution
-
-Course project. Design mockups in `docs/ui-reference/` are human-supplied references and are
-not part of the shipped app.
+- Browser-local data is per-device; no server cart or cross-device orders in
+  the shipped runtime. Supabase swap path is documented, not switched on.
+- Demo payment only; no real charge, gateway or email sending.
+- Legal pages are labelled drafts pending review by the owner/counsel.
+- Recommended: `npm audit` and a Lighthouse pass before a public launch.

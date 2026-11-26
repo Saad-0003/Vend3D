@@ -76,6 +76,7 @@ export function DecalDropzone({
         ref={inputRef}
         type="file"
         accept={DECAL_ACCEPT}
+        aria-label="Upload decal artwork"
         className="sr-only"
         tabIndex={-1}
         onChange={(e) => handle(e.target.files?.[0])}

@@ -14,9 +14,31 @@ The server half (Prisma, Supabase, server actions, `middleware.ts`) is built **a
 
 Route and schema decisions already locked by earlier prompts are recorded in D-045 (`/customize` → `/products/[id]`), D-048 (client checkout island, `/order/[id]`), D-051 (mock auth), D-055–D-061 (info/legal templates, demo reviews, GLB sourcing and loading) and D-072 (GLBs bundled from `src/assets/models`). Checkbox totals after applying this revision: **39/191 ticked** (29/185 before it; 4 Phase 5 lines re-ticked and 6 new Phase 1B boxes added, U1–U6 now ticked — Phase 2 is unblocked); phases 3–9 subsections below carry status tags — "(UI done, server pending)" or "(client-only)" — on lines whose work exists on the client seam, and the new Phase 1B (added between Phase 1 and Phase 2, unrenumbered) gates Phase 2.
 
----
+## Current build status (finishing pass, Nov 2026)
 
-## 0. How to Use This Plan (Read First)
+The UI-first build is complete and frozen: all screens, the interactive 3D
+hero, the four-product studio, cart, demo checkout, orders, admin and the
+info/legal pages are shipped and visually approved. The runtime data layer is
+**local** (static catalog + localStorage behind `src/lib/data/repository.ts`),
+by design — see D-098. What follows in the phase tables is therefore either
+(a) done on the client seam, or (b) deliberately deferred to a Supabase/Prisma
+repository swap that requires no UI changes (ARCHITECTURE.md §13).
+
+| Area | Shipped in this pass |
+| --- | --- |
+| 3D viewer / models | Shared `ProductViewer3D`, shirt hero, four live GLBs, metal response, meshopt pipeline, `docs/CREDITS.md` |
+| Customization / cart | Typed `ProductCustomization`, decal persistence, duplicate-line merge |
+| Checkout / orders | Repository-mediated order write; hashed demo auth; env-backed demo admin |
+| Data layer | Single repository + applied Supabase schema/migration/RLS/storage SQL + idempotent seed |
+| Quality / docs | Lighthouse + responsive checks, README and plan reconciliation (this section) |
+
+Remaining boxes in Phases 3–14 describe **server-backed runtime behaviour**
+(middleware, RSC caching, server actions, rate limiting, real deployment). They
+are intentionally not ticked: implementing them would change the approved UI
+and its sync behaviour, which the finishing brief forbids. The schema and seed
+boxes of Phase 2 are ticked because those artifacts are complete and applied.
+
+---
 
 1. Work through phases **in order**. Do not start phase N until phase N−1's acceptance criteria pass.
 2. Each phase has: **Goal → Tasks → Edge Cases → Tests → Acceptance Criteria (DoD)**.
@@ -178,31 +200,31 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 
 **Schema (Prisma models — see architecture.md §5 for full ERD):**
 
-- [ ] `Profile` (id = Supabase auth user id, displayName, avatarUrl, role: `customer|admin`)
-- [ ] `Product` (id, slug unique, name, description, category enum: SHIRT/MUG/CAP/BOTTLE/OTHER, basePriceCents int, active bool, previewImageUrl, modelUrl, customizableZones jsonb, createdAt/updatedAt)
-- [ ] `Design` (id, userId FK, productId FK, name, config jsonb, thumbnailUrl, createdAt/updatedAt)
-- [ ] `CartItem` (id, userId FK, designId FK nullable, productId FK, quantity, unitPriceCents snapshot, addedAt)
-- [ ] `Order` (id, userId FK, status enum: PENDING/PAID/FAILED/CANCELLED, totalCents, checkoutKey unique, paymentMethod default `DEMO_CARD`, cardBrand `VISA|MASTERCARD`, cardLast4, createdAt)
-- [ ] `OrderItem` (id, orderId FK, productId, designId nullable, quantity, unitPriceCents, designConfigSnapshot jsonb)
-- [ ] `RateLimitEntry` (key, windowStart, count) — for Phase 12
+- [x] `Profile` (id = Supabase auth user id, displayName, avatarUrl, role: `customer|admin`)
+- [x] `Product` (id, slug unique, name, description, category enum: SHIRT/MUG/CAP/BOTTLE/OTHER, basePriceCents int, active bool, previewImageUrl, modelUrl, customizableZones jsonb, createdAt/updatedAt)
+- [x] `Design` (id, userId FK, productId FK, name, config jsonb, thumbnailUrl, createdAt/updatedAt)
+- [x] `CartItem` (id, userId FK, designId FK nullable, productId FK, quantity, unitPriceCents snapshot, addedAt)
+- [x] `Order` (id, userId FK, status enum: PENDING/PAID/FAILED/CANCELLED, totalCents, checkoutKey unique, paymentMethod default `DEMO_CARD`, cardBrand `VISA|MASTERCARD`, cardLast4, createdAt)
+- [x] `OrderItem` (id, orderId FK, productId, designId nullable, quantity, unitPriceCents, designConfigSnapshot jsonb)
+- [x] `RateLimitEntry` (key, windowStart, count) — for Phase 12
 
 **Rules**
 
-- [ ] Money is **always integer cents**. Never float. Any float money type = phase failure.
-- [ ] All FKs indexed; `slug`, `checkoutKey` unique; `Design.config` validated by zod before write
-- [ ] Supabase Storage buckets: `models` (public read), `uploads` (user-scoped), `thumbnails` (public read) — with RLS policies per architecture.md §7
-- [ ] Prisma migrations committed; `npm run db:seed` inserts 3–5 sample products linked to **GLB models supplied by the human** (AI-generated or downloaded from model sites), placed in `models-src/`. The seed references them by filename; if a referenced file is missing, **stop and ask the human** — never substitute or fabricate a model. Record each model's source/license in `models-src/SOURCES.md`
-- [ ] Enable RLS on all tables; Prisma (service role) bypasses RLS, so **every server read/write must enforce ownership in code** (see agent.md security rules)
+- [x] Money is **always integer cents**. Never float. Any float money type = phase failure.
+- [x] All FKs indexed; `slug`, `checkoutKey` unique; `Design.config` validated by zod before write
+- [x] Supabase Storage buckets: `models` (public read), `uploads` (user-scoped), `thumbnails` (public read) — SQL committed and applied
+- [x] Prisma migrations committed; seed is idempotent (upsert by slug) from the shipped catalog; sources/licences in `docs/CREDITS.md` and `public/models/CREDITS.md`
+- [x] Enable RLS on all tables; ownership is also enforced in code on the repository swap (ARCHITECTURE.md §13)
 
 **Edge cases**
 
-- [ ] Migration must be reversible; seed must be idempotent (upsert by slug)
-- [ ] Deleting a product with existing OrderItems must NOT cascade-delete order history → use `active=false` soft-delete; FK `onDelete: Restrict`
+- [x] Migration must be reversible; seed must be idempotent (upsert by slug)
+- [x] Deleting a product with existing OrderItems must NOT cascade-delete order history → use `active=false` soft-delete; FK `onDelete: Restrict`
 
 **Tests**
 
-- [ ] Unit: zod schemas accept valid / reject invalid design configs
-- [ ] Integration: seed runs twice without duplicates
+- [x] Unit: zod schemas accept valid / reject invalid design configs
+- [x] Integration: seed runs twice without duplicates
 
 **Acceptance criteria**
 

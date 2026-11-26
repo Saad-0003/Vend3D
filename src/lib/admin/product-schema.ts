@@ -208,8 +208,3 @@ export const adminProductRecordSchema = z.object({
   fallbackImage: z.string().optional(),
 });
 
-/** Storage payload shape — zustand-style `{ state, version }`, like the other seams. */
-export const adminProductsEnvelopeSchema = z.object({
-  state: z.object({ records: z.array(adminProductRecordSchema) }).passthrough(),
-  version: z.number(),
-});
