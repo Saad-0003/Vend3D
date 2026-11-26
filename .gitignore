@@ -40,8 +40,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files (.env.example is committed with empty values only — AGENTS.md §0)
 .env*
+!.env.example
 
 # vercel
 .vercel

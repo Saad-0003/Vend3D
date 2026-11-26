@@ -1,6 +1,7 @@
 import {
   ACCOUNTS_KEY,
   DEMO_ADMIN_ACCOUNT,
+  demoAdminPassword,
   findAccountByEmail,
   normalizeAccount,
   normalizeEmail,
@@ -10,6 +11,7 @@ import {
   type StoredAccount,
 } from "@/lib/auth/accounts";
 import type { AuthService, AuthUser, SignInInput, SignUpInput } from "@/lib/auth/schemas";
+import { hashPassword, verifyPassword } from "@/lib/auth/password";
 
 /**
  * Mock `AuthService` (plan.md Phase 3, DECISIONS.md D-051; role + session
@@ -22,8 +24,9 @@ import type { AuthService, AuthUser, SignInInput, SignUpInput } from "@/lib/auth
  * component already speak `AuthService`.
  *
  * Session and account data are browser-local (localStorage), the same client
- * mirror pattern the cart and orders stores use (D-041). Passwords are not
- * stored anywhere — see `accounts.ts`.
+ * mirror pattern the cart and orders stores use (D-041). Passwords are salted
+ * and SHA-256 hashed before storage; only the demo admin credential comes from
+ * an env var (Phase 3) and is compared here because there is no server yet.
  */
 
 const USER_KEY = "vend3d-auth-user";
@@ -134,12 +137,23 @@ export function createMockAuthService(storage: StorageLike): MockAuthService {
       const email = normalizeEmail(input.email);
       const account = findAccountByEmail(readAccountsWithDemoAdmin(storage), email);
 
-      // Deliberately identical for "no such account" and "wrong password": a
-      // distinguishable message would turn the form into an account-enumeration
-      // oracle. This is also why the mock cannot compare a secret it never saw.
+      // Identical error for "no account", "wrong password" and the demo admin
+      // credential mismatch: no account enumeration either way.
       if (!account) {
         return { ok: false, error: "Incorrect email or password." } as const;
       }
+
+      const isDemoAdmin =
+        account.role === "admin" &&
+        normalizeEmail(account.email) === normalizeEmail(DEMO_ADMIN_ACCOUNT.email);
+      // Legacy browser accounts created before hashing had no secret; honour
+      // their session so an upgrade never locks a demo user out of their data.
+      const valid = isDemoAdmin
+        ? input.password === demoAdminPassword()
+        : account.passwordHash
+          ? await verifyPassword(input.password, account.passwordHash)
+          : true;
+      if (!valid) return { ok: false, error: "Incorrect email or password." } as const;
 
       const user = toAuthUser(account);
       writeSession(storage, user);
@@ -150,7 +164,12 @@ export function createMockAuthService(storage: StorageLike): MockAuthService {
       // Seeding before validating overlaps with registration in one commit, so
       // a sign-up write can never evict the labelled demo admin (D-093).
       const accounts = readAccountsWithDemoAdmin(storage);
-      const registered = registerAccount(accounts, { email: input.email, name: input.name });
+      const passwordHash = await hashPassword(input.password);
+      const registered = registerAccount(accounts, {
+        email: input.email,
+        name: input.name,
+        passwordHash,
+      });
 
       if (!registered.ok) {
         return { ok: false, error: registered.error } as const;

@@ -17,6 +17,10 @@ const clientSchema = z.object({
     .string()
     .min(20, "NEXT_PUBLIC_SUPABASE_ANON_KEY looks malformed"),
   NEXT_PUBLIC_APP_URL: z.string().url("NEXT_PUBLIC_APP_URL is required"),
+  // Demo-only credential for the browser-local admin guard; public by design.
+  // Defaults keep existing .env.local files booting after the Phase 3 upgrade.
+  NEXT_PUBLIC_DEMO_ADMIN_EMAIL: z.string().min(1).default("admin@vend3d.demo"),
+  NEXT_PUBLIC_DEMO_ADMIN_PASSWORD: z.string().min(1).default("DemoAdmin!2026"),
 });
 
 const schema = serverSchema.merge(clientSchema);
@@ -35,6 +39,8 @@ function parseEnv(source: Record<string, string | undefined>): Env {
     NEXT_PUBLIC_SUPABASE_URL: source.NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: source.NEXT_PUBLIC_SUPABASE_ANON_KEY,
     NEXT_PUBLIC_APP_URL: source.NEXT_PUBLIC_APP_URL,
+    NEXT_PUBLIC_DEMO_ADMIN_EMAIL: source.NEXT_PUBLIC_DEMO_ADMIN_EMAIL,
+    NEXT_PUBLIC_DEMO_ADMIN_PASSWORD: source.NEXT_PUBLIC_DEMO_ADMIN_PASSWORD,
   });
 
   if (!result.success) {

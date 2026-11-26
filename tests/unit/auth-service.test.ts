@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ACCOUNTS_KEY, DEMO_ADMIN_ACCOUNT } from "@/lib/auth/accounts";
+import { ACCOUNTS_KEY, DEMO_ADMIN_ACCOUNT, demoAdminPassword } from "@/lib/auth/accounts";
 import { MOCK_SESSION_TTL_MS, createMockAuthService, forceSessionExpiry } from "@/lib/auth/service";
 
 /**
@@ -77,11 +77,15 @@ describe("createMockAuthService", () => {
     expect(accounts.find((a: { email: string }) => a.email === VALID.email)?.name).toBe("Ayesha");
   });
 
-  it("never persists a password", async () => {
+  it("never persists a plain-text password, only a salted hash", async () => {
     await service.signUp(VALID);
     const persisted = [storage.raw(ACCOUNTS_KEY), storage.raw("vend3d-auth-user")].join(" ");
     expect(persisted).not.toContain(VALID.password);
-    expect(persisted).not.toContain("password");
+    expect(persisted).not.toContain('"password"');
+    const accounts = JSON.parse(storage.raw(ACCOUNTS_KEY) ?? "[]");
+    expect(accounts.find((a: { email: string }) => a.email === VALID.email)?.passwordHash).toMatch(
+      /^[0-9a-f]{32}:[0-9a-f]{64}$/,
+    );
   });
 
   it("signs out without touching the account registry", async () => {
@@ -147,9 +151,17 @@ describe("createMockAuthService · role and the demo admin (D-093)", () => {
     service = createMockAuthService(storage);
   });
 
-  it("seeds the clearly labelled demo admin and signs it in with any password", async () => {
-    // The mock compares no secret (D-051); existence-only sign-in is the point.
-    const result = await service.signIn({ email: DEMO_ADMIN_ACCOUNT.email, password: "whatever99" });
+  it("seeds the labelled demo admin and checks its env-backed credential", async () => {
+    const wrong = await service.signIn({
+      email: DEMO_ADMIN_ACCOUNT.email,
+      password: "whatever99",
+    });
+    expect(wrong.ok).toBe(false);
+
+    const result = await service.signIn({
+      email: DEMO_ADMIN_ACCOUNT.email,
+      password: demoAdminPassword(),
+    });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.user.role).toBe("admin");
@@ -163,9 +175,9 @@ describe("createMockAuthService · role and the demo admin (D-093)", () => {
   });
 
   it("skips seeding when the admin already exists", async () => {
-    await service.signIn({ email: DEMO_ADMIN_ACCOUNT.email, password: "x" });
+    await service.signIn({ email: DEMO_ADMIN_ACCOUNT.email, password: demoAdminPassword() });
     const before = storage.raw(ACCOUNTS_KEY);
-    await service.signIn({ email: DEMO_ADMIN_ACCOUNT.email, password: "x" });
+    await service.signIn({ email: DEMO_ADMIN_ACCOUNT.email, password: demoAdminPassword() });
     expect(storage.raw(ACCOUNTS_KEY)).toBe(before);
   });
 });

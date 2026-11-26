@@ -1,34 +1,30 @@
 import type { AuthRole, AuthUser } from "@/lib/auth/schemas";
 
 /**
- * Mock account registry (plan.md Phase 3, D-051).
+ * Account registry for the browser-local demo seam.
  *
- * **No password is ever stored, compared or logged here.** The mock's job is to
- * stand in for Supabase Auth until Phase 3 wires the real service, and
- * rehearsing "keep the credential in the store" would be the worst possible
- * habit to build — the swap would then have to un-learn it. Sign-in therefore
- * establishes that an account exists, not that a secret matched; the real
- * service compares server-side and this module disappears.
- *
+ * A salted SHA-256 hash is stored instead of a password (the UI-first build has
+ * no server but must not rehearse plain-text credentials). The real Supabase
+ * Auth service replaces this module; no hash or password reaches a component.
  * Accounts are keyed by lowercased email so casing never forks identity.
  */
 
-/** The only account shape persisted. Note what is absent. */
+/** The only account shape persisted. `passwordHash` is `salt:sha256`. */
 export type StoredAccount = {
   id: string;
   email: string;
   name: string;
   role: AuthRole;
+  passwordHash?: string;
 };
 
 export const ACCOUNTS_KEY = "vend3d-auth-accounts";
 
 /**
- * Clearly labelled demo admin account, seeded by the mock service (plan.md
- * Phase 1B U3). It exists only in this browser's localStorage; there is no
- * server, no cooldown and no credential check behind it, so it is **not
- * security** — plan.md Phase 3's server-side `requireAdmin()` is. See D-093.
- * The `.demo` domain is deliberately unroutable.
+ * Clearly labelled demo admin account, seeded by the mock service (D-093).
+ * Its credential comes from `NEXT_PUBLIC_DEMO_ADMIN_PASSWORD` (demo-only), so it
+ * is a convenience guard, not real security — a server gate arrives with the
+ * Supabase seam. The `.demo` domain is deliberately unroutable.
  */
 export const DEMO_ADMIN_ACCOUNT: StoredAccount = {
   id: "user-demo-admin",
@@ -36,6 +32,10 @@ export const DEMO_ADMIN_ACCOUNT: StoredAccount = {
   name: "Vend3D Demo Admin",
   role: "admin",
 };
+
+export function demoAdminPassword(): string {
+  return process.env.NEXT_PUBLIC_DEMO_ADMIN_PASSWORD || "DemoAdmin!2026";
+}
 
 /** Email is the identity key, so comparison is always case-insensitive. */
 export function normalizeEmail(email: string): string {
@@ -47,10 +47,7 @@ export function findAccountByEmail(accounts: StoredAccount[], email: string): St
   return accounts.find((account) => normalizeEmail(account.email) === normalized);
 }
 
-/**
- * Backfills `role` for account payloads persisted before the field existed, so
- * an upgrade never turns a stored account into an unrepresentable one.
- */
+/** Backfills `role` for pre-U3 payloads and keeps hashed passwords intact. */
 export function normalizeAccount(raw: unknown): StoredAccount | null {
   if (!raw || typeof raw !== "object") return null;
   const parsed = raw as Partial<StoredAccount> & Record<string, unknown>;
@@ -60,6 +57,7 @@ export function normalizeAccount(raw: unknown): StoredAccount | null {
     email: parsed.email,
     name: typeof parsed.name === "string" ? parsed.name : parsed.email,
     role: parsed.role === "admin" ? "admin" : "user",
+    ...(typeof parsed.passwordHash === "string" ? { passwordHash: parsed.passwordHash } : {}),
   };
 }
 
@@ -67,12 +65,11 @@ export function toAuthUser(account: StoredAccount): AuthUser {
   return { id: account.id, email: account.email, name: account.name, role: account.role };
 }
 
-/**
- * Returns the accounts list with the demo admin in it, appending (never
- * overwriting) it so a wiped registry always regains the labelled admin.
- */
+/** Returns the accounts list with the demo admin in it, without overwriting it. */
 export function withDemoAdmin(accounts: StoredAccount[]): StoredAccount[] {
-  return findAccountByEmail(accounts, DEMO_ADMIN_ACCOUNT.email) ? accounts : [...accounts, DEMO_ADMIN_ACCOUNT];
+  return findAccountByEmail(accounts, DEMO_ADMIN_ACCOUNT.email)
+    ? accounts
+    : [...accounts, DEMO_ADMIN_ACCOUNT];
 }
 
 export type RegisterResult =
@@ -80,14 +77,12 @@ export type RegisterResult =
   | { ok: false; error: string };
 
 /**
- * Adds an account, or explains that the email is taken. Returns a new array
- * rather than mutating, so callers cannot accidentally share store state.
- * Self-service accounts are always `admin: false`; an admin is seeded, not
- * registered (D-093).
+ * Adds an account, or explains that the email is taken. Self-service accounts
+ * are always `role: "user"`; an admin is seeded, not registered (D-093).
  */
 export function registerAccount(
   accounts: StoredAccount[],
-  input: { email: string; name: string },
+  input: { email: string; name: string; passwordHash?: string },
   newId: () => string = defaultAccountId,
 ): RegisterResult {
   const normalized = normalizeEmail(input.email);
@@ -98,10 +93,9 @@ export function registerAccount(
   const account: StoredAccount = {
     id: newId(),
     email: normalized,
-    // `name` is trimmed by the schema; an OAuth user without one is derived
-    // from the email prefix instead (plan.md Phase 3 edge case).
     name: input.name.trim() || normalized.split("@")[0]!,
     role: "user",
+    ...(input.passwordHash ? { passwordHash: input.passwordHash } : {}),
   };
 
   return { ok: true, accounts: [...accounts, account], account };
@@ -109,7 +103,6 @@ export function registerAccount(
 
 /** Derives a display name from an email, for OAuth users without one. */
 export function displayNameFromEmail(email: string): string {
-  // `split` always yields at least one element, so the first entry is present.
   const prefix = normalizeEmail(email).split("@")[0]!;
   return prefix.replace(/[._-]+/g, " ").trim() || "there";
 }

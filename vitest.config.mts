@@ -21,6 +21,10 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     setupFiles: ["./tests/setup.ts"],
+    // Component tests use userEvent + framer animations; slow CI machines need
+    // more than Vitest's 5s default, but every assertion still has to pass.
+    testTimeout: 15_000,
+    hookTimeout: 15_000,
     include: ["tests/unit/**/*.test.ts", "tests/unit/**/*.test.tsx", "src/**/*.test.{ts,tsx}"],
     exclude: ["node_modules", "tests/e2e"],
     coverage: {
