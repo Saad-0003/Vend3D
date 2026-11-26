@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { motion, useReducedMotion } from "framer-motion";
 
 /** EASE — the single curve the whole system animates on. */
@@ -9,14 +10,35 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 /**
  * The dark stage on the left half of `/login` and `/signup`.
  *
- * plan.md Phase 2 intends a real GLB here; until one exists (`docs/assets` is
- * absent — D-026), the poster image stands in and rotates slowly instead. The
- * rotation is transform-only and pauses under reduced motion, per
- * ARCHITECTURE.md §9's animation rules.
+ * The dark stage on the left half of `/login` and `/signup`: a real-time lime
+ * cube built from R3F primitives, with the old poster kept only as the lazy-load
+ * and no-WebGL fallback. The headline animation pauses under reduced motion.
  */
 
-/** The poster stands in for the missing GLB (DECISIONS.md D-026). */
+/** The poster stands in for the cube while the chunk loads or WebGL is absent. */
 const POSTER_SRC = "/images/studio-scene.png";
+
+function StagePoster() {
+  return (
+    <div className="relative size-64">
+      <div className="absolute inset-0 rounded-full bg-[var(--lime-glow)] blur-3xl" aria-hidden />
+      <Image
+        src={POSTER_SRC}
+        alt="A Vend3D product previewed in the realtime 3D studio."
+        fill
+        sizes="(min-width: 1024px) 256px, 0px"
+        className="object-contain"
+        priority
+      />
+    </div>
+  );
+}
+
+/** three.js stays in its own chunk; the poster covers loading and failure. */
+const AuthCube = dynamic(() => import("@/components/auth/auth-cube").then((m) => m.AuthCube), {
+  ssr: false,
+  loading: () => <StagePoster />,
+});
 
 const HEADLINE = ["See it.", "Shape it.", "Own it."];
 
@@ -39,27 +61,9 @@ export function AuthStage() {
           </span>
         </div>
 
-        {/* Slowly rotating product stage. */}
+        {/* Interactive cube; the poster remains the loading/no-WebGL fallback. */}
         <div className="flex flex-1 items-center justify-center py-10">
-          <motion.div
-            className="relative size-64"
-            animate={reduced ? { rotate: 0 } : { rotate: 360 }}
-            transition={
-              reduced
-                ? { duration: 0 }
-                : { duration: 36, ease: "linear", repeat: Number.POSITIVE_INFINITY }
-            }
-          >
-            <div className="absolute inset-0 rounded-full bg-[var(--lime-glow)] blur-3xl" aria-hidden />
-            <Image
-              src={POSTER_SRC}
-              alt="A Vend3D product previewed in the realtime 3D studio."
-              fill
-              sizes="(min-width: 1024px) 256px, 0px"
-              className="object-contain"
-              priority
-            />
-          </motion.div>
+          <AuthCube fallback={<StagePoster />} />
         </div>
 
         {/* The landing line, in the same serif as the hero. */}
