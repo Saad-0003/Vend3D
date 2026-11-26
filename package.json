@@ -14,6 +14,8 @@
     "test:e2e": "playwright test",
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed",
+    "db:apply": "node scripts/db-env.mjs scripts/apply-sql.mjs",
+    "db:seed:local": "node scripts/db-env.mjs node_modules/tsx/dist/cli.mjs prisma/seed.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "optimize:models": "node scripts/optimize-models.mjs",

@@ -305,3 +305,24 @@ prisma/                   # schema + migrations + seed.ts
 docs/                     # sqa/, perf.md, load-test.md, known-limitations.md
 tests/                    # unit mirrors src/, e2e/ (playwright), load/ (k6)
 ```
+
+---
+
+## 13. Single repository seam (UI-first build)
+
+`src/lib/data/repository.ts` is the one data-access module. The shipped
+implementation (`localRepository`) delegates to the static catalog, the demo
+reviews array, the mock `AuthService`, and the zustand/localStorage cart,
+designs and orders stores. Screens still subscribe to those stores for
+reactivity; the stores are the local repository's backing store, not a second
+source of truth. Checkout order placement goes through `repository.orders.place`
+so the write path has one entry point.
+
+**Swap path to Supabase/Prisma (no UI changes):** implement `DataRepository`
+against `src/server/*` using Prisma + `getEnv()`, enforce `requireUser()` /
+`requireAdmin()` and ownership in code on every method, then call
+`setRepository(serverRepository)` once at boot. The existing screens and their
+stores can stay as-is; a server-backed cart/orders repository rehydrates the
+stores on login. The schema, initial migration, RLS/CHECK SQL and storage SQL
+are committed under `prisma/`; the seed is idempotent by slug.
+

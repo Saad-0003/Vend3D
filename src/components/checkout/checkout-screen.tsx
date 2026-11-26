@@ -15,8 +15,8 @@ import { PageShell } from "@/components/ui/page-shell";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DEFAULT_DETAILS, type DetailsValues } from "@/lib/checkout/schemas";
 import type { CardBrand } from "@/lib/payment/card";
+import { repository } from "@/lib/data/repository";
 import { useCartStore } from "@/stores/cart-store";
-import { useOrdersStore } from "@/stores/orders-store";
 
 /** EASE — the single curve the whole system animates on. */
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -39,8 +39,6 @@ export function CheckoutScreen() {
   const lines = useCartStore((s) => s.lines);
   const hydrated = useCartStore((s) => s.hydrated);
   const hydrate = useCartStore((s) => s.hydrate);
-  const clearCart = useCartStore((s) => s.clear);
-  const placeOrder = useOrdersStore((s) => s.placeOrder);
 
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState(1);
@@ -116,7 +114,7 @@ export function CheckoutScreen() {
       // braces rather than a reachable branch.
       checkoutKeyRef.current ??= newCheckoutKey();
 
-      const record = placeOrder({
+      const record = repository.orders.place({
         id: newOrderId(),
         checkoutKey: checkoutKeyRef.current,
         lines: placeLines,
@@ -134,15 +132,9 @@ export function CheckoutScreen() {
         cardLast4: card?.last4 ?? "0000",
       });
 
-      // The order exists from here on. A storage failure clearing the cart must
-      // not turn a placed order into an error message, so it is guarded and the
-      // navigation still happens.
+      // The repository wrote the order and cleared the cart atomically from
+      // the UI's point of view; a storage failure cannot un-place the order.
       placedRef.current = true;
-      try {
-        clearCart();
-      } catch {
-        // The in-memory cart is already empty; only cross-reload persistence was lost.
-      }
       router.push(`/order/${record.id}`);
     } catch {
       fail("The order could not be placed. Nothing was charged — try again.");

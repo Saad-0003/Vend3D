@@ -1,0 +1,191 @@
+// Vend3D data model — ARCHITECTURE.md §5 is the source of truth.
+// Rules enforced here (plan.md Phase 2):
+//  - money is Int cents, never float
+//  - every FK has an index (@@index near each relation)
+//  - Design/CartItem FK to Product is ON DELETE RESTRICT (soft-delete keeps history)
+//  - Order/OrderItem history survives product deletion (no product FK on OrderItem)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  customer
+  admin
+}
+
+enum ProductCategory {
+  SHIRT
+  MUG
+  CAP
+  BOTTLE
+  OTHER
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  FAILED
+  CANCELLED
+}
+
+enum CardBrand {
+  VISA
+  MASTERCARD
+}
+
+/// id equals the Supabase `auth.users.id`; there is no FK to it because Prisma
+/// does not manage the auth schema (documented in ARCHITECTURE.md §5).
+model Profile {
+  id          String   @id @db.Uuid
+  displayName String
+  avatarUrl   String?
+  role        Role     @default(customer)
+  createdAt   DateTime @default(now())
+
+  designs  Design[]
+  cartItems CartItem[]
+  orders   Order[]
+
+  @@index([role])
+}
+
+model Product {
+  id                 String          @id @default(uuid()) @db.Uuid
+  slug               String          @unique
+  name               String
+  description        String
+  category           ProductCategory
+  /// Integer cents — never a float (plan.md Phase 2 rule).
+  basePriceCents     Int
+  /// Soft delete: order/design history must survive product removal.
+  active             Boolean         @default(true)
+  previewImageUrl    String
+  modelUrl           String
+  /// Mesh names / zones the studio allows for decals and engraving.
+  customizableZones  Json
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+
+  designs   Design[]
+  cartItems CartItem[]
+
+  @@index([category])
+  @@index([active, category])
+}
+
+model Design {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @db.Uuid
+  productId    String   @db.Uuid
+  /// ≤ 50 chars, validated with zod before write (plan.md Phase 2 rule).
+  name         String
+  /// Validated `Configuration` (src/lib/products/configuration.ts, versioned).
+  config       Json
+  thumbnailUrl String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user      Profile  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  cartItems CartItem[]
+
+  @@index([userId, updatedAt(sort: Desc)])
+  @@index([productId])
+}
+
+model CartItem {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String   @db.Uuid
+  productId      String   @db.Uuid
+  designId       String?  @db.Uuid
+  /// 1..10, enforced in code (zod) — the CHECK constraint lives in rls.sql.
+  quantity       Int
+  /// Snapshot of Product.basePriceCents at add-time.
+  unitPriceCents Int
+  addedAt        DateTime @default(now())
+
+  user    Profile  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  design  Design?  @relation(fields: [designId], references: [id], onDelete: SetNull)
+
+  /// Merge duplicates at DB level: same product + design is one line, qty + 1.
+  @@unique([userId, productId, designId])
+  @@index([userId, addedAt(sort: Desc)])
+  @@index([designId])
+}
+
+model Order {
+  id           String      @id @default(uuid()) @db.Uuid
+  userId       String      @db.Uuid
+  status       OrderStatus @default(PENDING)
+  /// Integer cents, recomputed server-side from the DB — never trusted from client.
+  totalCents   Int
+  /// Idempotency anchor: one order per checkout attempt (unique constraint).
+  checkoutKey  String      @unique
+  paymentMethod String     @default("DEMO_CARD")
+  /// Display only; full card data never reaches the server (plan.md Phase 9).
+  cardBrand    CardBrand
+  cardLast4    String
+
+  // Columns required by the shipped OrderRecord superset (plan.md Phase 9
+  // deviations): the address snapshot, subtotal/shipping split and method id.
+  // Nullable until the checkout migration backfills; new orders always fill them.
+  subtotalCents    Int?
+  shippingCents    Int?
+  shippingMethodId String?
+  shippingFullName  String?
+  shippingEmail     String?
+  shippingPhone     String?
+  shippingAddress   String?
+  shippingCity      String?
+  shippingProvince  String?
+  shippingPostalCode String?
+  /// StatusHistory + admin notes from the shipped U6 record shape.
+  statusHistory    Json?
+  notes            Json?
+
+  createdAt DateTime @default(now())
+
+  user      Profile     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     OrderItem[]
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([status])
+}
+
+/// History table: productId/designId are plain uuids with NO FK so order
+/// history survives product or design deletion (plan.md Phase 2 edge case).
+model OrderItem {
+  id           String @id @default(uuid()) @db.Uuid
+  orderId      String @db.Uuid
+  productId    String @db.Uuid
+  designId     String? @db.Uuid
+  /// Snapshot of the product name at purchase time.
+  productName  String
+  quantity     Int
+  unitPriceCents Int
+  /// Immutable copy of the validated Configuration.
+  designConfigSnapshot Json?
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+/// Postgres sliding-window rate limiter (ARCHITECTURE.md §8) — consumed in Phase 12.
+model RateLimitEntry {
+  key         String
+  windowStart DateTime
+  count       Int
+
+  @@id([key, windowStart])
+  @@index([windowStart])
+}

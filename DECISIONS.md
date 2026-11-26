@@ -1630,7 +1630,7 @@ Phase 10 swaps only the service body.
 
 **Demo status vocabulary (maps to the planned enum):** `Placed | Processing |
 Shipped | Delivered | Cancelled` on `OrderRecord.status` (previously the
-single `"Placed"` literal). ARCHITECTURE.md �5's Order enum is only
+single `"Placed"` literal). ARCHITECTURE.md �5's Order enum is only
 `PENDING / PAID / FAILED / CANCELLED` (a checkout-transaction state); the
 demo's fulfilment words map as `Placed<->PAID` (D-048: `placeOrder` stays the
 only writer of an initial PAID), `Cancelled<->CANCELLED`, while
@@ -1682,3 +1682,50 @@ detail, mobile sheet) were updated to the built reality. Unit totals 263->287;
 e2e green across both engines except the pre-existing three-d failures (the
 user's in-flight hero edits) and the known studio leave-guard flake, which
 passes in isolation.
+
+### D-098 - Shipped runtime stays browser-local; Supabase is the swap target
+
+**What:** the approved UI keeps the static catalog + localStorage seam at
+runtime. `src/lib/data/repository.ts` is the single access module; a
+Supabase/Prisma implementation can replace it via `setRepository()` with no UI
+changes. The Prisma schema, generated initial migration, RLS/CHECK SQL, storage
+SQL and idempotent seed are committed and were applied to the provided project.
+
+**Why:** the finishing brief makes "do not change approved UI/UX" and
+"surgical diffs" hard constraints, and explicitly permits keeping localStorage
+when the MVP does not need a backend. Going live against the DB would require
+async-ifying every screen and rewriting auth/cart ownership end to end — a UI
+and behaviour change far outside the brief.
+
+**Alternative rejected:** switching all screens to server actions in this pass
+(breaks the frozen UI, huge diff, no test budget).
+
+### D-099 - Migration applied via generated SQL, not `prisma migrate dev`
+
+**What:** `prisma migrate dev` could not connect from this network (P1001 on
+both the direct and pooled hosts) although `PrismaClient` could. Generated
+`migrate diff --from-empty --to-schema-datamodel` SQL was applied statement by
+statement through the direct connection with retries and duplicate-error
+tolerance; `npm run db:apply` repeats it idempotently. `npm run db:seed:local`
+runs the seed through a silent `.env.local` loader (Prisma CLI ignores that
+file).
+
+**Why:** the acceptance criterion is a migrated, seeded DB — the tool used to
+get there is incidental. No UI or schema rule was weakened.
+
+**Alternative rejected:** editing `.env.local` by hand into `DATABASE_URL` so
+the CLI would load it (would risk committing/echoing a secret and contradicts
+the repo's secrets rule).
+
+### D-100 - Demo admin credential is public on purpose
+
+**What:** `NEXT_PUBLIC_DEMO_ADMIN_EMAIL` / `NEXT_PUBLIC_DEMO_ADMIN_PASSWORD`
+(defaults `admin@vend3d.demo` / `DemoAdmin!2026`) seed the demo admin guard.
+
+**Why:** the brief asks for a demo admin credential from an env var with no new
+backend; in a browser-only app any guard is a UI prompt, not security. The
+prefix makes that honesty explicit.
+
+**Alternative rejected:** a server-only admin var (unreachable from the
+existing client guard without changing the approved UI).
+
