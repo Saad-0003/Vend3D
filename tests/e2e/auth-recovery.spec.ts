@@ -165,13 +165,12 @@ test.describe("forbidden gate", () => {
   test("the demo admin reaches /admin", async ({ page }) => {
     await page.goto("/login");
     await expect(page.getByRole("main").getByRole("button", { name: "Sign in" })).toBeEnabled(SLOW);
-    // The labelled demo admin is seeded by the mock on any sign-in attempt
-    // (.demo address, existence-only credential check — not security, D-093).
+    // The labelled demo admin is seeded by the mock; its password is the
+    // public demo credential from NEXT_PUBLIC_DEMO_ADMIN_PASSWORD.
+    await page.getByLabel("Email", { exact: true }).pressSequentially("admin@vend3d.demo", { delay: 0 });
     await page
-      .getByRole("main")
-      .getByLabel("Email", { exact: true })
-      .pressSequentially("admin@vend3d.demo", { delay: 0 });
-    await page.getByRole("main").getByLabel("Password", { exact: true }).pressSequentially("not-a-real-secret", { delay: 0 });
+      .getByLabel("Password", { exact: true })
+      .pressSequentially("DemoAdmin!2026", { delay: 0 });
     await page.getByRole("main").getByRole("button", { name: "Sign in" }).click();
     await expect(page).toHaveURL(/(\/account|\/auth\/check-email)/, SLOW);
 

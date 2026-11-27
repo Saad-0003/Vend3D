@@ -76,7 +76,8 @@ describe("OrderScreen", () => {
     expect(screen.getByRole("heading", { name: "Your order is in production." })).toBeInTheDocument();
     expect(screen.getByText("A demo confirmation, no real charge was made.")).toBeInTheDocument();
     // Order number in mono.
-    expect(screen.getByText(ORDER_ID)).toBeInTheDocument();
+    // The print-only receipt repeats the order number in its barcode caption.
+    expect(screen.getAllByText(ORDER_ID)[0]).toBeInTheDocument();
     expect(screen.getByText("Dispatch within 48 hours")).toBeInTheDocument();
   });
 
