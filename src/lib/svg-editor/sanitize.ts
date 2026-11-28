@@ -72,8 +72,9 @@ export function sanitizeSvg(input: string): string {
     throw new Error("That file is not an SVG image.");
   }
   cleanElement(root);
-  root.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-  root.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");
+  // Namespace declarations are preserved by the parser/serializer. Re-setting
+  // `xmlns` via setAttribute emits a duplicate declaration (hasAttribute does
+  // not see XMLNS-namespace nodes) and the next parse fails.
   return new XMLSerializer().serializeToString(root);
 }
 

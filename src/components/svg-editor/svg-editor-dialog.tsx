@@ -1,15 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Dialog as DialogPrimitive } from "radix-ui";
 
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogDescription, DialogOverlay, DialogPortal, DialogTitle } from "@/components/ui/dialog";
 import { SvgEditor } from "@/components/svg-editor/svg-editor";
 import type { ProductConfig } from "@/lib/products/config";
 
 /**
  * Full-screen editor shell. Radix supplies the focus trap, focus restore and
  * ARIA wiring; this wrapper only adds the unsaved-changes questions for Esc,
- * the close button and the browser Back button.
+ * the close button and the browser Back button. It uses the primitive directly
+ * because the shared DialogContent is centred with a 50% translate, which a
+ * full-viewport panel cannot inherit.
  */
 export function SvgEditorDialog({
   open,
@@ -61,29 +64,32 @@ export function SvgEditorDialog({
         else onOpenChange(true);
       }}
     >
-      <DialogContent
-        showCloseButton={false}
-        onEscapeKeyDown={(event) => {
-          if (dirtyRef.current) event.preventDefault();
-          close();
-        }}
-        onPointerDownOutside={(event) => event.preventDefault()}
-        className="fixed top-0 left-0 h-[100dvh] w-screen max-w-none translate-x-0 translate-y-0 gap-0 rounded-none border-0 bg-[var(--ink)] p-0 shadow-none"
-      >
-        <DialogTitle className="sr-only">Create a design for {product.name}</DialogTitle>
-        <DialogDescription className="sr-only">
-          Draw shapes and text on the printable area, then apply the design to your product.
-          {dirty ? " You have unsaved changes." : ""}
-        </DialogDescription>
-        <SvgEditor
-          product={product}
-          zoneId={zoneId}
-          onClose={close}
-          onApply={onApply}
-          onPreview={onPreview}
-          onDirtyChange={onDirtyChange}
-        />
-      </DialogContent>
+      <DialogPortal>
+        <DialogOverlay className="z-50" />
+        <DialogPrimitive.Content
+          data-slot="dialog-content"
+          onEscapeKeyDown={(event) => {
+            if (dirtyRef.current) event.preventDefault();
+            close();
+          }}
+          onPointerDownOutside={(event) => event.preventDefault()}
+          className="fixed inset-0 z-[60] h-[100dvh] w-screen overflow-hidden bg-[var(--ink)] text-[var(--ivory)] outline-none"
+        >
+          <DialogTitle className="sr-only">Create a design for {product.name}</DialogTitle>
+          <DialogDescription className="sr-only">
+            Draw shapes and text on the printable area, then apply the design to your product.
+            {dirty ? " You have unsaved changes." : ""}
+          </DialogDescription>
+          <SvgEditor
+            product={product}
+            zoneId={zoneId}
+            onClose={close}
+            onApply={onApply}
+            onPreview={onPreview}
+            onDirtyChange={onDirtyChange}
+          />
+        </DialogPrimitive.Content>
+      </DialogPortal>
     </Dialog>
   );
 }

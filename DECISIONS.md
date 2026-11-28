@@ -1729,3 +1729,41 @@ prefix makes that honesty explicit.
 **Alternative rejected:** a server-only admin var (unreachable from the
 existing client guard without changing the approved UI).
 
+
+### D-101 - SVG editor uses Konva, opentype.js and bundled OFL fonts
+
+**What:** added `konva@^10`, `react-konva@19.0.10` (the last 19.x line whose peer range accepts the repo's pinned React 19.1 — 19.3.x requires React ^19.3), `opentype.js@1.3.4` and `@types/opentype.js`, plus five static OFL TTF files and their licences in `public/fonts/editor/`. The editor canvas is loaded through `next/dynamic({ ssr: false })`, so Konva never enters the storefront's initial JS and stays out of the 250 KB budget.
+
+**Why:** the brief requires a real canvas engine (Fabric or Konva), not a hand-rolled one, and React 19 + declarative state fits react-konva directly. Text must be converted to paths on export for identical rendering everywhere, which needs font outlines; fetching Google Fonts at runtime would make export network-dependent, so the curated fonts are vendored with their OFL licences.
+
+**Alternatives rejected:** Fabric.js (framework-agnostic imperative API, heavier to keep in sync with a versioned JSON model); upgrading React to 19.3 (would touch every screen and violate "only changes needed for this feature"); runtime Google Fonts fetch (offline/flare breaks export); `--legacy-peer-deps` install (AGENTS.md §4 forbids papering over dependency conflicts).
+
+### D-102 - Editor output enters the existing single-decal pipeline unchanged
+
+**What:** "Apply" sanitises the exported SVG, wraps it in a `File` named `<slug>-<name>.svg`, and calls the studio's existing `handleFile` — the same `setDecalAsset` + `configuration.decal` + `FileReader` → `rememberDecalAsset` path an uploaded file uses. No new config fields, no `CONFIGURATION_VERSION` bump, no second decal renderer. Live preview reuses the same asset registry (without persistence churn) after the first explicit Apply.
+
+**Why:** the brief's hard rule is one decal pipeline. The shipped config has one nullable `decal` slot per product (`configuration.ts:41-51`), so "multiple decals per product" is provided as multiple saved designs in localStorage plus per-zone placement (shirt chest/back), not by inventing a `decals[]` array that would invalidate cart merge keys, order snapshots and the Prisma schema.
+
+**Alternatives rejected:** a second `Decal` component or texture path (drift from uploads); a v2 `DesignConfig` with `decals[]` (breaks cart/order regression tests and the server schema seam for no shopper-visible gain); bypassing `isDecalAccepted` (would let unsafe files in).
+
+### D-103 - Text is outlined from vendored fonts; missing font degrades gracefully
+
+**What:** `documentToSvg` converts every text node to one or more `<path>` elements using `opentype.js` and the curated Poppins / Anton / Courier Prime files. Fonts are prefetched when the editor opens and cached per (family, weight). If a font cannot be fetched or parsed, export emits a system-font `<text>` and reports `fontsMissing` so the UI warns once instead of silently diverging.
+
+**Why:** receipt, cart and 3D texture must render text identically on every device; a system-font fallback is the graceful degradation required for unavailable features.
+
+**Alternatives rejected:** rasterising text into an embedded PNG (fidelity but not real paths, and it cannot be searched or edited on re-export); requiring a network font at export (offline failure).
+
+### D-104 - Printable area, clipping and texture quality
+
+**What:** canvas dimensions come from each product's `DecalZone.maxSize` ratio (`sizeForZone`), with a dashed safe-zone guide at a 6% inset. Export always wraps content in `clip-path="url(#print-safe)"` and `printWarnings()` warns for out-of-bounds artwork and low-resolution imported images. Texture SVG is 2048×2048 with `preserveAspectRatio="xMidYMid meet"` (power-of-two, transparent letterbox, no stretched artwork); the existing `THREE.TextureLoader`/`DecalGeometry` path already sets sRGB colour space, transparency and disposal, so it is left untouched.
+
+**Why:** meets the 2048px power-of-two and no-stretch rules without changing the projection maths that already handles curved surfaces and mirroring for uploaded art.
+
+**Alternatives rejected:** a second NPOT texture path with custom mirroring (regression risk on bottle/mug/cap); silently clipping without a warning (shopper would not know artwork was cut).
+
+### D-105 - Drafts, quota errors and session expiry
+
+**What:** `vend3d-svg-editor:drafts` indexes a draft per slug; each draft/saved design is a versioned document validated by zod on read. Autosave is debounced 700 ms; quota failures surface as an inline message and never discard the open document. Editor actions go through `useAuthAction`, so a logged-out shopper signs in and the pending action resumes; mid-edit session loss keeps the draft and the editor open.
+
+**Why:** matches the static/localStorage seam (D-098) and the upload gate (D-051) without adding a backend.

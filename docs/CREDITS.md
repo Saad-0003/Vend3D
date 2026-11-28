@@ -23,3 +23,15 @@ recompression is applied to the assets the approved UI renders.
 `public/models/optimized/` and reports when a source is already smaller than a
 recompressed version. The original attribution lives in
 `public/models/CREDITS.md`; this file is the canonical source/licence record.
+
+## SVG editor fonts
+
+The in-browser design editor outlines text on export using static TTF files in
+`public/fonts/editor/`, all from the Google Fonts repository under the SIL Open
+Font License. The full licence text for each family is stored beside the font.
+
+| Family | Files | Source | Licence |
+| --- | --- | --- | --- |
+| Poppins | `Poppins-Regular.ttf`, `Poppins-Bold.ttf` | <https://github.com/google/fonts/tree/main/ofl/poppins> | OFL 1.1 |
+| Anton | `Anton-Regular.ttf` | <https://github.com/google/fonts/tree/main/ofl/anton> | OFL 1.1 |
+| Courier Prime | `CourierPrime-Regular.ttf`, `CourierPrime-Bold.ttf` | <https://github.com/google/fonts/tree/main/ofl/courierprime> | OFL 1.1 |
