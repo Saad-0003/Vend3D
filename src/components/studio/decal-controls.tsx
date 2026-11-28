@@ -30,6 +30,7 @@ export function DecalControls({
   onReplace,
   onRemove,
   onFile,
+  onCreateDesign,
 }: {
   zones: DecalZone[];
   thumbnailUrl: string;
@@ -38,6 +39,7 @@ export function DecalControls({
   onReplace: () => void;
   onRemove: () => void;
   onFile: (file: File | null, error?: string) => void;
+  onCreateDesign?: () => void;
 }) {
   return (
     <div className="flex flex-col gap-5">
@@ -138,6 +140,7 @@ export function DecalControls({
             onFile(file, error);
           }}
           className="flex-1"
+          onCreateDesign={onCreateDesign}
         />
         <Button
           type="button"

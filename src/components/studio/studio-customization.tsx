@@ -13,6 +13,8 @@ import type { ExtraConfig, ProductConfig } from "@/lib/products/config";
 import type { Configuration } from "@/lib/products/configuration";
 import { useAuthAction } from "@/components/auth/auth-gate";
 import { clearDecalAsset, rememberDecalAsset, setDecalAsset } from "@/lib/products/decal-assets";
+import { SvgEditorDialog } from "@/components/svg-editor/svg-editor-dialog";
+import { sanitizeSvg } from "@/lib/svg-editor/sanitize";
 
 /**
  * The decal, options and details sections of the customization panel. Each one
@@ -34,9 +36,38 @@ export function DecalPanel({
   reduced: boolean;
 }) {
   const [error, setError] = useState<string | null>(null);
+  const [editorOpen, setEditorOpen] = useState(false);
   const run = useAuthAction();
   const zones = product.decal.zones;
   const settings = configuration.decal;
+  const zoneId = settings?.zone ?? zones[0]?.id ?? "";
+
+  /** The editor exports an SVG File into the exact same handler as an upload. */
+  function applySvg(svg: string, name: string) {
+    try {
+      const clean = sanitizeSvg(svg);
+      const safeName = `${product.slug}-${name}`.replace(/[^a-z0-9-]/gi, "-").slice(0, 70) || "design";
+      handleFile(new File([clean], `${safeName}.svg`, { type: "image/svg+xml" }));
+    } catch (problem) {
+      setError(problem instanceof Error ? problem.message : "The design could not be sanitized.");
+    }
+  }
+
+  /** Debounced preview from the editor: same asset store, no persistence churn. */
+  function previewSvg(svg: string) {
+    try {
+      const name = settings?.name ?? `${product.slug}-preview.svg`;
+      const blob = new Blob([sanitizeSvg(svg)], { type: "image/svg+xml" });
+      setDecalAsset(product.slug, { url: URL.createObjectURL(blob), name, mime: "image/svg+xml" });
+      onDecalChange();
+    } catch {
+      // A transient preview failure must never replace a working decal.
+    }
+  }
+
+  function openEditor() {
+    run(() => setEditorOpen(true));
+  }
 
   function handleFile(file: File | null, problem?: string) {
     if (!file) {
@@ -95,10 +126,19 @@ export function DecalPanel({
           onReplace={() => setError(null)}
           onRemove={removeDecal}
           onFile={handleFile}
+          onCreateDesign={openEditor}
         />
       ) : (
-        <DecalDropzone onFile={handleFile} />
+        <DecalDropzone onFile={handleFile} onCreateDesign={openEditor} />
       )}
+      <SvgEditorDialog
+        open={editorOpen}
+        onOpenChange={setEditorOpen}
+        product={product}
+        zoneId={zoneId}
+        onApply={applySvg}
+        onPreview={previewSvg}
+      />
       {error ? (
         <p role="alert" className="lux-mono text-[11px] tracking-[0.12em] text-[var(--destructive)] uppercase">
           {error}

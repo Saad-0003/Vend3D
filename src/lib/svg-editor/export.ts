@@ -204,7 +204,7 @@ export async function documentToSvg(
 }
 
 /** The 2048² power-of-two texture keeps transparency and avoids NPOT seams. */
-export function rasterizeSvg(svg: string, size = EDITOR_LIMITS.texturePx): Promise<string> {
+export function rasterizeSvg(svg: string, size: number = EDITOR_LIMITS.texturePx): Promise<string> {
   return new Promise((resolve, reject) => {
     const image = new Image();
     image.onload = () => {

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { FileDown } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 /** plan.md §Phase 5: PNG/JPG/SVG only, ≤2 MB, validated client-side. */
@@ -27,10 +28,13 @@ export function DecalDropzone({
   onFile,
   disabled = false,
   className,
+  onCreateDesign,
 }: {
   onFile?: (file: File | null, error?: string) => void;
   disabled?: boolean;
   className?: string;
+  /** Only the studio passes this; the landing-page bento demo stays unchanged. */
+  onCreateDesign?: () => void;
 }) {
   const reduced = useReducedMotion();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -86,6 +90,29 @@ export function DecalDropzone({
           <span className="lux-mono text-[11px] tracking-[0.16em] uppercase">SVG / PNG</span>
         </motion.span>
       </button>
+
+      {onCreateDesign ? (
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={disabled}
+            onClick={() => inputRef.current?.click()}
+            className="h-10 flex-1 rounded-full px-4 text-[12px] tracking-[0.1em] text-[var(--muted)] ring-1 ring-[var(--hairline)] hover:text-[var(--ivory)]"
+          >
+            Upload SVG
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={disabled}
+            onClick={onCreateDesign}
+            className="h-10 flex-1 rounded-full px-4 text-[12px] tracking-[0.1em] text-[var(--lime)] ring-1 ring-[color-mix(in_srgb,var(--lime)_45%,transparent)] hover:bg-[var(--lime-glow)]"
+          >
+            Create design
+          </Button>
+        </div>
+      ) : null}
 
       <input
         ref={inputRef}
