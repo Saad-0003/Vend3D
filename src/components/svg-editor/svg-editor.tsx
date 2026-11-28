@@ -356,7 +356,7 @@ export function SvgEditor({ product, zoneId, onClose, onApply, onPreview, onDirt
   }
 
   return (
-    <div className="flex h-[100dvh] flex-col overflow-hidden bg-[var(--ink)] text-[var(--ivory)]">
+    <div className="lux flex h-[100dvh] flex-col overflow-hidden bg-[#0a0a0b] text-[#f3f0e8]">
       <header className="flex shrink-0 flex-wrap items-center gap-3 border-b border-[var(--hairline)] px-4 py-3">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="lux-mono text-[10px] tracking-[0.16em] text-[var(--lime)] uppercase">Create design · {product.name}</span>

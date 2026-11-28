@@ -65,7 +65,7 @@ export function SvgEditorDialog({
       }}
     >
       <DialogPortal>
-        <DialogOverlay className="z-50" />
+        <DialogOverlay className="lux z-50" style={{ backgroundColor: "rgba(0,0,0,0.88)" }} />
         <DialogPrimitive.Content
           data-slot="dialog-content"
           onEscapeKeyDown={(event) => {
@@ -73,7 +73,8 @@ export function SvgEditorDialog({
             close();
           }}
           onPointerDownOutside={(event) => event.preventDefault()}
-          className="fixed inset-0 z-[60] h-[100dvh] w-screen overflow-hidden bg-[var(--ink)] text-[var(--ivory)] outline-none"
+          className="lux fixed inset-0 z-[60] h-[100dvh] w-screen overflow-hidden bg-[#0a0a0b] text-[#f3f0e8] outline-none"
+          style={{ backgroundColor: "#0a0a0b", color: "#f3f0e8" }}
         >
           <DialogTitle className="sr-only">Create a design for {product.name}</DialogTitle>
           <DialogDescription className="sr-only">
