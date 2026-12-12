@@ -35,8 +35,9 @@ export async function listServerProducts(): Promise<ServerProduct[]> {
       image: row.previewImageUrl,
       modelUrl: row.modelUrl,
       zones,
-      releasedAt: row.createdAt.toISOString(),
-      updatedAt: row.updatedAt.toISOString(),
+      // `unstable_cache` serialises Date values to strings on a cache hit.
+      releasedAt: new Date(row.createdAt).toISOString(),
+      updatedAt: new Date(row.updatedAt).toISOString(),
     };
   });
 }

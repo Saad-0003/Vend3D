@@ -1898,3 +1898,15 @@ existing client guard without changing the approved UI).
 **Why:** D-119's re-use fix stopped duplicate designs but left orphaned support rows visible; the order transaction priced soft-deleted products; and the create path had no way to express the DB's BOTTLE enum. Each is fixed at the seam with pure helpers so screens stay unchanged apart from the one new select option and the confirmation notice.
 
 **Alternatives rejected:** relying on library filtering alone (rows would still accumulate in Postgres); rejecting an order containing one archived line (plan.md Phase 9 says available items should still be ordered and the shopper told); inferring BOTTLE from a name/slug keyword (fragile for "Vacuum Flask"-style products); a new Prisma column or migration to flag support rows (schema change for a demo-only internal detail).
+
+### D-121 - Bugs found by running the live checkout against Supabase
+
+**What:** a real sign-up → add-to-cart → blank-postal-code checkout exposed three failures that the offline suites could not:
+
+1. `listServerProducts()` called `.toISOString()` on `unstable_cache` values; the cache serialises `Date` to `string`, so every cached catalog read threw. Now `new Date(row.createdAt).toISOString()`.
+2. `syncCartServer()` uploaded a multi-megabyte stage thumbnail *inside* the Prisma interactive transaction, exceeding its 5s limit (P2028) and leaving the DB cart empty. Uploads now happen before the transaction with a deterministic SHA-256 key derived from the configuration, so repeated syncs reuse the same Storage object; only DB statements stay in the transaction.
+3. `placeOrderServer()`'s nested order/order-item writes plus cart clear also exceeded 5s over the pooled connection, so the UI navigated to `/order/<id>` while no row existed. Both transactions now pass `{ maxWait: 10_000, timeout: 30_000 }`.
+
+**Why:** these are silent data-loss bugs — the UI reports success while Postgres has no cart/order. A live blank-postal-code order was then written (`shippingPostalCode = ""`, status `PAID`, one `OrderItem`), and `/order/<browser id>` still rendered after a refresh.
+
+**Alternatives rejected:** raising the cart transaction timeout while keeping the upload inside it (holds a DB transaction open across a network call); typing cached dates as strings everywhere (the Prisma type is still `Date` on a cold read); removing the transaction (partial orders/carts); direct SQL inserts to fake the order (would not exercise the two app fixes).

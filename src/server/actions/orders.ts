@@ -98,6 +98,8 @@ export async function placeOrderServer(input: unknown): Promise<OrderResult> {
     return record ? { ok: true, order: record } : { ok: false, error: "That order could not be read." };
   }
 
+  // The pooled Supabase connection adds latency to every statement; Prisma's
+  // 5s interactive-transaction default aborts a valid order mid-transaction.
   const outcome = await prisma.$transaction(async (tx) => {
     const cart = await tx.cartItem.findMany({
       where: { userId },
@@ -151,7 +153,7 @@ export async function placeOrderServer(input: unknown): Promise<OrderResult> {
     });
     await tx.cartItem.deleteMany({ where: { userId } });
     return { created, excludedCount: priced.excludedCount };
-  });
+  }, { maxWait: 10_000, timeout: 30_000 });
 
   if (!outcome.created) {
     return outcome.excludedCount > 0

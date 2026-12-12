@@ -1,5 +1,6 @@
 "use server";
 
+import { createHash } from "node:crypto";
 import { z } from "zod";
 import { Prisma, type Product } from "@prisma/client";
 
@@ -10,6 +11,7 @@ import {
   unusedCartDesignIds,
 } from "@/lib/cart/cart-designs";
 import { configurationSchema } from "@/lib/products/configuration";
+import { configurationKey } from "@/lib/products/customization";
 import type { CartLine } from "@/stores/cart-store";
 import { requireUser } from "@/server/auth";
 import { prisma } from "@/server/db";
@@ -69,42 +71,57 @@ export async function syncCartServer(input: unknown): Promise<CartLine[] | null>
     return null;
   }
 
+  // Resolve products and reusable designs outside the transaction. A repeated
+  // sync must update the existing "Cart · …" rows, not add new ones.
+  const products = new Map<string, Product>();
+  const slugs = [...new Set(parsed.data.map((line) => line.slug))];
+  for (const product of await prisma.product.findMany({ where: { slug: { in: slugs } } })) {
+    products.set(product.slug, product);
+  }
+  const existing = await prisma.design.findMany({
+    where: { userId, name: { startsWith: CART_DESIGN_PREFIX } },
+  });
+  const allocations = matchCartDesigns(
+    parsed.data,
+    existing,
+    (slug) => products.get(slug)?.id,
+    (config) => {
+      const parsedConfig = configurationSchema.safeParse(config);
+      return parsedConfig.success ? parsedConfig.data : null;
+    },
+  );
+
+  // Storage uploads are network calls and can take seconds for a stage
+  // snapshot. Doing them inside the interactive transaction made Prisma time
+  // out (P2028) and left the server cart empty. Precompute URLs first.
+  const thumbnails = await Promise.all(
+    parsed.data.map(async (line, index) => {
+      const reused = allocations[index];
+      if (reused?.thumbnailUrl) return reused.thumbnailUrl;
+      if (!line.thumbnail) return "";
+      const key = `cart-${createHash("sha256")
+        .update(configurationKey(line.configuration))
+        .digest("hex")
+        .slice(0, 24)}`;
+      return (await uploadThumbnail(userId, key, line.thumbnail)) ?? "";
+    }),
+  );
+
   const result: CartLine[] = [];
   await prisma.$transaction(async (tx) => {
     await tx.cartItem.deleteMany({ where: { userId } });
 
-    // Resolve every product and reusable design before writing: a repeated
-    // sync of an unchanged cart must update the existing "Cart · …" rows
-    // rather than add new ones to the user's design library.
-    const products = new Map<string, Product>();
-    for (const line of parsed.data) {
-      if (products.has(line.slug)) continue;
-      const product = await tx.product.findUnique({ where: { slug: line.slug } });
-      if (product) products.set(line.slug, product);
-    }
-    const existing = await tx.design.findMany({
-      where: { userId, name: { startsWith: CART_DESIGN_PREFIX } },
-    });
     const usedDesignIds = new Set<string>();
-    const allocations = matchCartDesigns(
-      parsed.data,
-      existing,
-      (slug) => products.get(slug)?.id,
-      (config) => {
-        const parsedConfig = configurationSchema.safeParse(config);
-        return parsedConfig.success ? parsedConfig.data : null;
-      },
-    );
-
     for (const [index, line] of parsed.data.entries()) {
       const product = products.get(line.slug);
       if (!product) continue;
       const config = line.configuration as unknown as Prisma.InputJsonValue;
+      const thumbnailUrl = thumbnails[index] ?? "";
       let design = allocations[index] ?? null;
       if (design) {
         await tx.design.update({
           where: { id: design.id },
-          data: { name: cartDesignName(line.name), config },
+          data: { name: cartDesignName(line.name), config, thumbnailUrl },
         });
       } else {
         design = await tx.design.create({
@@ -113,18 +130,9 @@ export async function syncCartServer(input: unknown): Promise<CartLine[] | null>
             productId: product.id,
             name: cartDesignName(line.name),
             config,
+            thumbnailUrl,
           },
         });
-      }
-
-      // A reused row keeps the thumbnail it already uploaded; upload only
-      // when the line carries a snapshot we have not stored yet.
-      let thumbnailUrl = design.thumbnailUrl ?? "";
-      if (!thumbnailUrl && line.thumbnail) {
-        thumbnailUrl = (await uploadThumbnail(userId, `cart-${design.id}`, line.thumbnail)) ?? "";
-        if (thumbnailUrl) {
-          await tx.design.update({ where: { id: design.id }, data: { thumbnailUrl } });
-        }
       }
 
       usedDesignIds.add(design.id);
@@ -154,7 +162,7 @@ export async function syncCartServer(input: unknown): Promise<CartLine[] | null>
     if (orphans.length > 0) {
       await tx.design.deleteMany({ where: { id: { in: orphans }, userId } });
     }
-  });
+  }, { maxWait: 10_000, timeout: 30_000 });
   return result;
 }
 
