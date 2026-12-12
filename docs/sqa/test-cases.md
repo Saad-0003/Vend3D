@@ -8,7 +8,7 @@
 | TC-04 | 4 | Postgres rows appear in shop/studio; local overrides win by slug | Unit `catalog-live.test.ts` | Passing |
 | TC-05 | 7 | Save → list → reopen preserves configuration; other user cannot read | Unit mock + manual | Partially automated |
 | TC-06 | 8 | Cart mirrors to DB and survives re-login | Manual across two browsers | Pending |
-| TC-07 | 9 | Same `checkoutKey` produces one order; no card data in payload | Unit + manual | Partially automated |
+| TC-07 | 9 | Same `checkoutKey` produces one order; no card data in payload; blank postal code writes | Unit `place-order-server.test.ts` + `checkout-order.test.ts` | Passing (live Supabase check blocked, DEF-06) |
 | TC-08 | 10 | Admin create/update retags catalog; cached shop reflects it | Manual | Pending |
 | TC-09 | 12 | Rate limiter returns false after threshold | Live RPC smoke test | Passing |
 | TC-10 | 12 | Security headers present on responses | Response inspection | Pending |
