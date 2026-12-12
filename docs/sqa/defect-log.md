@@ -11,3 +11,4 @@
 | DEF-07 | High | `listServerProducts()` called `.toISOString()` on dates returned by `unstable_cache`, which serialises them as strings; cached catalog reads threw 500s. | Fixed — `new Date(...)` at the read boundary |
 | DEF-08 | High | Prisma's 5s interactive-transaction limit aborted cart sync (thumbnail upload inside the transaction) and order placement (nested writes + cart clear) against the hosted DB while the UI showed success. | Fixed — uploads moved before the transaction; 10s/30s transaction budgets |
 | DEF-09 | High | `orderTotals()` called a `"use client"` store selector, so `listOrdersServer()`/`getOrderServer()` could not rebuild orders from Postgres. | Fixed — inline integer-cent subtotal; `/orders` now renders the live DB order |
+| DEF-10 | Low | Server-rebuilt order items used the DB UUID as the image slug and requested `/products/<uuid>.png`. | Fixed — resolve the product slug, fall back to id after deletion |

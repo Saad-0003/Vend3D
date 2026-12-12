@@ -19,9 +19,14 @@ async function toRecord(order: Order): Promise<OrderRecord | null> {
   for (const item of items) {
     const config = configurationSchema.safeParse(item.designConfigSnapshot);
     if (!config.success) continue;
+    // OrderItem keeps a plain product id so history survives deletion. Resolve
+    // the current slug for the thumbnail; fall back to the id if it is gone.
+    const product = z.string().uuid().safeParse(item.productId).success
+      ? await prisma.product.findUnique({ where: { id: item.productId }, select: { slug: true } })
+      : null;
     lines.push({
       id: item.id,
-      slug: item.productId,
+      slug: product?.slug ?? item.productId,
       name: item.productName,
       configuration: config.data,
       thumbnail: "",
