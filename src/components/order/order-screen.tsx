@@ -32,7 +32,9 @@ import { useOrdersStore, type OrderRecord } from "@/stores/orders-store";
 export function OrderScreen({ id }: { id: string }) {
   const hydrated = useOrdersStore((s) => s.hydrated);
   const hydrate = useOrdersStore((s) => s.hydrate);
-  const order = useOrdersStore((s) => s.orders.find((o) => o.id === id) ?? null);
+  // Go through the store's lookup: a checkout link uses the browser id, which
+  // stays an alias of the DB record after the server reply.
+  const order = useOrdersStore((s) => s.findOrder(id) ?? null);
 
   useEffect(() => {
     hydrate();

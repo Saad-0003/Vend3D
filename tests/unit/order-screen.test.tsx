@@ -81,6 +81,18 @@ describe("OrderScreen", () => {
     expect(screen.getByText("Dispatch within 48 hours")).toBeInTheDocument();
   });
 
+  it("still finds the order at the checkout id after the DB assigns a new id", () => {
+    useOrdersStore.setState({
+      orders: [{ ...order, id: "uuid-from-db", localId: ORDER_ID }],
+      hydrated: true,
+    });
+
+    render(<OrderScreen id={ORDER_ID} />);
+
+    expect(screen.getByRole("heading", { name: "Your order is in production." })).toBeInTheDocument();
+    expect(screen.getAllByText("uuid-from-db")[0]).toBeInTheDocument();
+  });
+
   it("shows the demo fulfilment stages with only the current one active", () => {
     render(<OrderScreen id={ORDER_ID} />);
 

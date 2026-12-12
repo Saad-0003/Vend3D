@@ -1878,7 +1878,7 @@ existing client guard without changing the approved UI).
 
 **What:** four defects found by reading the store/action seams, not in a browser:
 
-1. `OrderRecord` gained an optional `localId`. Checkout pushes `/order/<browser id>` before the DB reply; the store now keeps that browser id as a lookup alias when it swaps in the server record, and carries aliases across `hydrateFromServer()` by `checkoutKey`. `findOrder()` matches both ids.
+1. `OrderRecord` gained an optional `localId`. Checkout pushes `/order/<browser id>` before the DB reply; the store now keeps that browser id as a lookup alias when it swaps in the server record, and carries aliases across `hydrateFromServer()` by `checkoutKey`. `findOrder()` matches both ids and `OrderScreen` now goes through that lookup instead of an inline `orders.find()`.
 2. `placeOrderServerSchema` moved to `src/lib/checkout/schemas.ts` and accepts a blank or missing `postalCode` (default `""`, max 12), matching the form's "(optional)" label. An empty postal code previously made zod reject the whole payload, so the order was never written while the UI still showed success.
 3. `syncCartServer` resolves products and existing `Cart · …` designs before writing and reuses one row per (product, config) via the pure `matchCartDesigns()` helper. A repeated full-cart sync no longer adds fresh designs to the library; a reused row keeps its uploaded thumbnail.
 4. `dbCategoryFor()` preserves a stored `BOTTLE`/`MUG` subtype when an admin saves the form's single `Drinkware` category. Editing the insulated bottle no longer rewrites its DB category to `MUG`.
