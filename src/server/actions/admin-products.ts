@@ -6,21 +6,15 @@ import { Prisma, type ProductCategory } from "@prisma/client";
 
 import type { AdminProduct, AdminProductStatus } from "@/lib/admin/product-schema";
 import {
-  ADMIN_CATEGORY_VALUES,
   adminCustomizationSchema,
   adminProductFormSchema,
+  dbCategoryFor,
   dollarsToCents,
 } from "@/lib/admin/product-schema";
 import { requireAdmin } from "@/server/auth";
 import { prisma } from "@/server/db";
 import { allow, LIMITS } from "@/server/rate-limit";
 import { uploadModel, uploadThumbnail } from "@/server/supabase-admin";
-
-const CATEGORY_TO_DB: Record<(typeof ADMIN_CATEGORY_VALUES)[number], ProductCategory> = {
-  Apparel: "SHIRT",
-  Drinkware: "MUG",
-  Headwear: "CAP",
-};
 
 const draftSchema = adminProductFormSchema.and(adminCustomizationSchema).and(
   z.object({
@@ -136,7 +130,7 @@ export async function createAdminProductServer(input: unknown): Promise<AdminPro
       slug: parsed.data.slug,
       name: parsed.data.name,
       description: parsed.data.description,
-      category: CATEGORY_TO_DB[parsed.data.category],
+      category: dbCategoryFor(parsed.data.category),
       basePriceCents: cents.cents,
       active: parsed.data.status === "active",
       previewImageUrl: assets.imageUrl || "/products/heavyweight-boxy-tee.png",
@@ -163,13 +157,15 @@ export async function updateAdminProductServer(slug: string, input: unknown): Pr
   }
   const cents = dollarsToCents(parsed.data.price);
   if (!cents.ok) return { ok: false, error: cents.error };
+  const current = await prisma.product.findUnique({ where: { slug }, select: { category: true } });
+  if (!current) return { ok: false, error: "That product no longer exists." };
   const assets = await assetsFor(userId, slug, parsed.data);
   const row = await prisma.product.update({
     where: { slug },
     data: {
       name: parsed.data.name,
       description: parsed.data.description,
-      category: CATEGORY_TO_DB[parsed.data.category],
+      category: dbCategoryFor(parsed.data.category, current.category),
       basePriceCents: cents.cents,
       active: parsed.data.status === "active",
       previewImageUrl: assets.imageUrl || undefined,

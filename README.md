@@ -5,18 +5,21 @@ finish/metal, decals and engraving in a live in-browser 3D studio, save designs,
 add them to a cart, and check out with a **demo** card form. No real payment
 gateway is used and no card data ever leaves the browser.
 
-**Status:** all UI/UX is complete and frozen. The shipped runtime uses a static
-catalog and browser-local storage behind one repository seam
-(`src/lib/data/repository.ts`). A Supabase/Prisma schema with migrations, RLS,
-storage policies and an idempotent seed is committed and was applied to the
-demo project; swapping the repository implementation is the documented backend
-path (see `ARCHITECTURE.md` §13 and `DECISIONS.md` D-098..D-100).
+**Status:** the UI/UX is complete and the backend is wired. Supabase Auth,
+middleware and RLS protect the app; the catalog, saved designs, cart, orders and
+admin product writes persist in Postgres through server actions in
+`src/server/actions/`, with Storage buckets for models and thumbnails. The
+zustand stores are optimistic browser mirrors of that server state — they keep
+the screens instant and degrade gracefully when a server call fails, but the
+database is the source of truth for signed-in shoppers. See `ARCHITECTURE.md`
+§13 and `DECISIONS.md` D-108..D-117.
 
 ## Requirements
 
 - Node.js 20 or newer, npm (the lockfile is committed)
-- A Supabase project is **optional** for the local demo; required only for the
-  backend swap
+- A Supabase project is required for sign-in and for persisted designs, cart and
+  orders. The static catalog still renders without one, but protected routes
+  redirect to `/login`.
 
 ## Setup
 
@@ -71,9 +74,9 @@ public by design — the browser-local guard is a demo prompt, not security.
 3. Confirmation is read-only at `/order/[id]`; the order appears in `/orders`.
 4. Admin: sign in with a Supabase account whose `Profile.role` is `admin`
    (set that row in the Supabase dashboard — self-service signup always creates
-   a customer), then manage products at `/admin`. Product saves publish to this
-   browser's storefront immediately — created/edited products appear in the shop
-   and studio, and archived ones disappear, without a page reload.
+   a customer), then manage products at `/admin`. Product saves write to Postgres
+   and revalidate the cached catalog, so created/edited products appear in the
+   shop and studio, and archived ones disappear, without a redeploy.
 
 Legal pages (`/privacy`, `/terms`, `/shipping-returns`) are intentionally
 reachable only from inline links in checkout, signup and the info pages.
@@ -83,16 +86,18 @@ reachable only from inline links in checkout, signup and the info pages.
 Next.js 15 App Router, React 19, TypeScript strict, Tailwind v4, shadcn/ui,
 three.js + R3F (lazy, client-side), zustand. One WebGL shell
 (`src/components/three/product-viewer-3d.tsx`) serves the hero and the studio.
-All reads/writes are routed through `src/lib/data/repository.ts`; the shipped
-implementation is local, and a Prisma-backed implementation can be installed
-with `setRepository()` without changing a screen. Models are CC0/CC-BY — see
-`docs/CREDITS.md`.
+Screens read through `src/lib/data/repository.ts` and the zustand stores;
+`src/lib/backend-sync.ts` mirrors signed-in mutations to the server actions,
+which are the only writers to Postgres (with ownership checks via
+`requireUser()` / `requireAdmin()`). Catalog reads are cached and tagged for
+revalidation. Models are CC0/CC-BY — see `docs/CREDITS.md`.
 
 ## Known limitations (MVP)
 
-- Authentication and the admin gate are live on Supabase; the catalog, cart,
-  designs, orders and admin product writes are still browser-local until their
-  phases are swapped. The demo admin env vars only seed the local mock.
+- Browser mirrors are optimistic: a failed server write stays local until the
+  next pull; there is no offline write queue.
+- Auth/admin Playwright specs still seed mock sessions and need a dedicated
+  Supabase test project before they can pass against the live middleware.
 - Demo payment only; no real charge, gateway or email sending.
 - Legal pages are labelled drafts pending review by the owner/counsel.
 - Recommended: `npm audit` and a Lighthouse pass before a public launch.

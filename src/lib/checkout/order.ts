@@ -72,6 +72,11 @@ export type OrderAddress = {
 
 export type OrderRecord = {
   id: string;
+  /**
+   * Browser-generated id from checkout. Kept as a lookup alias when the server
+   * assigns a different DB id, so `/order/[id]` stays valid after the reply.
+   */
+  localId?: string;
   checkoutKey: string;
   status: OrderStatus;
   createdAt: string;

@@ -1,8 +1,9 @@
 "use server";
 
 import { z } from "zod";
-import { Prisma } from "@prisma/client";
+import { Prisma, type Product } from "@prisma/client";
 
+import { CART_DESIGN_PREFIX, cartDesignName, matchCartDesigns } from "@/lib/cart/cart-designs";
 import { configurationSchema } from "@/lib/products/configuration";
 import type { CartLine } from "@/stores/cart-store";
 import { requireUser } from "@/server/auth";
@@ -66,23 +67,60 @@ export async function syncCartServer(input: unknown): Promise<CartLine[] | null>
   const result: CartLine[] = [];
   await prisma.$transaction(async (tx) => {
     await tx.cartItem.deleteMany({ where: { userId } });
+
+    // Resolve every product and reusable design before writing: a repeated
+    // sync of an unchanged cart must update the existing "Cart · …" rows
+    // rather than add new ones to the user's design library.
+    const products = new Map<string, Product>();
     for (const line of parsed.data) {
+      if (products.has(line.slug)) continue;
       const product = await tx.product.findUnique({ where: { slug: line.slug } });
+      if (product) products.set(line.slug, product);
+    }
+    const existing = await tx.design.findMany({
+      where: { userId, name: { startsWith: CART_DESIGN_PREFIX } },
+    });
+    const allocations = matchCartDesigns(
+      parsed.data,
+      existing,
+      (slug) => products.get(slug)?.id,
+      (config) => {
+        const parsedConfig = configurationSchema.safeParse(config);
+        return parsedConfig.success ? parsedConfig.data : null;
+      },
+    );
+
+    for (const [index, line] of parsed.data.entries()) {
+      const product = products.get(line.slug);
       if (!product) continue;
-      const design = await tx.design.create({
-        data: {
-          userId,
-          productId: product.id,
-          name: `Cart · ${line.name}`.slice(0, 50),
-          config: line.configuration as unknown as Prisma.InputJsonValue,
-        },
-      });
-      const thumbnailUrl = line.thumbnail
-        ? (await uploadThumbnail(userId, `cart-${design.id}`, line.thumbnail)) ?? ""
-        : "";
-      if (thumbnailUrl) {
-        await tx.design.update({ where: { id: design.id }, data: { thumbnailUrl } });
+      const config = line.configuration as unknown as Prisma.InputJsonValue;
+      let design = allocations[index] ?? null;
+      if (design) {
+        await tx.design.update({
+          where: { id: design.id },
+          data: { name: cartDesignName(line.name), config },
+        });
+      } else {
+        design = await tx.design.create({
+          data: {
+            userId,
+            productId: product.id,
+            name: cartDesignName(line.name),
+            config,
+          },
+        });
       }
+
+      // A reused row keeps the thumbnail it already uploaded; upload only
+      // when the line carries a snapshot we have not stored yet.
+      let thumbnailUrl = design.thumbnailUrl ?? "";
+      if (!thumbnailUrl && line.thumbnail) {
+        thumbnailUrl = (await uploadThumbnail(userId, `cart-${design.id}`, line.thumbnail)) ?? "";
+        if (thumbnailUrl) {
+          await tx.design.update({ where: { id: design.id }, data: { thumbnailUrl } });
+        }
+      }
+
       const item = await tx.cartItem.create({
         data: {
           userId,

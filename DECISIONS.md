@@ -1873,3 +1873,16 @@ existing client guard without changing the approved UI).
 **What:** `vend3d-svg-editor:drafts` indexes a draft per slug; each draft/saved design is a versioned document validated by zod on read. Autosave is debounced 700 ms; quota failures surface as an inline message and never discard the open document. Editor actions go through `useAuthAction`, so a logged-out shopper signs in and the pending action resumes; mid-edit session loss keeps the draft and the editor open.
 
 **Why:** matches the static/localStorage seam (D-098) and the upload gate (D-051) without adding a backend.
+
+### D-119 - Backend sync review fixes (confirmation id, postal code, cart designs, bottle category)
+
+**What:** four defects found by reading the store/action seams, not in a browser:
+
+1. `OrderRecord` gained an optional `localId`. Checkout pushes `/order/<browser id>` before the DB reply; the store now keeps that browser id as a lookup alias when it swaps in the server record, and carries aliases across `hydrateFromServer()` by `checkoutKey`. `findOrder()` matches both ids.
+2. `placeOrderServerSchema` moved to `src/lib/checkout/schemas.ts` and accepts a blank or missing `postalCode` (default `""`, max 12), matching the form's "(optional)" label. An empty postal code previously made zod reject the whole payload, so the order was never written while the UI still showed success.
+3. `syncCartServer` resolves products and existing `Cart · …` designs before writing and reuses one row per (product, config) via the pure `matchCartDesigns()` helper. A repeated full-cart sync no longer adds fresh designs to the library; a reused row keeps its uploaded thumbnail.
+4. `dbCategoryFor()` preserves a stored `BOTTLE`/`MUG` subtype when an admin saves the form's single `Drinkware` category. Editing the insulated bottle no longer rewrites its DB category to `MUG`.
+
+**Why:** each is a correctness bug in the server-backed seams shipped in D-108–D-114. They are fixed in the pure/store layers so the approved screens stay untouched and the behaviour is unit-testable (15 new assertions).
+
+**Alternatives rejected:** awaiting the DB reply before navigating to the server id (changes the checkout flow and breaks offline success); making the form require a postal code (contradicts the shipped, approved "(optional)" field); deleting unmatched cart designs on every sync (could remove a row an order still references); adding a "Bottle" admin category (changes the approved form and storefront filter vocabulary).

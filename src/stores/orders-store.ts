@@ -87,8 +87,8 @@ export const useOrdersStore = create<OrdersState & OrdersActions>()(
           if (!serverRecord) return;
           set((s) => ({
             orders: s.orders.map((order) =>
-              order.id === record.id || order.checkoutKey === record.checkoutKey
-                ? serverRecord
+              order.checkoutKey === record.checkoutKey
+                ? { ...serverRecord, localId: record.id }
                 : order,
             ),
           }));
@@ -97,7 +97,9 @@ export const useOrdersStore = create<OrdersState & OrdersActions>()(
       },
 
       findOrder(id) {
-        return get().orders.find((o) => o.id === id);
+        // The checkout URL is pushed before the DB reply, so both the local id
+        // and the server id must keep resolving after the swap.
+        return get().orders.find((o) => o.id === id || o.localId === id);
       },
 
       hydrate() {
@@ -108,7 +110,19 @@ export const useOrdersStore = create<OrdersState & OrdersActions>()(
 
       async hydrateFromServer() {
         const rows = await pullOrders();
-        if (rows) set({ orders: rows.slice(0, MAX_ORDERS), hydrated: true });
+        if (!rows) return;
+        // A DB pull replaces the records; carry the checkout ids over by key so
+        // a confirmation link opened before the pull still resolves.
+        const aliases = new Map(
+          get().orders.map((order) => [order.checkoutKey, order.localId ?? order.id]),
+        );
+        set({
+          orders: rows.slice(0, MAX_ORDERS).map((row) => ({
+            ...row,
+            localId: aliases.get(row.checkoutKey),
+          })),
+          hydrated: true,
+        });
       },
     }),
     {

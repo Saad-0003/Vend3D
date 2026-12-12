@@ -84,6 +84,32 @@ export const paymentSchema = z
 
 export type PaymentValues = z.infer<typeof paymentSchema>;
 
+/**
+ * What `placeOrderServer` accepts. Kept here (not in the `"use server"` file,
+ * which may only export async functions) so the client and server rules can be
+ * tested side by side. Postal code is optional on the form and labelled as
+ * such, so the server must accept a blank value too — otherwise a valid
+ * checkout silently never reaches the database.
+ */
+export const placeOrderServerSchema = z.object({
+  checkoutKey: z.string().uuid(),
+  shippingMethodId: z.enum(["standard", "express"]),
+  address: z.object({
+    fullName: z.string().min(1).max(80),
+    email: z.string().email().max(254),
+    phone: z.string().min(1).max(40),
+    address: z.string().min(1).max(200),
+    city: z.string().min(1).max(80),
+    province: z.string().min(1).max(80),
+    postalCode: z.string().trim().max(12).default(""),
+  }),
+  // Only display metadata crosses the wire — never a card number/expiry/CVC.
+  cardBrand: z.enum(["VISA", "MASTERCARD"]),
+  cardLast4: z.string().regex(/^\d{4}$/),
+});
+
+export type PlaceOrderPayload = z.infer<typeof placeOrderServerSchema>;
+
 export const DEFAULT_DETAILS: DetailsValues = {
   email: "",
   fullName: "",

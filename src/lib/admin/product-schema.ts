@@ -20,6 +20,28 @@ export const ADMIN_CATEGORY_VALUES = CATEGORIES.filter(
 
 export type AdminProductStatus = (typeof ADMIN_PRODUCT_STATUSES)[number];
 export type AdminCategory = (typeof ADMIN_CATEGORY_VALUES)[number];
+export type DbProductCategory = "SHIRT" | "MUG" | "CAP" | "BOTTLE" | "OTHER";
+
+const ADMIN_TO_DB: Record<AdminCategory, DbProductCategory> = {
+  Apparel: "SHIRT",
+  Drinkware: "MUG",
+  Headwear: "CAP",
+};
+
+/**
+ * The admin form has one Drinkware category but the DB distinguishes MUG from
+ * BOTTLE. On edit, keep a drinkware product's stored subtype instead of
+ * silently turning every bottle into a mug.
+ */
+export function dbCategoryFor(
+  category: AdminCategory,
+  existing?: DbProductCategory | null,
+): DbProductCategory {
+  if (category === "Drinkware" && (existing === "BOTTLE" || existing === "MUG")) {
+    return existing;
+  }
+  return ADMIN_TO_DB[category];
+}
 
 /** One customizable part: the admin's read of `PartConfig`. */
 export type AdminPart = {

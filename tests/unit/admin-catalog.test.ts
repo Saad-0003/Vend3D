@@ -16,6 +16,7 @@ import {
   adminProductFormSchema,
   adminProductRecordSchema,
   centsToDollars,
+  dbCategoryFor,
   dollarsToCents,
   formatBytes,
   type AdminProduct,
@@ -189,6 +190,25 @@ describe("adminProductRecordSchema", () => {
         engraveEnabled: false,
       }).success,
     ).toBe(false);
+  });
+});
+
+describe("dbCategoryFor", () => {
+  it("maps the three admin categories to the DB enum", () => {
+    expect(dbCategoryFor("Apparel")).toBe("SHIRT");
+    expect(dbCategoryFor("Headwear")).toBe("CAP");
+    expect(dbCategoryFor("Drinkware")).toBe("MUG");
+  });
+
+  it("keeps a bottle a bottle when a drinkware product is edited", () => {
+    expect(dbCategoryFor("Drinkware", "BOTTLE")).toBe("BOTTLE");
+    expect(dbCategoryFor("Drinkware", "MUG")).toBe("MUG");
+    expect(dbCategoryFor("Drinkware", "SHIRT")).toBe("MUG");
+  });
+
+  it("still honours an explicit category change", () => {
+    expect(dbCategoryFor("Apparel", "BOTTLE")).toBe("SHIRT");
+    expect(dbCategoryFor("Headwear", "MUG")).toBe("CAP");
   });
 });
 

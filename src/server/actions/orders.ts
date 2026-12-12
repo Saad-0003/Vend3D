@@ -3,29 +3,13 @@
 import { z } from "zod";
 import { Prisma, type Order } from "@prisma/client";
 
+import { placeOrderServerSchema } from "@/lib/checkout/schemas";
 import { shippingPriceCents } from "@/lib/checkout/shipping";
 import { buildOrderRecord, type OrderRecord } from "@/lib/checkout/order";
 import { configurationSchema } from "@/lib/products/configuration";
 import { requireUser } from "@/server/auth";
 import { prisma } from "@/server/db";
 import { allow, LIMITS } from "@/server/rate-limit";
-
-const placeSchema = z.object({
-  checkoutKey: z.string().uuid(),
-  shippingMethodId: z.enum(["standard", "express"]),
-  address: z.object({
-    fullName: z.string().min(1).max(80),
-    email: z.string().email().max(254),
-    phone: z.string().min(1).max(40),
-    address: z.string().min(1).max(200),
-    city: z.string().min(1).max(80),
-    province: z.string().min(1).max(80),
-    postalCode: z.string().min(1).max(20),
-  }),
-  // Only display metadata crosses the wire — never a card number/expiry/CVC.
-  cardBrand: z.enum(["VISA", "MASTERCARD"]),
-  cardLast4: z.string().regex(/^\d{4}$/),
-});
 
 export type OrderResult = { ok: true; order: OrderRecord } | { ok: false; error: string };
 
@@ -93,7 +77,7 @@ export async function getOrderServer(id: string): Promise<OrderRecord | null> {
 }
 
 export async function placeOrderServer(input: unknown): Promise<OrderResult> {
-  const parsed = placeSchema.safeParse(input);
+  const parsed = placeOrderServerSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: "Check the checkout details and try again." };
   }
