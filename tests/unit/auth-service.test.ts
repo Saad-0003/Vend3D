@@ -165,7 +165,7 @@ describe("createMockAuthService · role and the demo admin (D-093)", () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.user.role).toBe("admin");
-    expect(result.user.email).toBe("admin@vend3d.demo");
+    expect(result.user.email).toBe(DEMO_ADMIN_ACCOUNT.email);
   });
 
   it("keeps the demo admin after a sign-up writes the registry again", async () => {

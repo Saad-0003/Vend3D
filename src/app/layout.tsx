@@ -8,6 +8,7 @@ import { SmoothScroll } from "@/components/smooth-scroll";
 import { SiteChrome } from "@/components/shared/site-chrome";
 import { ScrollToTop } from "@/components/shared/scroll-to-top";
 import { AuthGateProvider } from "@/components/auth/auth-gate";
+import { SupabaseAuthBootstrap } from "@/components/auth/supabase-auth-bootstrap";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -51,6 +52,7 @@ export default function RootLayout({
         <ThemeProvider>
           <SmoothScroll>
             <AuthGateProvider>
+              <SupabaseAuthBootstrap />
               <ScrollToTop />
               <a
                 href="#main"

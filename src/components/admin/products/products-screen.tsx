@@ -46,6 +46,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { pullAdminProducts } from "@/lib/backend-sync";
 import { selectAdminProducts } from "@/lib/admin/catalog-ops";
 import { catalogAdminService } from "@/lib/admin/catalog-service";
 import {
@@ -78,17 +79,23 @@ export function ProductsScreen() {
   const load = useCallback(() => {
     setPhase("loading");
     let cancelled = false;
-    catalogAdminService
-      .listProducts()
-      .then((list) => {
+    void (async () => {
+      try {
+        const local = await catalogAdminService.listProducts();
         if (cancelled) return;
-        setAll(list);
+        setAll(local);
         setPhase("ready");
-      })
-      .catch(() => {
-        if (cancelled) return;
-        setPhase("error");
-      });
+        // Postgres rows are the durable truth; local-only drafts stay visible
+        // until their mirrored write lands.
+        const server = await pullAdminProducts();
+        if (cancelled || !server) return;
+        const byId = new Map(server.map((product) => [product.id, product]));
+        for (const product of local) if (!byId.has(product.id)) byId.set(product.id, product);
+        setAll([...byId.values()]);
+      } catch {
+        if (!cancelled) setPhase("error");
+      }
+    })();
     return () => {
       cancelled = true;
     };

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "@testing-library/react";
 
+import { authService } from "@/lib/auth/service";
 import { useAuthStore } from "@/stores/auth-store";
 
 /**
@@ -17,10 +18,21 @@ const VALID = { email: "ayesha@example.com", password: "supersecret1", name: "Ay
 beforeEach(() => {
   localStorage.removeItem("vend3d-auth-user");
   localStorage.removeItem("vend3d-auth-accounts");
-  useAuthStore.setState({ user: null, hydrated: false, pending: false, expired: false });
+  useAuthStore.setState({ user: null, hydrated: false, pending: false, expired: false, error: null });
 });
 
 describe("auth store", () => {
+  it("exposes the service's real error to the form", async () => {
+    const spy = vi
+      .spyOn(authService, "signIn")
+      .mockResolvedValueOnce({ ok: false, error: "Too many sign-up emails. Wait a few minutes." });
+    await act(async () => {
+      expect(await useAuthStore.getState().signIn({ email: VALID.email, password: "wrong" })).toBe(false);
+    });
+    expect(useAuthStore.getState().error).toBe("Too many sign-up emails. Wait a few minutes.");
+    spy.mockRestore();
+  });
+
   it("signs up and stores the returned user", async () => {
     let ok = false;
     await act(async () => {

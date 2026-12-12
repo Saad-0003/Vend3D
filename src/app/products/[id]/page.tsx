@@ -3,7 +3,6 @@ import { Suspense } from "react";
 
 import { StudioScreen } from "@/components/studio/studio-screen";
 import { StudioProductPageSkeleton } from "@/components/ui/route-skeletons";
-import { products } from "@/lib/catalog";
 import { getProductConfig } from "@/lib/products/config";
 
 type Params = Promise<{ id: string }>;
@@ -26,7 +25,7 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
       {/* The fallback has to be the studio's own shape (stage + sidebar): a
           product grid here would jump the layout when the route resolves. */}
       <Suspense fallback={<StudioProductPageSkeleton />}>
-        <StudioScreen slug={id} catalog={products} />
+        <StudioScreen slug={id} />
       </Suspense>
     </div>
   );

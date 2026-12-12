@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
+import { pullOrders, pushPlaceOrder } from "@/lib/backend-sync";
 import { buildOrderRecord, ORDER_STATUS, type OrderRecord } from "@/lib/checkout/order";
 
 /**
@@ -31,6 +32,7 @@ type OrdersActions = {
   }) => OrderRecord;
   findOrder: (id: string) => OrderRecord | undefined;
   hydrate: () => void;
+  hydrateFromServer: () => Promise<void>;
 };
 
 const MAX_ORDERS = 50;
@@ -81,6 +83,16 @@ export const useOrdersStore = create<OrdersState & OrdersActions>()(
 
         const record = buildOrderRecord(input);
         set((s) => ({ orders: [record, ...s.orders].slice(0, MAX_ORDERS) }));
+        void pushPlaceOrder(input).then((serverRecord) => {
+          if (!serverRecord) return;
+          set((s) => ({
+            orders: s.orders.map((order) =>
+              order.id === record.id || order.checkoutKey === record.checkoutKey
+                ? serverRecord
+                : order,
+            ),
+          }));
+        });
         return record;
       },
 
@@ -92,6 +104,11 @@ export const useOrdersStore = create<OrdersState & OrdersActions>()(
         if (get().hydrated) return;
         void useOrdersStore.persist.rehydrate();
         set({ hydrated: true });
+      },
+
+      async hydrateFromServer() {
+        const rows = await pullOrders();
+        if (rows) set({ orders: rows.slice(0, MAX_ORDERS), hydrated: true });
       },
     }),
     {

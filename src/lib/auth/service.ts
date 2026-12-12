@@ -124,6 +124,8 @@ export type MockSessionState =
  */
 export type MockAuthService = AuthService & {
   getSessionState: () => MockSessionState;
+  /** Async session read for cookie-backed services; the mock resolves in place. */
+  hydrateSession?: () => Promise<MockSessionState>;
 };
 
 /**
@@ -231,4 +233,29 @@ const lazyStorage: StorageLike = {
   removeItem: (name) => localStorage.removeItem(name),
 };
 
-export const authService: MockAuthService = createMockAuthService(lazyStorage);
+const mockAuthService: MockAuthService = createMockAuthService(lazyStorage);
+
+/**
+ * Swap point mirroring `setRepository`: the mock is the default so unit tests
+ * stay hermetic; the client bootstrap installs the Supabase implementation at
+ * mount. Components keep importing one stable object, so spies still work.
+ */
+let activeAuthService: MockAuthService = mockAuthService;
+
+export function setAuthService(next: MockAuthService): void {
+  activeAuthService = next;
+}
+
+export function getAuthService(): MockAuthService {
+  return activeAuthService;
+}
+
+export const authService: MockAuthService = {
+  signIn: (input) => activeAuthService.signIn(input),
+  signUp: (input) => activeAuthService.signUp(input),
+  signOut: () => activeAuthService.signOut(),
+  getCurrentUser: () => activeAuthService.getCurrentUser(),
+  getSessionState: () => activeAuthService.getSessionState(),
+  hydrateSession: () =>
+    activeAuthService.hydrateSession?.() ?? Promise.resolve(activeAuthService.getSessionState()),
+};

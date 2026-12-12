@@ -1,3 +1,5 @@
+import { pushAdminProductCreate, pushAdminProductUpdate } from "@/lib/backend-sync";
+import { ADMIN_PRODUCTS_STORAGE_KEY, notifyCatalogChanged } from "@/lib/catalog-live";
 import type { Product } from "@/lib/catalog";
 import { listProducts } from "@/lib/catalog";
 import {
@@ -21,7 +23,7 @@ import { adminProductRecordSchema, type AdminProduct, type AdminProductStatus } 
  * keeps every screen.
  */
 
-export const ADMIN_PRODUCTS_STORAGE_KEY = "vend3d-admin-products";
+export { ADMIN_PRODUCTS_STORAGE_KEY };
 
 /** Minimal Storage surface — the same shape every admin/auth service takes. */
 export type CatalogAdminStorage = { getItem(key: string): string | null; setItem(key: string, value: string): void };
@@ -80,6 +82,8 @@ function writeRecords(storage: CatalogAdminStorage, records: AdminProduct[]): vo
       ADMIN_PRODUCTS_STORAGE_KEY,
       JSON.stringify({ state: { records }, version: 0 }),
     );
+    // Same-tab storefront tabs refresh off this event; other tabs off `storage`.
+    notifyCatalogChanged();
   } catch {
     throw new Error("Saving failed: this browser's local storage is full. Remove a large model or image and try again.");
   }
@@ -133,6 +137,7 @@ export function createLocalCatalogAdminService(
           updatedAt: new Date().toISOString(),
         };
         writeRecords(storage, [...records.filter((r) => r.id !== id), product]);
+        void pushAdminProductCreate(draft);
         return { ok: true, product };
       } catch (error) {
         return { ok: false, error: toWriteError(error) };
@@ -154,6 +159,7 @@ export function createLocalCatalogAdminService(
         };
         const others = records.filter((r) => r.id !== id);
         writeRecords(storage, [...others, next]);
+        void pushAdminProductUpdate(id, next as CatalogProductDraft);
         return { ok: true, product: next };
       } catch (error) {
         return { ok: false, error: toWriteError(error) };

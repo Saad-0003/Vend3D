@@ -98,7 +98,7 @@ export function AuthGateProvider({ children }: { children: ReactNode }) {
               Sign in to continue
             </DialogTitle>
             <DialogDescription className="text-[13px] text-[var(--muted)]">
-              Your design stays exactly as it is. This demo keeps your session in this browser only.
+              Your design stays exactly as it is. Sign in to save it to your account.
             </DialogDescription>
           </DialogHeader>
 
@@ -131,7 +131,7 @@ export function AuthGateProvider({ children }: { children: ReactNode }) {
           </Tabs>
 
           <p className="text-center text-[12px] text-[var(--muted)]">
-            Demo checkout — no real account or charge.{" "}
+            Demo checkout — no real charge.{" "}
             <Link
               href="/login"
               className="text-[var(--ivory)] underline underline-offset-2 hover:text-[var(--lime)]"

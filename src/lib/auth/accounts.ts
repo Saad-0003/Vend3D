@@ -22,13 +22,17 @@ export const ACCOUNTS_KEY = "vend3d-auth-accounts";
 
 /**
  * Clearly labelled demo admin account, seeded by the mock service (D-093).
- * Its credential comes from `NEXT_PUBLIC_DEMO_ADMIN_PASSWORD` (demo-only), so it
- * is a convenience guard, not real security — a server gate arrives with the
- * Supabase seam. The `.demo` domain is deliberately unroutable.
+ * Both halves of its credential come from `NEXT_PUBLIC_DEMO_ADMIN_*` (demo-only,
+ * D-106), so it is a convenience guard, not real security — a server gate
+ * arrives with the Supabase seam. The default `.demo` domain is deliberately
+ * unroutable.
  */
+export const DEMO_ADMIN_EMAIL =
+  process.env.NEXT_PUBLIC_DEMO_ADMIN_EMAIL?.trim() || "admin@vend3d.demo";
+
 export const DEMO_ADMIN_ACCOUNT: StoredAccount = {
   id: "user-demo-admin",
-  email: "admin@vend3d.demo",
+  email: DEMO_ADMIN_EMAIL,
   name: "Vend3D Demo Admin",
   role: "admin",
 };

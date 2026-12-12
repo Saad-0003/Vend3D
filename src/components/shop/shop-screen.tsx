@@ -23,18 +23,9 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
-import { ErrorState } from "@/components/ui/error-state";
 import { FilterPanel } from "@/components/shop/filter-panel";
 import { SearchDialog } from "@/components/shop/search-dialog";
-import {
-  CATEGORIES,
-  SORTS,
-  type Category,
-  type Product,
-  type Sort,
-  priceBounds,
-  listProducts,
-} from "@/lib/catalog";
+import { CATEGORIES, SORTS, type Category, type Sort } from "@/lib/catalog";
 import {
   applyCatalogQuery,
   parseCatalogQuery,
@@ -43,6 +34,7 @@ import {
 } from "@/lib/catalog-query";
 import { cn } from "@/lib/utils";
 import { formatCents } from "@/lib/format";
+import { useLiveCatalog } from "@/stores/catalog-store";
 
 /** EASE from `components/home/motion.ts` — the system's single curve. */
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -85,8 +77,7 @@ export function ShopScreen() {
   const isDesktop = useMediaQuery("(min-width: 768px)");
   const [filtersOpen, setFiltersOpen] = React.useState(false);
   const [searchOpen, setSearchOpen] = React.useState(false);
-  const [all, setAll] = React.useState<Product[] | null>(null);
-  const [failed, setFailed] = React.useState(false);
+  const { products: all, hydrated } = useLiveCatalog();
   const filtersButtonRef = React.useRef<HTMLButtonElement>(null);
 
   // ⌘K / Ctrl-K opens search from anywhere on the screen.
@@ -101,16 +92,13 @@ export function ShopScreen() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const load = React.useCallback(() => {
-    setFailed(false);
-    // A real screen awaits Prisma here; the tick exists only so the Skeleton
-    // state is observable (DESIGN.md rule 12) rather than never rendering.
-    listProducts()
-      .then((list) => setAll(list))
-      .catch(() => setFailed(true));
-  }, []);
-
-  React.useEffect(load, [load]);
+  const priceBounds = React.useMemo(
+    () => ({
+      min: all.reduce((min, p) => Math.min(min, p.priceCents), Infinity),
+      max: all.reduce((max, p) => Math.max(max, p.priceCents), 0),
+    }),
+    [all],
+  );
 
   const query = React.useMemo<CatalogQuery>(
     () => parseCatalogQuery(new URLSearchParams(searchParams.toString())),
@@ -126,7 +114,7 @@ export function ShopScreen() {
     [pathname, query, router],
   );
 
-  const visible = React.useMemo(() => (all ? applyCatalogQuery(all, query) : []), [all, query]);
+  const visible = React.useMemo(() => applyCatalogQuery(all, query), [all, query]);
 
   const chips = React.useMemo<Chip[]>(() => {
     const out: Chip[] = [];
@@ -149,7 +137,7 @@ export function ShopScreen() {
       out.push({ key: "q", label: `“${query.query.trim()}”`, clear: { query: "" } });
     }
     return out;
-  }, [query]);
+  }, [query, priceBounds]);
 
   return (
     <div className="lux flex min-h-dvh flex-col bg-[var(--ink)] text-[var(--ivory)]">
@@ -177,7 +165,7 @@ export function ShopScreen() {
 
         {/* Result count, announced politely as the grid changes. */}
         <p className="lux-mono mt-6 flex items-center gap-2 text-[12px] tracking-[0.14em] uppercase text-[var(--muted)]">
-          {all ? (
+          {hydrated ? (
             <>
               <span aria-live="polite" className="lux-tabular text-[var(--ivory)]">
                 <NumberTicker value={visible.length} />
@@ -298,11 +286,7 @@ export function ShopScreen() {
         </AnimatePresence>
 
         {/* States. */}
-        {failed ? (
-          <div className="mt-8">
-            <ErrorState onRetry={load} />
-          </div>
-        ) : all === null ? (
+        {!hydrated ? (
           <div className="mt-8">
             <SectionSkeletons variant="product-grid" count={8} />
           </div>
@@ -424,7 +408,7 @@ export function ShopScreen() {
         </Dialog>
       )}
 
-      <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} products={all ?? []} />
+      <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} products={all} />
     </div>
   );
 }

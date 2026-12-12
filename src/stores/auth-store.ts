@@ -25,6 +25,8 @@ type AuthState = {
   hydrated: boolean;
   /** True while a sign-in or sign-up request is in flight. */
   pending: boolean;
+  /** Last actionable service error, shown verbatim by the auth form. */
+  error: string | null;
   /**
    * True when a session existed but its expiry has passed (mock TTL, D-093).
    * Distinct from signed-out so the guards can show the recovery dialog that
@@ -38,7 +40,8 @@ type AuthActions = {
   signIn: (input: { email: string; password: string }) => Promise<boolean>;
   signUp: (input: { email: string; password: string; name: string }) => Promise<boolean>;
   signOut: () => Promise<void>;
-  hydrate: () => Promise<void>;
+  /** `force` re-reads the server session after the Supabase service is installed. */
+  hydrate: (force?: boolean) => Promise<void>;
 };
 
 /**
@@ -59,12 +62,17 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       hydrated: false,
       pending: false,
       expired: false,
+      error: null,
 
       async signIn(input) {
         set({ pending: true });
         try {
           const result = await authService.signIn(input);
-          if (!result.ok) return false;
+          if (!result.ok) {
+            set({ error: result.error });
+            return false;
+          }
+          set({ error: null });
           adoptSession(set, result.user);
           return true;
         } finally {
@@ -76,8 +84,14 @@ export const useAuthStore = create<AuthState & AuthActions>()(
         set({ pending: true });
         try {
           const result = await authService.signUp(input);
-          if (!result.ok) return false;
-          adoptSession(set, result.user);
+          if (!result.ok) {
+            set({ error: result.error });
+            return false;
+          }
+          set({ error: null });
+          // Confirmation-based sign-up has no session: don't claim a signed-in
+          // user while the shopper is on their way to the check-email screen.
+          if (!result.needsConfirmation) adoptSession(set, result.user);
           return true;
         } finally {
           set({ pending: false });
@@ -88,21 +102,22 @@ export const useAuthStore = create<AuthState & AuthActions>()(
         set({ pending: true });
         try {
           await authService.signOut();
-          set({ user: null, expired: false });
+          set({ user: null, expired: false, error: null });
         } finally {
           set({ pending: false });
         }
       },
 
-      async hydrate() {
-        if (get().hydrated) return;
+      async hydrate(force = false) {
+        if (get().hydrated && !force) return;
         // Let the persisted partial land before the service read: the store's
         // own persisted snapshot can be stale (e.g. a role rewritten in the
-        // service session), and `getSessionState` must be the final word.
+        // service session), and the service read must be the final word.
         await useAuthStore.persist.rehydrate();
-        // `getSessionState` — not just `getCurrentUser` — so an expired session
-        // surfaces as the recovery dialog, not as a silent signed-out state.
-        const state = authService.getSessionState();
+        // The async read verifies the cookie session (and refreshes it in
+        // middleware); the mock resolves this synchronously for unit tests.
+        const state =
+          (await authService.hydrateSession?.()) ?? authService.getSessionState();
         if (state.status === "active") {
           set({ user: authService.getCurrentUser() ?? state.user, expired: false, hydrated: true });
         } else {

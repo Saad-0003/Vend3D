@@ -10,8 +10,8 @@ import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CartLineList } from "@/components/shared/cart-line-item";
 import { formatCents } from "@/lib/format";
-import { products } from "@/lib/catalog";
 import { selectCartCount, selectSubtotalCents, useCartStore } from "@/stores/cart-store";
+import { useLiveCatalog } from "@/stores/catalog-store";
 
 /**
  * Right-side cart Sheet, mounted once in the root layout. Opened through
@@ -94,6 +94,7 @@ export function CartDrawer() {
 
 /** Empty state with two suggestions, so the drawer is never a dead end. */
 function DrawerEmpty({ onBrowse }: { onBrowse: () => void }) {
+  const { products } = useLiveCatalog();
   const suggestions = products.slice(0, 2);
   return (
     <motion.div

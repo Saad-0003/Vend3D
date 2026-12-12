@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Dialog as DialogPrimitive } from "radix-ui";
-import { ArrowLeft, Menu, TriangleAlert, X } from "lucide-react";
+import { ArrowLeft, Menu, X } from "lucide-react";
 
 import { AccountMenu } from "@/components/auth/account-menu";
 import { Button } from "@/components/ui/button";
@@ -95,21 +95,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         </header>
 
         <div className="flex flex-col gap-8 px-4 py-8 sm:px-6 md:px-8 lg:px-10">
-          {/* Every admin route reads browser-local demo data until Phase 10's
-              server admin service replaces this seam (D-094). */}
-          <p
-            data-testid="admin-demo-banner"
-            className="flex items-center gap-3 rounded-[var(--inner-radius)] border border-[color-mix(in_srgb,var(--lime)_35%,transparent)] bg-[var(--lime-glow)] px-4 py-3 text-[13px] leading-snug text-[var(--ivory)]"
-          >
-            <TriangleAlert
-              className="size-4 shrink-0 text-[var(--lime)]"
-              strokeWidth={1.5}
-              aria-hidden
-            />
-            Demo data from this browser. Orders, revenue and designs are this
-            browser&apos;s local records; Phase 10 replaces them with the live store.
-          </p>
-
           {children}
         </div>
       </div>

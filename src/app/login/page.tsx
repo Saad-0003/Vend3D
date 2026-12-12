@@ -36,7 +36,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
               <span className="lux-eyebrow text-[var(--lime)]">Account</span>
               <h1 className="lux-h2 lux-display text-[28px] text-[var(--ivory)]">Sign in</h1>
               <p className="text-[14px] leading-[1.6] text-[var(--muted)]">
-                This demo keeps your session in this browser — no server account yet.
+                Sign in to keep your designs and orders in your account.
               </p>
             </header>
 

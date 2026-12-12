@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
+import { pullCart, pushCart } from "@/lib/backend-sync";
 import type { Configuration } from "@/lib/products/configuration";
 import { clampQuantity, configurationKey } from "@/lib/products/customization";
 
@@ -41,12 +42,19 @@ type CartActions = {
   /** Empties the cart after a successful order (Phase 9 checkout). */
   clear: () => void;
   hydrate: () => void;
+  hydrateFromServer: () => Promise<void>;
+  syncToServer: () => Promise<void>;
 };
 
 let idSeq = 0;
 function newLineId(slug: string): string {
   idSeq += 1;
   return `${slug}-${Date.now().toString(36)}-${idSeq.toString(36)}`;
+}
+
+async function mirrorCart(): Promise<void> {
+  const rows = await pushCart(useCartStore.getState().lines);
+  if (rows) useCartStore.setState({ lines: rows });
 }
 
 export const useCartStore = create<CartState & CartActions>()(
@@ -69,6 +77,7 @@ export const useCartStore = create<CartState & CartActions>()(
             lines: s.lines.map((l) => (l.id === existing.id ? { ...l, qty: merged } : l)),
             pulse: s.pulse + 1,
           }));
+          void mirrorCart();
           return existing.id;
         }
         const id = newLineId(input.slug);
@@ -76,6 +85,7 @@ export const useCartStore = create<CartState & CartActions>()(
           lines: [...s.lines, { ...input, qty, id }],
           pulse: s.pulse + 1,
         }));
+        void mirrorCart();
         return id;
       },
 
@@ -85,15 +95,18 @@ export const useCartStore = create<CartState & CartActions>()(
 
       removeLine(id) {
         set((s) => ({ lines: s.lines.filter((l) => l.id !== id) }));
+        void mirrorCart();
       },
 
       setQty(id, qty) {
         const clamped = clampQuantity(qty);
         set((s) => ({ lines: s.lines.map((l) => (l.id === id ? { ...l, qty: clamped } : l)) }));
+        void mirrorCart();
       },
 
       clear() {
         set({ lines: [] });
+        void mirrorCart();
       },
 
       hydrate() {
@@ -101,6 +114,13 @@ export const useCartStore = create<CartState & CartActions>()(
         void useCartStore.persist.rehydrate();
         set({ hydrated: true });
       },
+
+      async hydrateFromServer() {
+        const rows = await pullCart();
+        if (rows) set({ lines: rows, hydrated: true });
+      },
+
+      syncToServer: mirrorCart,
     }),
     {
       name: "vend3d-cart",

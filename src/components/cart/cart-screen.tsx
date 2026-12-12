@@ -11,8 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CartLineList } from "@/components/shared/cart-line-item";
 import { formatCents } from "@/lib/format";
-import { products } from "@/lib/catalog";
 import { selectCartCount, selectSubtotalCents, useCartStore } from "@/stores/cart-store";
+import { useLiveCatalog } from "@/stores/catalog-store";
 
 /**
  * `/cart`: line items on the left, a sticky summary on the right. Shipping is
@@ -94,6 +94,7 @@ export function CartScreen() {
 }
 
 function CartEmpty() {
+  const { products } = useLiveCatalog();
   const suggestions = products.slice(0, 4);
   return (
     <div className="flex flex-col gap-10">

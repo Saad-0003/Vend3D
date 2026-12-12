@@ -1,0 +1,111 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { NextRequest } from "next/server";
+
+import { forbiddenRedirect, isAdminRoute, isProtected, loginRedirect } from "@/lib/supabase/middleware";
+
+const mocks = vi.hoisted(() => ({
+  signInWithPassword: vi.fn(),
+  signUp: vi.fn(),
+  signOut: vi.fn(),
+  getSession: vi.fn(),
+  onAuthStateChange: vi.fn(),
+  from: vi.fn(),
+  ensureProfile: vi.fn(),
+}));
+
+vi.mock("@/lib/supabase/client", () => ({
+  getSupabaseBrowserClient: () => ({
+    auth: {
+      signInWithPassword: mocks.signInWithPassword,
+      signUp: mocks.signUp,
+      signOut: mocks.signOut,
+      getSession: mocks.getSession,
+      onAuthStateChange: mocks.onAuthStateChange,
+    },
+    from: mocks.from,
+  }),
+}));
+
+vi.mock("@/server/actions/auth", () => ({ ensureProfile: mocks.ensureProfile }));
+
+import { resetSupabaseAuthCache, supabaseAuthService } from "@/lib/auth/supabase-service";
+
+const USER = {
+  id: "11111111-1111-4111-8111-111111111111",
+  email: "shopper@example.com",
+  user_metadata: { display_name: "Shopper" },
+};
+
+function profileRole(role: string) {
+  mocks.from.mockReturnValue({
+    select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { role } }) }) }),
+  });
+}
+
+describe("middleware route rules (Phase 3)", () => {
+  it("guards exactly the protected prefixes", () => {
+    expect(isProtected("/cart")).toBe(true);
+    expect(isProtected("/admin/orders/1")).toBe(true);
+    expect(isProtected("/products/tee")).toBe(false);
+    expect(isAdminRoute("/admin")).toBe(true);
+    expect(isAdminRoute("/adminish")).toBe(false);
+  });
+
+  it("keeps the return target in the login redirect", () => {
+    const request = new NextRequest("http://localhost:3000/admin/orders?tab=all");
+    expect(loginRedirect(request).headers.get("location")).toContain(
+      encodeURIComponent("/admin/orders?tab=all"),
+    );
+    expect(forbiddenRedirect(request).headers.get("location")).toContain("/forbidden");
+  });
+});
+
+describe("supabaseAuthService (Phase 3)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    resetSupabaseAuthCache();
+    mocks.ensureProfile.mockResolvedValue({ ok: true });
+    mocks.getSession.mockResolvedValue({ data: { session: { user: USER } } });
+    profileRole("customer");
+  });
+
+  it("signs in, ensures a profile and caches the verified user", async () => {
+    mocks.signInWithPassword.mockResolvedValue({ data: { user: USER, session: {} }, error: null });
+    const result = await supabaseAuthService.signIn({ email: USER.email, password: "secret123" });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.user).toMatchObject({ id: USER.id, email: USER.email, name: "Shopper" });
+    expect(mocks.ensureProfile).toHaveBeenCalledWith({ displayName: "Shopper" });
+    expect(supabaseAuthService.getCurrentUser()?.id).toBe(USER.id);
+  });
+
+  it("reads the admin role from the Profile row", async () => {
+    profileRole("admin");
+    const state = (await supabaseAuthService.hydrateSession?.()) ?? ({ status: "signed-out" } as const);
+    expect(state.status).toBe("active");
+    if (state.status !== "active") return;
+    expect(state.user.role).toBe("admin");
+  });
+
+  it("does not cache a user when email confirmation is pending", async () => {
+    mocks.signUp.mockResolvedValue({ data: { user: USER, session: null }, error: null });
+    const result = await supabaseAuthService.signUp({
+      email: USER.email,
+      password: "secret123",
+      name: "Shopper",
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.needsConfirmation).toBe(true);
+    expect(supabaseAuthService.getCurrentUser()).toBeNull();
+  });
+
+  it("maps Supabase auth errors to actionable copy", async () => {
+    mocks.signInWithPassword.mockResolvedValue({
+      data: { user: null, session: null },
+      error: new Error("Invalid login credentials"),
+    });
+    const result = await supabaseAuthService.signIn({ email: USER.email, password: "wrong" });
+    expect(result).toEqual({ ok: false, error: "Incorrect email or password." });
+  });
+});

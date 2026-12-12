@@ -12,7 +12,8 @@
 
 import { authService } from "@/lib/auth/service";
 import type { AuthUser, SignInInput, SignUpInput } from "@/lib/auth/schemas";
-import { products, type Product } from "@/lib/catalog";
+import type { Product } from "@/lib/catalog";
+import { getCatalogSnapshot } from "@/stores/catalog-store";
 import { buildOrderRecord, type OrderRecord } from "@/lib/checkout/order";
 import { reviews, type Review } from "@/data/reviews";
 import { useCartStore, type CartLine } from "@/stores/cart-store";
@@ -54,8 +55,8 @@ export interface DataRepository {
 
 export const localRepository: DataRepository = {
   products: {
-    list: () => products.filter((product) => product.priceCents >= 0),
-    bySlug: (slug) => products.find((product) => product.id === slug),
+    list: () => getCatalogSnapshot().products,
+    bySlug: (slug) => getCatalogSnapshot().products.find((product) => product.id === slug),
   },
   reviews: {
     list: () => reviews,

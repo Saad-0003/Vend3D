@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   DEMO_ADMIN_ACCOUNT,
@@ -168,6 +168,27 @@ describe("withDemoAdmin", () => {
   it("never duplicates the demo admin", () => {
     const already = [DEMO_ADMIN_ACCOUNT];
     expect(withDemoAdmin(already)).toBe(already);
+  });
+});
+
+describe("demo admin email configuration (D-106)", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
+  it("uses NEXT_PUBLIC_DEMO_ADMIN_EMAIL when set", async () => {
+    vi.stubEnv("NEXT_PUBLIC_DEMO_ADMIN_EMAIL", "admin@example.test");
+    vi.resetModules();
+    const { DEMO_ADMIN_ACCOUNT: configured } = await import("@/lib/auth/accounts");
+    expect(configured.email).toBe("admin@example.test");
+  });
+
+  it("falls back to the .demo address when unset", async () => {
+    vi.stubEnv("NEXT_PUBLIC_DEMO_ADMIN_EMAIL", undefined);
+    vi.resetModules();
+    const { DEMO_ADMIN_ACCOUNT: configured } = await import("@/lib/auth/accounts");
+    expect(configured.email).toBe("admin@vend3d.demo");
   });
 });
 

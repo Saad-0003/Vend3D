@@ -35,8 +35,36 @@ function storageRemotePatterns(): NonNullable<NextConfig["images"]>["remotePatte
   }
 }
 
+const supabaseHost = supabaseUrl ? new URL(supabaseUrl).hostname : "*.supabase.co";
+const supabaseSources = `https://${supabaseHost} wss://${supabaseHost}`;
+
+const securityHeaders = [
+  {
+    key: "Content-Security-Policy",
+    value: [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+      "style-src 'self' 'unsafe-inline'",
+      "font-src 'self' data:",
+      `img-src 'self' data: blob: https://${supabaseHost}`,
+      `connect-src 'self' ${supabaseSources} blob: data:`,
+      "worker-src 'self' blob:",
+      "frame-src 'none'",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+    ].join("; "),
+  },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+];
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
+  },
   images: {
     remotePatterns: storageRemotePatterns(),
   },

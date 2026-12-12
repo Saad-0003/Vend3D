@@ -15,6 +15,11 @@ const SLOW = { timeout: 20_000 };
 
 const USER = { name: "Ayesha Khan", email: "ayesha@example.com", password: "supersecret1" };
 
+// The demo admin is env-configurable (D-106); keep the sign-in walk in step with
+// whatever the dev server is running with, falling back to the documented demo.
+const DEMO_EMAIL = process.env.NEXT_PUBLIC_DEMO_ADMIN_EMAIL?.trim() || "admin@vend3d.demo";
+const DEMO_PASSWORD = process.env.NEXT_PUBLIC_DEMO_ADMIN_PASSWORD || "DemoAdmin!2026";
+
 /**
  * Signs a fresh browser in from the full login page. Sign-up is deliberately
  * avoided here so the expiry tests start from a session that already exists.
@@ -165,12 +170,12 @@ test.describe("forbidden gate", () => {
   test("the demo admin reaches /admin", async ({ page }) => {
     await page.goto("/login");
     await expect(page.getByRole("main").getByRole("button", { name: "Sign in" })).toBeEnabled(SLOW);
-    // The labelled demo admin is seeded by the mock; its password is the
-    // public demo credential from NEXT_PUBLIC_DEMO_ADMIN_PASSWORD.
-    await page.getByLabel("Email", { exact: true }).pressSequentially("admin@vend3d.demo", { delay: 0 });
+    // The labelled demo admin is seeded by the mock; its credential is the
+    // public demo one from NEXT_PUBLIC_DEMO_ADMIN_EMAIL / _PASSWORD (D-106).
+    await page.getByLabel("Email", { exact: true }).pressSequentially(DEMO_EMAIL, { delay: 0 });
     await page
       .getByLabel("Password", { exact: true })
-      .pressSequentially("DemoAdmin!2026", { delay: 0 });
+      .pressSequentially(DEMO_PASSWORD, { delay: 0 });
     await page.getByRole("main").getByRole("button", { name: "Sign in" }).click();
     await expect(page).toHaveURL(/(\/account|\/auth\/check-email)/, SLOW);
 

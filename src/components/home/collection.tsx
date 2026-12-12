@@ -5,79 +5,10 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ProductCard as SharedProductCard } from "@/components/ui/product-card";
+import { ProductCard as SharedProductCard, type ProductCardProduct } from "@/components/ui/product-card";
 import { Section } from "@/components/home/section";
-
-type Product = {
-  id: string;
-  name: string;
-  price: string;
-  image: string;
-  category: "Apparel" | "Drinkware" | "Headwear";
-  rating: number;
-  colorways: { name: string; hex: string }[];
-};
-
-/**
- * Phase 1 placeholder catalog (see D-019). Static images/prices; no money is
- * computed and nothing is read from the DB until Phase 4.
- * NOTE: the cap asset is a neutral embroidered-patch placeholder — no
- * third-party trademark ships.
- */
-const products: Product[] = [
-  {
-    id: "heavyweight-boxy-tee",
-    name: "Heavyweight Boxy Tee",
-    price: "$48.00",
-    image: "/products/heavyweight-boxy-tee.png",
-    category: "Apparel",
-    rating: 5.0,
-    colorways: [
-      { name: "Onyx", hex: "#1b1b1d" },
-      { name: "Signal", hex: "#c6f135" },
-      { name: "Ivory", hex: "#f2f0eb" },
-    ],
-  },
-  {
-    id: "luna-glazed-mug",
-    name: "Luna Glazed Mug",
-    price: "$28.00",
-    image: "/products/luna-glazed-mug.png",
-    category: "Drinkware",
-    rating: 4.9,
-    colorways: [
-      { name: "Signal", hex: "#c6f135" },
-      { name: "Onyx", hex: "#1b1b1d" },
-      { name: "Clay", hex: "#6b6a63" },
-    ],
-  },
-  {
-    id: "structured-6-panel-cap",
-    name: "Structured 6-Panel Cap",
-    price: "$36.00",
-    image: "/products/structured-6-panel-cap.png",
-    category: "Headwear",
-    rating: 4.8,
-    colorways: [
-      { name: "Onyx", hex: "#1b1b1d" },
-      { name: "Graphite", hex: "#353437" },
-      { name: "Signal", hex: "#c6f135" },
-    ],
-  },
-  {
-    id: "insulated-steel-bottle",
-    name: "Insulated Steel Bottle",
-    price: "$42.00",
-    image: "/products/insulated-steel-bottle.png",
-    category: "Drinkware",
-    rating: 5.0,
-    colorways: [
-      { name: "Ivory", hex: "#f2f0eb" },
-      { name: "Signal", hex: "#c6f135" },
-      { name: "Graphite", hex: "#2a2a2c" },
-    ],
-  },
-];
+import { formatCents } from "@/lib/format";
+import { useLiveCatalog } from "@/stores/catalog-store";
 
 const tabs = ["All", "Apparel", "Drinkware", "Headwear"] as const;
 type Tab = (typeof tabs)[number];
@@ -92,7 +23,17 @@ const ProductCard = SharedProductCard;
 /** Hardware Collection — shadcn Tabs filter + re-flowing product grid. */
 export function CollectionGrid() {
   const [tab, setTab] = useState<Tab>("All");
-  const filtered = tab === "All" ? products : products.filter((p) => p.category === tab);
+  const { products } = useLiveCatalog();
+  const filtered = (tab === "All" ? products : products.filter((p) => p.category === tab)).map(
+    (product): ProductCardProduct => ({
+      id: product.id,
+      name: product.name,
+      price: formatCents(product.priceCents),
+      image: product.image,
+      rating: product.rating,
+      colorways: product.colorways,
+    }),
+  );
 
   return (
     // `scroll-mt` clears the sticky navbar (h-14) + 24px so an in-page jump to

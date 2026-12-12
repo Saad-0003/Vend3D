@@ -34,7 +34,7 @@ export default async function SignUpPage({ searchParams }: { searchParams: Searc
               <span className="lux-eyebrow text-[var(--lime)]">Account</span>
               <h1 className="lux-h2 lux-display text-[28px] text-[var(--ivory)]">Create account</h1>
               <p className="text-[14px] leading-[1.6] text-[var(--muted)]">
-                This demo keeps your session in this browser — no server account yet.
+                Create an account to keep your designs and orders together.
               </p>
             </header>
 

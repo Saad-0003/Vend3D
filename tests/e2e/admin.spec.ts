@@ -128,7 +128,7 @@ test.describe("admin dashboard", () => {
     await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText("Admin");
 
     await expect(page.getByRole("heading", { name: "Dashboard." })).toBeVisible(SLOW);
-    await expect(page.getByTestId("admin-demo-banner")).toContainText("Demo data from this browser");
+    await expect(page.getByTestId("admin-demo-banner")).toHaveCount(0);
 
     // Stat cards read the seeded browser data: 3 orders, 5300+4700+6100 cents
     // of revenue, the static catalog's 4 products, 1 saved design.

@@ -81,7 +81,7 @@ export type SignInInput = { email: string; password: string };
 export type SignUpInput = { email: string; password: string; name: string };
 
 export type AuthResult =
-  | { ok: true; user: AuthUser }
+  | { ok: true; user: AuthUser; /** Email confirmation is pending: no session yet. */ needsConfirmation?: boolean }
   | { ok: false; error: string };
 
 /**

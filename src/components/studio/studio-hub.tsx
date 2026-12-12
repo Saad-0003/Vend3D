@@ -10,7 +10,8 @@ import { PageShell } from "@/components/ui/page-shell";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatCents } from "@/lib/format";
-import { products, type Product } from "@/lib/catalog";
+import type { Product } from "@/lib/catalog";
+import { useLiveCatalog } from "@/stores/catalog-store";
 import { cn } from "@/lib/utils";
 
 /** Local draft found under `vend3d-configurator:<slug>`, read defensively. */
@@ -29,11 +30,12 @@ const STRIP = [
  * here is UI only: the cards open the real studio at `/products/[slug]`.
  */
 export function StudioHub() {
+  const { products } = useLiveCatalog();
   const [drafts, setDrafts] = useState<Draft[] | null>(null);
 
   useEffect(() => {
-    setDrafts(readDrafts());
-  }, []);
+    setDrafts(readDrafts(products));
+  }, [products]);
 
   const latest = drafts?.[0] ?? null;
 
@@ -76,7 +78,7 @@ export function StudioHub() {
   );
 }
 
-function readDrafts(): Draft[] {
+function readDrafts(products: Product[]): Draft[] {
   if (typeof window === "undefined") return [];
   const found: Draft[] = [];
   try {

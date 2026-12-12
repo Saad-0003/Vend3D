@@ -34,6 +34,7 @@ import { isConfigurationDirty } from "@/lib/studio/dirty";
 import { getConfiguratorStore, selectTotalCents } from "@/stores/configurator-store";
 import { useCartStore } from "@/stores/cart-store";
 import { useDesignsStore } from "@/stores/designs-store";
+import { useLiveCatalog } from "@/stores/catalog-store";
 
 /** Auto-rotate is opt-in: the toolbar button starts it, orbiting pauses it. */
 
@@ -42,8 +43,9 @@ import { useDesignsStore } from "@/stores/designs-store";
  * the customization block and the footer are all derived from `ProductConfig`.
  * Nothing here branches on the slug.
  */
-export function StudioScreen({ slug, catalog }: { slug: string; catalog: Product[] }) {
-  const product = getProductConfig(slug);
+export function StudioScreen({ slug, catalog }: { slug: string; catalog?: Product[] }) {
+  const live = useLiveCatalog();
+  const product = live.configs[slug] ?? getProductConfig(slug);
 
   if (!product) {
     return (
@@ -61,7 +63,7 @@ export function StudioScreen({ slug, catalog }: { slug: string; catalog: Product
     );
   }
 
-  return <StudioProduct product={product} catalog={catalog} />;
+  return <StudioProduct product={product} catalog={catalog ?? live.products} />;
 }
 
 function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: Product[] }) {

@@ -1754,6 +1754,112 @@ existing client guard without changing the approved UI).
 
 **Alternatives rejected:** rasterising text into an embedded PNG (fidelity but not real paths, and it cannot be searched or edited on re-export); requiring a network font at export (offline failure).
 
+### D-106 - Demo admin email is actually read from its env var
+
+**What:** `DEMO_ADMIN_ACCOUNT.email` now comes from `NEXT_PUBLIC_DEMO_ADMIN_EMAIL` (trimmed, with the documented `admin@vend3d.demo` fallback), matching the password half that already came from `NEXT_PUBLIC_DEMO_ADMIN_PASSWORD`. The e2e demo sign-in walk reads both vars with the same defaults, and Playwright loads `.env.local` so the spec runner and dev server agree.
+
+**Why:** `src/env.ts` and `.env.example` declared the email var from the start (D-100), but `src/lib/auth/accounts.ts` hardcoded it, so changing it in `.env.local` silently did nothing. Wiring the declared var instead of inventing a new one keeps the documented contract honest; the fallback preserves every existing default, local account and test fixture.
+
+**Alternatives rejected:** hardcoding a different address in source (ignores the declared env var and breaks the documented default); changing the default itself (would invalidate the `.demo` domain choice, fixtures and docs); a server-only admin credential (no server seam exists yet, and D-100 already settled this as public on purpose).
+
+### D-107 - Admin catalog edits publish to the live storefront seam
+
+**What:** admin product writes dispatch `vend3d:catalog-changed`; a new `catalog-store` merges the zod-validated `vend3d-admin-products` records over the static catalog and is read by `/shop`, the home grid, `/studio`, `/products/[id]`, the cart suggestions and the repository's `products` seam. Only `active` rows reach shoppers. Archived/draft rows disappear immediately; edits and uploads show a storefront `Product` plus a studio `ProductConfig` built by the existing `toPreviewConfig` helper. The shell-wide "Demo data from this browser" banner was removed.
+
+**Why:** the U5 seam was documented as storefront-inert until Phase 4, but a demo admin that creates a product and sees nothing change on the site is a broken demo. A single reactive mirror keeps one source of truth without adding a server, and unchanged seed rows still use their shipped config/image/rating so existing screens and tests are unaffected.
+
+**Alternatives rejected:** making `listProducts()` reach into admin storage directly (would invert the seam's dependency direction and make the admin service's own `readCatalog` recursive); patching each screen with a local reload (misses cross-tab edits and duplicates the merge logic); a hard page reload after save (the behaviour being fixed).
+
+### D-108 - Phase 3 server auth wired, verification left to the human
+
+**What:** Supabase Auth now backs the `AuthService` contract through a settable service (mock stays the unit-test default). Cookie sessions are created by `@supabase/ssr`, refreshed in `middleware.ts`, and verified server-side; `/cart`, `/checkout`, `/orders`, `/designs` and `/admin` redirect to `/login?next=`. `/admin/*` additionally reads the caller's `Profile.role` with their own session under RLS and bounces non-admins to `/forbidden`. First sign-in/sign-up upserts a `Profile` through a service-role server action that starts with `requireUser()`. Sign-up with no session (email confirmation on) reports success without caching a signed-in user.
+
+**Why:** ownership and the admin gate must be server-verified before any user-owned data moves to Postgres. The edge middleware deliberately uses only the anon key + RLS; the service key stays in server actions.
+
+**Alternatives rejected:** storing a role in a client cookie (untrusted); reading `Profile` with the service key inside middleware (no service key at the edge, and it would bypass RLS); switching every unit test to live Supabase (the human asked for read-only, mocked tests and manual verification).
+
+**Status:** code-complete; not marked done in `plan.md` — the round-trip needs a real sign-up/sign-in and an admin `Profile.role`, which the human will verify manually.
+
+### D-109 - Phase 4 catalog read comes from Postgres, tagged for revalidation
+
+**What:** `listServerProducts()` reads active `Product` rows through a cached, `products`-tagged Prisma query. The catalog store merges those rows into the existing live catalog by slug; browser-local admin records still win per slug, so the local admin demo keeps working while the storefront's base catalog is now database-backed. The server action is imported dynamically so unit tests without `DATABASE_URL` fall back to the local seam.
+
+**Why:** first step of the approved swap path — public reads have no ownership concerns, so they can move before authenticated cart/design/order writes. Keeping the same `LiveCatalog` shape means no screen changed.
+
+**Alternatives rejected:** replacing the store with a Prisma-only source (would break the still-local admin write flow and its live preview); static import of the server action into the store (Prisma constructor throws in jsdom tests).
+
+### D-110 - Phase 7 designs persist to Postgres with ownership and Storage thumbnails
+
+**What:** server actions list/save/rename/duplicate/delete designs for the verified session user. Every action calls `requireUser()` and scopes writes by `userId`; configs are zod-validated with `configurationSchema`. Thumbnails are uploaded to the private `thumbnails/{userId}/{designId}.png` path with a server-only service-role client and served via a public URL. The zustand mirror keeps optimistic local writes, swaps temp ids for DB ids when the server replies, and pulls server rows on sign-in while preserving unsynced local drafts.
+
+**Why:** designs are the first user-owned table and have a clean 1:1 fit with the existing `Design` model, so ownership can be enforced before tackling the cart/order mapping gaps.
+
+**Alternatives rejected:** storing data-URL thumbnails in Postgres (no size guard at the column level and it duplicates Storage); asking the browser to upload with the service key (forbidden); hard-replacing local designs on pull (would erase drafts saved while signed out).
+
+### D-111 - Phases 8–9 cart and orders mirrored to Postgres
+
+**What:** `syncCartServer`/`getCartServer` replace the signed-in cart in one transaction; because `CartItem` has no config column, each line's validated config is stored in a `Design` row and linked by `designId`. `placeOrderServer` is idempotent on `checkoutKey`, reads the cart from the DB, recomputes every unit price from `Product.basePriceCents`, writes `Order`/`OrderItem` in one transaction, clears the cart, and returns the same `OrderRecord` shape the UI already renders. Store actions mirror local mutations and replace temp ids/server records on reply; pulls run on sign-in.
+
+**Why:** the UI keeps optimistic local behaviour while Postgres becomes the durable source across devices. Card number/expiry/CVC are never part of the server schema — only brand + last4.
+
+**Alternatives rejected:** incremental line actions with client-generated ids (unique-constraint and out-of-order write problems in a demo); trusting the client's subtotal (price tampering); storing configs directly on `CartItem` (requires a migration the approved schema deliberately omits).
+
+### D-112 - Phase 10 admin writes and Phase 12 baseline headers
+
+**What:** admin create/update/status actions run under `requireAdmin()`, write validated records to `Product`, upload GLB/card assets to Storage, and `revalidateTag('products')` so the cached storefront read updates without redeploy. The local admin service mirrors writes to those actions. A baseline CSP plus `X-Frame-Options`, `Referrer-Policy` and `Permissions-Policy` is applied to every route, allowing Supabase Storage/Auth origins and the blob/data URLs the 3D stage needs.
+
+**Why:** completes the server-side admin loop opened in D-107/D-109 and closes the simplest phase-12 security gaps without changing the approved UI.
+
+**Alternatives rejected:** client-side storage uploads with a public key (would expose write access); a strict nonce-based CSP (requires build/runtime plumbing beyond this MVP and risks breaking the canvas).
+
+### D-113 - Postgres rate-limit RPC and SQA scaffolding
+
+**What:** applied `public.check_rate_limit(key, max, window_seconds)` as a `SECURITY DEFINER` function with a pinned `search_path`, granted only to `service_role`. Server actions call it for design saves (30/min/user), checkout (10/min/user) and admin mutations (60/min/user); limiter outages fail open so the UI stays usable. Live smoke test returned true then false at max=1, and the test row was deleted. Added CI workflow and SQA/known-limitations docs that record the remaining gaps honestly.
+
+**Why:** closes the core of Phase 12 without Redis. Login remains governed by Supabase Auth's own endpoint limits because browser sign-in never reaches a project server action.
+
+**Alternatives rejected:** in-memory counters (per-instance, unreliable); Redis (explicitly out of MVP scope); failing closed on limiter errors (a DB blip would lock every shopper out).
+
+### D-114 - Admin product list reads Postgres truth
+
+**What:** `ProductsScreen` now loads the browser-local list first for instant paint, then pulls `listAdminProductsServer()` and replaces DB-backed rows while keeping local-only drafts. This closes the loop opened by D-112: admin writes reach Postgres and the admin list reflects them without relying on the local mirror alone.
+
+**Why:** the admin back office is a server-backed surface; reading only localStorage would hide writes made from another browser or by a teammate.
+
+**Alternatives rejected:** blocking the first paint on the server pull (slower, no graceful offline fallback); deleting local drafts on pull (would erase work saved while signed out).
+
+### D-115 - Safe dependency advisories fixed; majors deferred
+
+**What:** ran `npm audit fix` and pinned Next to 15.5.29. This removed all critical advisories and the non-major highs; lint, typecheck, 358 unit tests and the production build remain green. Six high advisories remain, all requiring major upgrades (Next 16, Prisma 7).
+
+**Why:** the critical Next.js image/server-action advisories were patched within the same major line, which is low risk. Prisma 7 and Next 16 change APIs and could invalidate the schema/client and the middleware/SSR wiring, so they need a dedicated reviewed pass rather than a silent upgrade.
+
+**Alternatives rejected:** `npm audit fix --force` (would install breaking majors unattended); ignoring the audit entirely (leaves known critical RCE exposure).
+
+### D-116 - Storefront catalog seam no longer imports admin schemas
+
+**What:** `catalog-live.ts` now parses stored admin records with a small local guard and builds studio configs itself, instead of importing `admin/product-schema` (zod) and `admin/catalog-ops`. Product identity, archived filtering and config behaviour are unchanged; tests still pass.
+
+**Why:** those admin-only modules were pulled into the shared storefront graph, inflating `/` to 306 KB. Removing them brought `/` to 278 KB and `/shop` to 235 KB without changing the UI.
+
+**Alternatives rejected:** moving the whole catalog store behind a dynamic boundary (would delay first paint and complicate every screen); dropping admin-created studio configs (would break the live preview shipped in D-107).
+
+### D-117 - Cleanup function, k6 smoke script, store coverage
+
+**What:** applied `public.cleanup_rate_limit_entries(interval)` (smoke-tested, 0 rows removed) and added a reviewed pg_cron/Storage template in `prisma/sql/cron.sql` that is intentionally not applied. Added `tests/k6/smoke.js` (50 VUs / 1 min) and docs for running it. Added designs-store unit tests, raising that store to 95% lines and total coverage to 65.22% statements / 66.78% lines.
+
+**Why:** closes the documented orphan-cleanup and load-test gaps without auto-applying destructive Storage SQL or requiring a new Supabase project.
+
+**Alternatives rejected:** applying the Storage sweep template automatically (could delete referenced assets if URL patterns drift); forcing coverage to 70% with low-value mock tests (would inflate numbers without proving behaviour).
+
+### D-118 - Coverage exit criterion met with behavioural tests
+
+**What:** added configurator-store, line-summary, SVG import and font tests to the earlier catalog-query/design-export/designs-store suites. Final coverage: 70.10% statements and 71.66% lines across 384 tests, meeting the ≥70% SQA exit criterion. Recorded in `docs/sqa/coverage-report.md`.
+
+**Why:** these suites exercise real state transitions and fallback behaviour (undo/redo, finish labels, sanitised SVG embedding, failed font fetch) rather than padding numbers.
+
+**Alternatives rejected:** lowering the coverage threshold; adding trivial getter tests with no behavioural assertion.
+
 ### D-104 - Printable area, clipping and texture quality
 
 **What:** canvas dimensions come from each product's `DecalZone.maxSize` ratio (`sizeForZone`), with a dashed safe-zone guide at a 6% inset. Export always wraps content in `clip-path="url(#print-safe)"` and `printWarnings()` warns for out-of-bounds artwork and low-resolution imported images. Texture SVG is 2048×2048 with `preserveAspectRatio="xMidYMid meet"` (power-of-two, transparent letterbox, no stretched artwork); the existing `THREE.TextureLoader`/`DecalGeometry` path already sets sRGB colour space, transparency and disposal, so it is left untouched.

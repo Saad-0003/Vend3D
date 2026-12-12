@@ -36,7 +36,7 @@ npm run dev                  # http://localhost:3000
 | `DATABASE_URL` | server | pooled Postgres URL (port 6543) |
 | `DIRECT_URL` | server | direct/session URL (port 5432) for migrations |
 | `NEXT_PUBLIC_APP_URL` | client | canonical app origin |
-| `NEXT_PUBLIC_DEMO_ADMIN_EMAIL` | client | demo admin email (default `admin@vend3d.demo`) |
+| `NEXT_PUBLIC_DEMO_ADMIN_EMAIL` | client | demo admin sign-in email (default `admin@vend3d.demo`) |
 | `NEXT_PUBLIC_DEMO_ADMIN_PASSWORD` | client | **public demo credential**, default `DemoAdmin!2026` |
 
 `src/env.ts` validates all of them with zod. `.env*` is gitignored;
@@ -69,8 +69,11 @@ public by design — the browser-local guard is a demo prompt, not security.
    charge**. Use test card `4242 4242 4242 4242`, any future expiry, any 3-digit
    CVC. Only the brand and last four digits are stored.
 3. Confirmation is read-only at `/order/[id]`; the order appears in `/orders`.
-4. Admin: sign in as `admin@vend3d.demo` with the demo password above, then
-   manage products and advance order status at `/admin`.
+4. Admin: sign in with a Supabase account whose `Profile.role` is `admin`
+   (set that row in the Supabase dashboard — self-service signup always creates
+   a customer), then manage products at `/admin`. Product saves publish to this
+   browser's storefront immediately — created/edited products appear in the shop
+   and studio, and archived ones disappear, without a page reload.
 
 Legal pages (`/privacy`, `/terms`, `/shipping-returns`) are intentionally
 reachable only from inline links in checkout, signup and the info pages.
@@ -87,8 +90,9 @@ with `setRepository()` without changing a screen. Models are CC0/CC-BY — see
 
 ## Known limitations (MVP)
 
-- Browser-local data is per-device; no server cart or cross-device orders in
-  the shipped runtime. Supabase swap path is documented, not switched on.
+- Authentication and the admin gate are live on Supabase; the catalog, cart,
+  designs, orders and admin product writes are still browser-local until their
+  phases are swapped. The demo admin env vars only seed the local mock.
 - Demo payment only; no real charge, gateway or email sending.
 - Legal pages are labelled drafts pending review by the owner/counsel.
 - Recommended: `npm audit` and a Lighthouse pass before a public launch.

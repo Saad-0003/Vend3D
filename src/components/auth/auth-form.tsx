@@ -79,7 +79,10 @@ export function AuthForm({
       const { name, email, password } = values as SignUpValues;
       const ok = await signUp({ email, password, name });
       if (!ok) {
-        setServerError("An account with this email already exists. Try signing in.");
+        // Surface the service's real verdict: "already registered", a rate
+        // limit and a blocked network are different problems with different
+        // next steps. Never flatten them into one misleading message.
+        setServerError(useAuthStore.getState().error ?? "We couldn't create your account. Try again.");
         return;
       }
 
@@ -98,7 +101,7 @@ export function AuthForm({
       const { email, password } = values as SignInValues;
       const ok = await signIn({ email, password });
       if (!ok) {
-        setServerError("Incorrect email or password.");
+        setServerError(useAuthStore.getState().error ?? "Incorrect email or password.");
         return;
       }
     }
