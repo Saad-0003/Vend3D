@@ -1,7 +1,7 @@
 import type { CardBrand } from "@/lib/payment/card";
 import { shippingPriceCents, type ShippingMethodId } from "@/lib/checkout/shipping";
 import { configurationSchema, type Configuration } from "@/lib/products/configuration";
-import { selectSubtotalCents, type CartLine } from "@/stores/cart-store";
+import type { CartLine } from "@/stores/cart-store";
 
 /**
  * Order records (plan.md Phase 9 / ARCHITECTURE.md §5). Everything an order
@@ -114,7 +114,9 @@ export function toOrderItems(lines: CartLine[]): OrderItem[] {
 
 /** Totals recomputed from the lines, never from anything the client sent for display. */
 export function orderTotals(lines: CartLine[], shippingMethodId: string | undefined) {
-  const subtotalCents = selectSubtotalCents(lines);
+  // Inline, not `selectSubtotalCents`: that helper lives in a "use client"
+  // store and cannot be called by the server actions that rebuild orders.
+  const subtotalCents = lines.reduce((sum, line) => sum + line.unitCents * line.qty, 0);
   const shippingCents = shippingPriceCents(shippingMethodId);
   return {
     subtotalCents,

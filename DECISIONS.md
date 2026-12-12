@@ -1906,6 +1906,7 @@ existing client guard without changing the approved UI).
 1. `listServerProducts()` called `.toISOString()` on `unstable_cache` values; the cache serialises `Date` to `string`, so every cached catalog read threw. Now `new Date(row.createdAt).toISOString()`.
 2. `syncCartServer()` uploaded a multi-megabyte stage thumbnail *inside* the Prisma interactive transaction, exceeding its 5s limit (P2028) and leaving the DB cart empty. Uploads now happen before the transaction with a deterministic SHA-256 key derived from the configuration, so repeated syncs reuse the same Storage object; only DB statements stay in the transaction.
 3. `placeOrderServer()`'s nested order/order-item writes plus cart clear also exceeded 5s over the pooled connection, so the UI navigated to `/order/<id>` while no row existed. Both transactions now pass `{ maxWait: 10_000, timeout: 30_000 }`.
+4. `orderTotals()` imported `selectSubtotalCents` from the `"use client"` cart store, so every server rebuild of an order (`listOrdersServer`, `getOrderServer`) threw a client-boundary error. Subtotal is now reduced inline in the pure lib function.
 
 **Why:** these are silent data-loss bugs — the UI reports success while Postgres has no cart/order. A live blank-postal-code order was then written (`shippingPostalCode = ""`, status `PAID`, one `OrderItem`), and `/order/<browser id>` still rendered after a refresh.
 
