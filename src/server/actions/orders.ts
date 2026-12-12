@@ -5,7 +5,7 @@ import { Prisma, type Order } from "@prisma/client";
 
 import { placeOrderServerSchema } from "@/lib/checkout/schemas";
 import { shippingPriceCents } from "@/lib/checkout/shipping";
-import { buildOrderRecord, type OrderRecord } from "@/lib/checkout/order";
+import { buildOrderRecord, priceOrderLines, type OrderRecord } from "@/lib/checkout/order";
 import { configurationSchema } from "@/lib/products/configuration";
 import { requireUser } from "@/server/auth";
 import { prisma } from "@/server/db";
@@ -98,26 +98,24 @@ export async function placeOrderServer(input: unknown): Promise<OrderResult> {
     return record ? { ok: true, order: record } : { ok: false, error: "That order could not be read." };
   }
 
-  const order = await prisma.$transaction(async (tx) => {
+  const outcome = await prisma.$transaction(async (tx) => {
     const cart = await tx.cartItem.findMany({
       where: { userId },
       include: { product: true, design: true },
     });
-    const priced = cart.flatMap((line) => {
-      const config = configurationSchema.safeParse(line.design?.config);
-      if (!config.success) return [];
-      return [{
+    const priced = priceOrderLines(
+      cart.map((line) => ({
         productId: line.productId,
-        productName: line.product.name,
-        configuration: config.data,
-        qty: line.quantity,
-        unitCents: line.product.basePriceCents,
-        designConfig: config.data as unknown as Prisma.InputJsonValue,
-      }];
-    });
-    if (priced.length === 0) return null;
+        productName: line.product?.name ?? "Product",
+        quantity: line.quantity,
+        config: line.design?.config,
+        basePriceCents: line.product?.basePriceCents ?? 0,
+        active: line.product?.active ?? false,
+      })),
+    );
+    if (priced.items.length === 0) return { created: null, excludedCount: priced.excludedCount };
 
-    const subtotalCents = priced.reduce((sum, line) => sum + line.unitCents * line.qty, 0);
+    const subtotalCents = priced.items.reduce((sum, line) => sum + line.unitCents * line.quantity, 0);
     const shippingCents = shippingPriceCents(parsed.data.shippingMethodId);
     const created = await tx.order.create({
       data: {
@@ -141,23 +139,27 @@ export async function placeOrderServer(input: unknown): Promise<OrderResult> {
         statusHistory: [{ status: "Placed", at: new Date().toISOString() }] as unknown as Prisma.InputJsonValue,
         notes: [] as unknown as Prisma.InputJsonValue,
         items: {
-          create: priced.map((line) => ({
+          create: priced.items.map((line) => ({
             productId: line.productId,
             productName: line.productName,
-            quantity: line.qty,
+            quantity: line.quantity,
             unitPriceCents: line.unitCents,
-            designConfigSnapshot: line.designConfig,
+            designConfigSnapshot: line.configuration as unknown as Prisma.InputJsonValue,
           })),
         },
       },
     });
     await tx.cartItem.deleteMany({ where: { userId } });
-    return created;
+    return { created, excludedCount: priced.excludedCount };
   });
 
-  if (!order) return { ok: false, error: "Your cart is empty — add a design before checking out." };
-  const record = await toRecord(order);
+  if (!outcome.created) {
+    return outcome.excludedCount > 0
+      ? { ok: false, error: "Some items are no longer available. Update your cart and try again." }
+      : { ok: false, error: "Your cart is empty — add a design before checking out." };
+  }
+  const record = await toRecord(outcome.created);
   return record
-    ? { ok: true, order: record }
+    ? { ok: true, order: { ...record, excludedItemCount: outcome.excludedCount } }
     : { ok: false, error: "The order was placed but could not be displayed." };
 }

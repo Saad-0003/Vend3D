@@ -84,6 +84,16 @@ function OrderConfirmation({ order }: { order: OrderRecord }) {
           {order.id}
         </span>
       </div>
+
+      {order.excludedItemCount ? (
+        <p
+          role="status"
+          className="w-full rounded-[var(--inner-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] px-4 py-3 text-center text-[13px] text-[var(--muted)]"
+        >
+          {order.excludedItemCount} {order.excludedItemCount === 1 ? "item was" : "items were"} no longer
+          available and {order.excludedItemCount === 1 ? "was" : "were"} left out of this order.
+        </p>
+      ) : null}
     </section>
   );
 }

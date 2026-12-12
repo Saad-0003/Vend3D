@@ -19,6 +19,7 @@ import {
   dbCategoryFor,
   dollarsToCents,
   formatBytes,
+  storefrontCategory,
   type AdminProduct,
 } from "@/lib/admin/product-schema";
 import { products } from "@/lib/catalog";
@@ -198,6 +199,22 @@ describe("dbCategoryFor", () => {
     expect(dbCategoryFor("Apparel")).toBe("SHIRT");
     expect(dbCategoryFor("Headwear")).toBe("CAP");
     expect(dbCategoryFor("Drinkware")).toBe("MUG");
+    expect(dbCategoryFor("Bottle")).toBe("BOTTLE");
+  });
+
+  it("maps the admin Bottle option back to the Drinkware storefront tab", () => {
+    expect(storefrontCategory("Bottle")).toBe("Drinkware");
+    expect(storefrontCategory("Apparel")).toBe("Apparel");
+    expect(
+      adminProductFormSchema.safeParse({
+        name: "Steel Bottle",
+        slug: "steel-bottle",
+        category: "Bottle",
+        description: "",
+        price: "29.00",
+        status: "draft",
+      }).success,
+    ).toBe(true);
   });
 
   it("keeps a bottle a bottle when a drinkware product is edited", () => {
@@ -209,6 +226,7 @@ describe("dbCategoryFor", () => {
   it("still honours an explicit category change", () => {
     expect(dbCategoryFor("Apparel", "BOTTLE")).toBe("SHIRT");
     expect(dbCategoryFor("Headwear", "MUG")).toBe("CAP");
+    expect(dbCategoryFor("Bottle", "MUG")).toBe("BOTTLE");
   });
 });
 

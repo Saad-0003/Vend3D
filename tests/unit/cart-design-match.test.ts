@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { cartDesignName, matchCartDesigns, type CartDesignRow } from "@/lib/cart/cart-designs";
+import {
+  cartDesignName,
+  isCartDesignName,
+  matchCartDesigns,
+  unusedCartDesignIds,
+  type CartDesignRow,
+} from "@/lib/cart/cart-designs";
 import { getProductConfig } from "@/lib/products/config";
 import { configurationSchema, defaultConfiguration } from "@/lib/products/configuration";
 import type { CartLine } from "@/stores/cart-store";
@@ -68,5 +74,15 @@ describe("cart design reuse", () => {
   it("names cart designs within the 50-char DB limit", () => {
     expect(cartDesignName("Long product name that keeps going and going forever")).toHaveLength(50);
     expect(cartDesignName("Tee")).toBe("Cart · Tee");
+  });
+
+  it("keeps support rows out of the design library", () => {
+    expect(isCartDesignName(cartDesignName("Tee"))).toBe(true);
+    expect(isCartDesignName("My summer tee")).toBe(false);
+  });
+
+  it("finds cart designs left behind by removed lines", () => {
+    const rows = [existing(teeConfig, "p-tee", "keep"), existing(mugConfig, "p-mug", "drop")];
+    expect(unusedCartDesignIds(rows, new Set(["keep"]))).toEqual(["drop"]);
   });
 });

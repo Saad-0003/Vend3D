@@ -44,7 +44,7 @@ function toAdminProduct(row: {
     decalZones?: string[];
     engraveZones?: string[];
   };
-  const category = ({ SHIRT: "Apparel", MUG: "Drinkware", CAP: "Headwear", BOTTLE: "Drinkware", OTHER: "Apparel" } as const)[row.category];
+  const category = ({ SHIRT: "Apparel", MUG: "Drinkware", CAP: "Headwear", BOTTLE: "Bottle", OTHER: "Apparel" } as const)[row.category];
   return {
     id: row.slug,
     slug: row.slug,

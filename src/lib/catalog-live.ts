@@ -48,7 +48,7 @@ function parseRecord(value: unknown): LiveRecord | null {
     typeof id !== "string" || !id ||
     typeof name !== "string" ||
     typeof description !== "string" ||
-    !["Apparel", "Drinkware", "Headwear"].includes(String(category)) ||
+    !["Apparel", "Drinkware", "Headwear", "Bottle"].includes(String(category)) ||
     typeof priceCents !== "number" || !Number.isInteger(priceCents) ||
     typeof status !== "string" ||
     typeof updatedAt !== "string"
@@ -75,7 +75,7 @@ function parseRecord(value: unknown): LiveRecord | null {
     id,
     name,
     description,
-    category: category as Product["category"],
+    category: (category === "Bottle" ? "Drinkware" : category) as Product["category"],
     priceCents,
     status,
     updatedAt,

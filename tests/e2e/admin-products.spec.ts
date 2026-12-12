@@ -60,11 +60,13 @@ test.describe("admin products list", () => {
     await page.getByTestId("admin-products-search").fill("");
     await expect(rows).toHaveCount(4);
 
-    // Category + status filters through the Select and Tabs. Drinkware covers
-    // two seeds (mug and bottle).
+    // Category + status filters through the Select and Tabs. The back office
+    // separates the mug from the bottle even though both shop as Drinkware.
     await page.getByRole("combobox", { name: "Filter by category" }).click();
     await page.getByRole("option", { name: "Drinkware" }).click();
     await expect(rows.filter({ hasText: "Luna Glazed Mug" })).toHaveCount(1);
+    await page.getByRole("combobox", { name: "Filter by category" }).click();
+    await page.getByRole("option", { name: "Bottle" }).click();
     await expect(rows.filter({ hasText: "Insulated Steel Bottle" })).toHaveCount(1);
     await page.getByRole("tab", { name: "Draft" }).click();
     await expect(page.getByText("Nothing fits those filters.")).toBeVisible();

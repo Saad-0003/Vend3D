@@ -1886,3 +1886,15 @@ existing client guard without changing the approved UI).
 **Why:** each is a correctness bug in the server-backed seams shipped in D-108–D-114. They are fixed in the pure/store layers so the approved screens stay untouched and the behaviour is unit-testable (15 new assertions).
 
 **Alternatives rejected:** awaiting the DB reply before navigating to the server id (changes the checkout flow and breaks offline success); making the form require a postal code (contradicts the shipped, approved "(optional)" field); deleting unmatched cart designs on every sync (could remove a row an order still references); adding a "Bottle" admin category (changes the approved form and storefront filter vocabulary).
+
+### D-120 - Follow-up fixes: cart support rows, active products, explicit Bottle category
+
+**What:** supersedes two "alternatives rejected" notes in D-119 after the human asked for the remaining three issues to be fixed:
+
+1. `listDesignsServer()` hides rows named `Cart · …`, and `syncCartServer()` deletes its unmatched support designs after placing the new cart lines. Removing a cart line (or clearing the cart) now removes its internal design row on the next sync, and the library never shows those rows in the meantime.
+2. `priceOrderLines()` (pure, in `src/lib/checkout/order.ts`) prices only lines whose `Product.active` is true and whose stored config parses; archived products are excluded, counted, and surfaced as an inline notice on `/order/[id]`. If every line is unavailable the checkout returns an actionable error instead of placing an empty order.
+3. The admin category select gained an explicit **Bottle** option. It maps to DB `BOTTLE` (so a newly created bottle is no longer saved as `MUG`), while `storefrontCategory()` maps it back to `Drinkware` for the approved three-tab shop vocabulary. Existing `BOTTLE` rows now load into the form as `Bottle`; `dbCategoryFor("Drinkware", existing)` still preserves the stored subtype for older records.
+
+**Why:** D-119's re-use fix stopped duplicate designs but left orphaned support rows visible; the order transaction priced soft-deleted products; and the create path had no way to express the DB's BOTTLE enum. Each is fixed at the seam with pure helpers so screens stay unchanged apart from the one new select option and the confirmation notice.
+
+**Alternatives rejected:** relying on library filtering alone (rows would still accumulate in Postgres); rejecting an order containing one archived line (plan.md Phase 9 says available items should still be ordered and the shopper told); inferring BOTTLE from a name/slug keyword (fragile for "Vacuum Flask"-style products); a new Prisma column or migration to flag support rows (schema change for a demo-only internal detail).

@@ -2,7 +2,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "@testing-library/react";
 
 import { pullOrders, pushPlaceOrder } from "@/lib/backend-sync";
-import { buildOrderRecord, orderTotals, sortOrdersNewest } from "@/lib/checkout/order";
+import {
+  buildOrderRecord,
+  orderTotals,
+  priceOrderLines,
+  sortOrdersNewest,
+} from "@/lib/checkout/order";
 import { getShippingMethod, SHIPPING_METHODS, shippingPriceCents } from "@/lib/checkout/shipping";
 import { defaultConfiguration } from "@/lib/products/configuration";
 import { getProductConfig } from "@/lib/products/config";
@@ -129,6 +134,37 @@ describe("sortOrdersNewest", () => {
     const input = [older, newer];
     expect(sortOrdersNewest(input).map((o) => o.id)).toEqual(["b", "a"]);
     expect(input.map((o) => o.id)).toEqual(["a", "b"]);
+  });
+});
+
+describe("priceOrderLines", () => {
+  const active = {
+    productId: "p-tee",
+    productName: "Heavyweight Boxy Tee",
+    quantity: 2,
+    config: configuration,
+    basePriceCents: 4800,
+    active: true,
+  };
+
+  it("prices active lines from the DB and counts archived ones as excluded", () => {
+    const result = priceOrderLines([active, { ...active, productId: "p-gone", active: false }]);
+    expect(result.items).toEqual([
+      {
+        productId: "p-tee",
+        productName: "Heavyweight Boxy Tee",
+        quantity: 2,
+        configuration,
+        unitCents: 4800,
+      },
+    ]);
+    expect(result.excludedCount).toBe(1);
+  });
+
+  it("excludes a line whose stored configuration cannot be parsed", () => {
+    const result = priceOrderLines([{ ...active, config: { nonsense: true } }]);
+    expect(result.items).toHaveLength(0);
+    expect(result.excludedCount).toBe(1);
   });
 });
 

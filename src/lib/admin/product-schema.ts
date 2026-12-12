@@ -14,9 +14,12 @@ import { CATEGORIES, type Category } from "@/lib/catalog";
  */
 
 export const ADMIN_PRODUCT_STATUSES = ["active", "draft", "archived"] as const;
-export const ADMIN_CATEGORY_VALUES = CATEGORIES.filter(
-  (c): c is Exclude<Category, "All"> => c !== "All",
-);
+export const ADMIN_CATEGORY_VALUES = [
+  ...CATEGORIES.filter((c): c is Exclude<Category, "All"> => c !== "All"),
+  // The storefront groups mugs and bottles under Drinkware; the back office
+  // needs to tell them apart so a new bottle isn't saved as a mug.
+  "Bottle",
+] as const;
 
 export type AdminProductStatus = (typeof ADMIN_PRODUCT_STATUSES)[number];
 export type AdminCategory = (typeof ADMIN_CATEGORY_VALUES)[number];
@@ -26,7 +29,13 @@ const ADMIN_TO_DB: Record<AdminCategory, DbProductCategory> = {
   Apparel: "SHIRT",
   Drinkware: "MUG",
   Headwear: "CAP",
+  Bottle: "BOTTLE",
 };
+
+/** Storefront categories stay the approved three-tab vocabulary (D-121). */
+export function storefrontCategory(category: AdminCategory): Exclude<Category, "All"> {
+  return category === "Bottle" ? "Drinkware" : category;
+}
 
 /**
  * The admin form has one Drinkware category but the DB distinguishes MUG from

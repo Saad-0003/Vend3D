@@ -1,6 +1,7 @@
 import { products } from "@/lib/catalog";
 import { getProductConfig, type DecalMethod, type ProductConfig } from "@/lib/products/config";
 import {
+  storefrontCategory,
   type AdminCategory,
   type AdminPart,
   type AdminProduct,
@@ -129,7 +130,7 @@ export function toPreviewConfig(
   },
   overrides: AdminProductPreviewOverrides = {},
 ): ProductConfig {
-  const category: AdminCategory = record.category;
+  const category = storefrontCategory(record.category);
   const parts = overrides.parts ?? adminPartsFromConfig(record.id);
   const decalZones = overrides.decalZones ?? adminDecalZonesFromConfig(record.id);
   const engraveEnabled = overrides.engraveEnabled ?? engraveEnabledFromConfig(record.id);

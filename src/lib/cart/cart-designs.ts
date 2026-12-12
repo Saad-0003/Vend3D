@@ -14,6 +14,19 @@ export function cartDesignName(productName: string): string {
   return `${CART_DESIGN_PREFIX}${productName}`.slice(0, 50);
 }
 
+/** Cart support rows are internal; they must never appear in the design library. */
+export function isCartDesignName(name: string): boolean {
+  return name.startsWith(CART_DESIGN_PREFIX);
+}
+
+/** Cart rows left over once a sync has placed its lines are safe to delete. */
+export function unusedCartDesignIds<T extends { id: string }>(
+  rows: T[],
+  usedIds: ReadonlySet<string>,
+): string[] {
+  return rows.filter((row) => !usedIds.has(row.id)).map((row) => row.id);
+}
+
 export type CartDesignRow = {
   id: string;
   productId: string;

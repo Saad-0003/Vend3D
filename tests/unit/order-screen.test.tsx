@@ -93,6 +93,17 @@ describe("OrderScreen", () => {
     expect(screen.getAllByText("uuid-from-db")[0]).toBeInTheDocument();
   });
 
+  it("tells the shopper when unavailable cart lines were left out", () => {
+    useOrdersStore.setState({
+      orders: [{ ...order, excludedItemCount: 2 }],
+      hydrated: true,
+    });
+
+    render(<OrderScreen id={ORDER_ID} />);
+
+    expect(screen.getByText(/2 items were no longer available/)).toBeInTheDocument();
+  });
+
   it("shows the demo fulfilment stages with only the current one active", () => {
     render(<OrderScreen id={ORDER_ID} />);
 

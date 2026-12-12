@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { Prisma, type Design } from "@prisma/client";
 
+import { isCartDesignName } from "@/lib/cart/cart-designs";
 import type { DesignDTO } from "@/lib/design-dto";
 import { configurationSchema } from "@/lib/products/configuration";
 import { requireUser } from "@/server/auth";
@@ -58,7 +59,11 @@ export async function listDesignsServer(): Promise<DesignDTO[]> {
     orderBy: { updatedAt: "desc" },
     include: { product: { select: { name: true } } },
   });
-  const out = await Promise.all(rows.map((row) => toDTO(row, row.product.name)));
+  const out = await Promise.all(
+    rows
+      .filter((row) => !isCartDesignName(row.name))
+      .map((row) => toDTO(row, row.product.name)),
+  );
   return out.filter((design): design is DesignDTO => design !== null);
 }
 

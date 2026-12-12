@@ -1,6 +1,6 @@
 import type { CardBrand } from "@/lib/payment/card";
 import { shippingPriceCents, type ShippingMethodId } from "@/lib/checkout/shipping";
-import type { Configuration } from "@/lib/products/configuration";
+import { configurationSchema, type Configuration } from "@/lib/products/configuration";
 import { selectSubtotalCents, type CartLine } from "@/stores/cart-store";
 
 /**
@@ -83,6 +83,8 @@ export type OrderRecord = {
   items: OrderItem[];
   /** Total units, for the badge on `/order/[id]`. */
   itemCount: number;
+  /** Cart lines skipped at checkout (archived product or unusable config). */
+  excludedItemCount?: number;
   subtotalCents: number;
   shippingCents: number;
   shippingMethodId: ShippingMethodId;
@@ -120,6 +122,52 @@ export function orderTotals(lines: CartLine[], shippingMethodId: string | undefi
     totalCents: subtotalCents + shippingCents,
     itemCount: lines.reduce((sum, l) => sum + l.qty, 0),
   };
+}
+
+export type OrderPriceLine = {
+  productId: string;
+  productName: string;
+  quantity: number;
+  config: unknown;
+  /** The DB product's current price — the client's display total is never used. */
+  basePriceCents: number;
+  /** Soft-deleted products are no longer orderable (plan.md Phase 9 edge case). */
+  active: boolean;
+};
+
+export type PricedOrderLine = {
+  productId: string;
+  productName: string;
+  quantity: number;
+  configuration: Configuration;
+  unitCents: number;
+};
+
+/**
+ * Server-side pricing: skip archived products and unusable configs, and count
+ * what was left out so the confirmation can say so. Money stays integer cents.
+ */
+export function priceOrderLines(lines: OrderPriceLine[]): {
+  items: PricedOrderLine[];
+  excludedCount: number;
+} {
+  const items: PricedOrderLine[] = [];
+  let excludedCount = 0;
+  for (const line of lines) {
+    const config = configurationSchema.safeParse(line.config);
+    if (!line.active || !config.success) {
+      excludedCount += 1;
+      continue;
+    }
+    items.push({
+      productId: line.productId,
+      productName: line.productName,
+      quantity: line.quantity,
+      configuration: config.data,
+      unitCents: line.basePriceCents,
+    });
+  }
+  return { items, excludedCount };
 }
 
 /**

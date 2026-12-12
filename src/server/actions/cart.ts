@@ -3,7 +3,12 @@
 import { z } from "zod";
 import { Prisma, type Product } from "@prisma/client";
 
-import { CART_DESIGN_PREFIX, cartDesignName, matchCartDesigns } from "@/lib/cart/cart-designs";
+import {
+  CART_DESIGN_PREFIX,
+  cartDesignName,
+  matchCartDesigns,
+  unusedCartDesignIds,
+} from "@/lib/cart/cart-designs";
 import { configurationSchema } from "@/lib/products/configuration";
 import type { CartLine } from "@/stores/cart-store";
 import { requireUser } from "@/server/auth";
@@ -80,6 +85,7 @@ export async function syncCartServer(input: unknown): Promise<CartLine[] | null>
     const existing = await tx.design.findMany({
       where: { userId, name: { startsWith: CART_DESIGN_PREFIX } },
     });
+    const usedDesignIds = new Set<string>();
     const allocations = matchCartDesigns(
       parsed.data,
       existing,
@@ -121,6 +127,7 @@ export async function syncCartServer(input: unknown): Promise<CartLine[] | null>
         }
       }
 
+      usedDesignIds.add(design.id);
       const item = await tx.cartItem.create({
         data: {
           userId,
@@ -139,6 +146,13 @@ export async function syncCartServer(input: unknown): Promise<CartLine[] | null>
         qty: item.quantity,
         unitCents: item.unitPriceCents,
       });
+    }
+
+    // Removing or changing a cart line leaves its support design behind. Drop
+    // those rows so the user's library only holds designs they saved.
+    const orphans = unusedCartDesignIds(existing, usedDesignIds);
+    if (orphans.length > 0) {
+      await tx.design.deleteMany({ where: { id: { in: orphans }, userId } });
     }
   });
   return result;
