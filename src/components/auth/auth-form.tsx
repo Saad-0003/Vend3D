@@ -159,8 +159,13 @@ export function AuthForm({
 
       {/* Sign-up pairs the two short fields so the taller card still fits a
           short desktop viewport; the dialog leaves `--auth-pair-columns`
-          unset and keeps them stacked. */}
-      <div className="grid grid-cols-[var(--auth-pair-columns,1fr)] gap-[var(--auth-form-gap,1.25rem)]">
+          unset and keeps them stacked. Sign-in has one field, so the pair
+          template must not split it into a half-width column. */}
+      <div
+        className={`grid gap-[var(--auth-form-gap,1.25rem)] ${
+          isSignUp ? "grid-cols-[var(--auth-pair-columns,1fr)]" : "grid-cols-1"
+        }`}
+      >
         {isSignUp ? (
           <FloatingField
             name="name"

@@ -61,6 +61,19 @@ for (const viewport of DESKTOP) {
         );
       expect(heights.length).toBeGreaterThan(0);
       expect(Math.min(...heights)).toBeGreaterThanOrEqual(43.5);
+
+      // Sign-in has one field per row: the email must match the password width,
+      // not sit in a half-width pair column.
+      if (route === "/login") {
+        const emailBox = await card.getByLabel("Email", { exact: true }).boundingBox();
+        const passwordBox = await card.getByLabel("Password", { exact: true }).boundingBox();
+        expect(emailBox).not.toBeNull();
+        expect(passwordBox).not.toBeNull();
+        if (emailBox && passwordBox) {
+          expect(Math.abs(emailBox.width - passwordBox.width)).toBeLessThanOrEqual(1);
+          expect(Math.abs(emailBox.x - passwordBox.x)).toBeLessThanOrEqual(1);
+        }
+      }
     }
 
     await context.close();
