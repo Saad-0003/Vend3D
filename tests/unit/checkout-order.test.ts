@@ -4,6 +4,9 @@ import { act } from "@testing-library/react";
 import { pullOrders, pushPlaceOrder } from "@/lib/backend-sync";
 import {
   buildOrderRecord,
+  normalizeNotes,
+  normalizeStatusHistory,
+  orderStatusFromDb,
   orderTotals,
   priceOrderLines,
   sortOrdersNewest,
@@ -134,6 +137,49 @@ describe("sortOrdersNewest", () => {
     const input = [older, newer];
     expect(sortOrdersNewest(input).map((o) => o.id)).toEqual(["b", "a"]);
     expect(input.map((o) => o.id)).toEqual(["a", "b"]);
+  });
+});
+
+describe("order record normalization", () => {
+  const placedAt = "2026-03-01T10:00:00.000Z";
+
+  it("keeps valid stored history and ignores unknown statuses", () => {
+    const history = normalizeStatusHistory(
+      [
+        { status: "Placed", at: placedAt },
+        { status: "Processing", at: "2026-03-02T10:00:00.000Z" },
+        { status: "Nonsense", at: "2026-03-03T10:00:00.000Z" },
+      ],
+      "Placed",
+      placedAt,
+    );
+    expect(history.map((event) => event.status)).toEqual(["Placed", "Processing"]);
+    expect(history[history.length - 1]?.status).toBe("Processing");
+  });
+
+  it("falls back to placement for null, corrupt or empty history", () => {
+    for (const value of [null, "nope", [], [{ status: "Shipped", at: "not-a-date" }]]) {
+      expect(normalizeStatusHistory(value, "Placed", placedAt)).toEqual([
+        { status: "Placed", at: placedAt },
+      ]);
+    }
+  });
+
+  it("maps the payment enum to the demo fulfilment vocabulary", () => {
+    expect(orderStatusFromDb("PAID")).toBe("Placed");
+    expect(orderStatusFromDb("PENDING")).toBe("Placed");
+    expect(orderStatusFromDb("CANCELLED")).toBe("Cancelled");
+    expect(orderStatusFromDb("FAILED")).toBe("Cancelled");
+  });
+
+  it("reads only well-formed notes and drops the rest", () => {
+    const notes = normalizeNotes([
+      { id: "note-1", body: "Packed", at: placedAt },
+      { id: 42, body: "bad", at: placedAt },
+      null,
+    ]);
+    expect(notes).toEqual([{ id: "note-1", body: "Packed", at: placedAt }]);
+    expect(normalizeNotes({ not: "an array" })).toEqual([]);
   });
 });
 

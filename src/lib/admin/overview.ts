@@ -54,7 +54,10 @@ export function toAdminOrderRow(order: OrderRecord): AdminOrderRow {
 export function computeAdminOverview(
   input: {
     orders: OrderRecord[];
-    designs: SavedDesign[];
+    /** Browser-local store shape. */
+    designs?: SavedDesign[];
+    /** DB-backed count, used instead of (or without) `designs`. */
+    designCount?: number;
     /** Only the count is consumed; catalog rows and admin drafts both fit. */
     products: ReadonlyArray<{ id: string }>;
   },
@@ -67,7 +70,7 @@ export function computeAdminOverview(
     totalOrders: input.orders.length,
     revenueCents: input.orders.reduce((sum, order) => sum + order.totalCents, 0),
     productCount: input.products.length,
-    designCount: input.designs.length,
+    designCount: input.designCount ?? input.designs?.length ?? 0,
     recentOrders: newest.slice(0, Math.max(0, limit)).map(toAdminOrderRow),
   };
 }

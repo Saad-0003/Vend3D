@@ -66,9 +66,15 @@ export function AccountScreen() {
   // Both stores persist with `skipHydration`, so the panels must be handed a
   // hydrated store rather than reading an empty one on the first paint.
   useEffect(() => {
-    useDesignsStore.persist.rehydrate();
-    useOrdersStore.persist.rehydrate();
-    setReady(true);
+    void (async () => {
+      await Promise.all([
+        useDesignsStore.persist.rehydrate(),
+        useOrdersStore.persist.rehydrate(),
+      ]);
+      // The local mirror is only a cache; the DB is the account's order history.
+      await useOrdersStore.getState().hydrateFromServer();
+      setReady(true);
+    })();
   }, []);
 
   // `RequireAuth` only mounts this once a session exists, so the null branch is
@@ -80,7 +86,7 @@ export function AccountScreen() {
       <PageHeader
         eyebrow="Account"
         title={`Hi, ${firstNameOf(user.name, user.email)}.`}
-        intro="Your profile, orders and saved designs. This demo keeps them in this browser until Phase 3 wires them to a real account."
+        intro="Your profile, orders and saved designs — orders are read from your account in the database."
       />
 
       {!ready ? (

@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { type AdminOverview, type AdminOrderRow } from "@/lib/admin/overview";
-import { adminService } from "@/lib/admin/service";
+import { serverAdminService as adminService } from "@/lib/admin/server-service";
 import { formatOrderDate } from "@/lib/checkout/order";
 import { formatCents } from "@/lib/format";
 import { shortOrderId } from "@/lib/orders/history";
@@ -61,8 +61,8 @@ export function AdminDashboard() {
   if (phase === "error") {
     return (
       <ErrorState
-        title="We couldn't read the demo data"
-        body="This browser blocked or lost its local stores. Try again — if it keeps happening, reload the page once and check that this browser allows site data."
+        title="We couldn't read the store data"
+        body="We couldn't reach the database. Try again — if it keeps happening, check your connection and sign in as an admin."
         onRetry={load}
       />
     );
@@ -76,7 +76,7 @@ function DashboardContent({ overview }: { overview: AdminOverview }) {
       <PageHeader
         eyebrow="Back office"
         title="Dashboard."
-        intro="A quick read of this browser's demo orders, products and saved designs. The live store takes over in Phase 10."
+        intro="A quick read of every order, product and saved design in the store."
       />
 
       <section aria-label="Overview stats" className="grid grid-cols-2 gap-4 xl:grid-cols-4">

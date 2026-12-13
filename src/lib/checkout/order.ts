@@ -223,6 +223,49 @@ export function normalizeOrder(order: OrderRecord): OrderRecord {
   };
 }
 
+/**
+ * Coerces the persisted `Order.statusHistory` JSON into the typed history.
+ * The admin writes this blob to Postgres, so it can be null/legacy/corrupt;
+ * an unusable value falls back to the order's placement event instead of
+ * dropping the order. Unknown statuses are ignored rather than rendered.
+ */
+export function normalizeStatusHistory(
+  value: unknown,
+  fallbackStatus: OrderStatus,
+  fallbackAt: string,
+): OrderStatusEvent[] {
+  const events: OrderStatusEvent[] = [];
+  if (Array.isArray(value)) {
+    for (const entry of value) {
+      if (typeof entry !== "object" || entry === null) continue;
+      const { status, at } = entry as { status?: unknown; at?: unknown };
+      if (typeof status !== "string" || !isOrderStatus(status)) continue;
+      if (typeof at !== "string" || Number.isNaN(Date.parse(at))) continue;
+      events.push({ status, at });
+    }
+  }
+  return events.length > 0 ? events : [{ status: fallbackStatus, at: fallbackAt }];
+}
+
+/** Admin notes are the same JSON column pattern as history; unreadable = none. */
+export function normalizeNotes(value: unknown): OrderNote[] {
+  if (!Array.isArray(value)) return [];
+  const notes: OrderNote[] = [];
+  for (const entry of value) {
+    if (typeof entry !== "object" || entry === null) continue;
+    const { id, body, at } = entry as { id?: unknown; body?: unknown; at?: unknown };
+    if (typeof id !== "string" || typeof body !== "string" || typeof at !== "string") continue;
+    notes.push({ id, body, at });
+  }
+  return notes;
+}
+
+/** The DB holds a payment state; the demo fulfilment state lives in history. */
+export function orderStatusFromDb(status: string): OrderStatus {
+  if (status === "CANCELLED" || status === "FAILED") return "Cancelled";
+  return "Placed";
+}
+
 /** "12 Oct 2026" — the date column of the account order rows. */
 export function formatOrderDate(iso: string): string {
   return new Date(iso).toLocaleDateString("en-GB", {

@@ -29,7 +29,14 @@ import { useOrdersStore, type OrderRecord } from "@/stores/orders-store";
  * (DECISIONS.md D-048), so this screen is deliberately browser-local: the
  * not-found copy says so rather than implying a lost server-side order.
  */
-export function OrderScreen({ id }: { id: string }) {
+export function OrderScreen({
+  id,
+  initialOrder,
+}: {
+  id: string;
+  /** The page reads the DB on the server, so a direct link never flashes "not found". */
+  initialOrder?: OrderRecord | null;
+}) {
   const hydrated = useOrdersStore((s) => s.hydrated);
   const hydrate = useOrdersStore((s) => s.hydrate);
   // Go through the store's lookup: a checkout link uses the browser id, which
@@ -38,7 +45,18 @@ export function OrderScreen({ id }: { id: string }) {
 
   useEffect(() => {
     hydrate();
-  }, [hydrate]);
+    if (!initialOrder) return;
+    useOrdersStore.setState((state) => ({
+      orders: [
+        initialOrder,
+        ...state.orders.filter(
+          (existing) =>
+            existing.id !== initialOrder.id && existing.checkoutKey !== initialOrder.checkoutKey,
+        ),
+      ],
+      hydrated: true,
+    }));
+  }, [hydrate, initialOrder]);
 
   return (
     <PageShell aria-label="Order confirmation" className="lux flex flex-col gap-10">

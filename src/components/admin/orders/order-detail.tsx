@@ -42,7 +42,7 @@ import { lineSummary } from "@/lib/cart/line-summary";
 import { getShippingMethod } from "@/lib/checkout/shipping";
 import { cardBrandLabel } from "@/lib/payment/card";
 import { downloadDesignJson } from "@/lib/orders/design-export";
-import { adminOrdersService } from "@/lib/admin/orders-service";
+import { serverAdminOrdersService as adminOrdersService } from "@/lib/admin/server-orders-service";
 import { cn } from "@/lib/utils";
 
 /**
@@ -81,7 +81,7 @@ export function OrderDetailScreen({ id }: { id: string }) {
     return (
       <ErrorState
         title="We couldn't read this order"
-        body="This browser blocked or lost its local stores. Try again — orders live in the demo browser only."
+        body="We couldn't reach the order database. Try again — if it keeps happening, check your connection and sign in as an admin."
         onRetry={load}
       />
     );

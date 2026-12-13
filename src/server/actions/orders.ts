@@ -1,72 +1,32 @@
 "use server";
 
 import { z } from "zod";
-import { Prisma, type Order } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 
 import { placeOrderServerSchema } from "@/lib/checkout/schemas";
 import { shippingPriceCents } from "@/lib/checkout/shipping";
-import { buildOrderRecord, priceOrderLines, type OrderRecord } from "@/lib/checkout/order";
-import { configurationSchema } from "@/lib/products/configuration";
+import { priceOrderLines, type OrderRecord } from "@/lib/checkout/order";
 import { requireUser } from "@/server/auth";
 import { prisma } from "@/server/db";
+import { toOrderRecord } from "@/server/order-records";
 import { allow, LIMITS } from "@/server/rate-limit";
 
 export type OrderResult = { ok: true; order: OrderRecord } | { ok: false; error: string };
 
-async function toRecord(order: Order): Promise<OrderRecord | null> {
-  const items = await prisma.orderItem.findMany({ where: { orderId: order.id } });
-  const lines = [];
-  for (const item of items) {
-    const config = configurationSchema.safeParse(item.designConfigSnapshot);
-    if (!config.success) continue;
-    // OrderItem keeps a plain product id so history survives deletion. Resolve
-    // the current slug for the thumbnail; fall back to the id if it is gone.
-    const product = z.string().uuid().safeParse(item.productId).success
-      ? await prisma.product.findUnique({ where: { id: item.productId }, select: { slug: true } })
-      : null;
-    lines.push({
-      id: item.id,
-      slug: product?.slug ?? item.productId,
-      name: item.productName,
-      configuration: config.data,
-      thumbnail: "",
-      qty: item.quantity,
-      unitCents: item.unitPriceCents,
-    });
-  }
-  return buildOrderRecord({
-    id: order.id,
-    checkoutKey: order.checkoutKey,
-    createdAt: order.createdAt.toISOString(),
-    lines,
-    address: {
-      fullName: order.shippingFullName ?? "",
-      email: order.shippingEmail ?? "",
-      phone: order.shippingPhone ?? "",
-      address: order.shippingAddress ?? "",
-      city: order.shippingCity ?? "",
-      province: order.shippingProvince ?? "",
-      postalCode: order.shippingPostalCode ?? "",
-    },
-    shippingMethodId: (order.shippingMethodId ?? "standard") as OrderRecord["shippingMethodId"],
-    cardBrand: order.cardBrand === "MASTERCARD" ? "MASTERCARD" : "VISA",
-    cardLast4: order.cardLast4,
-  });
-}
-
-export async function listOrdersServer(): Promise<OrderRecord[]> {
+/** `null` means "no session" so the client keeps its local mirror instead of
+ * treating an anonymous visitor as someone with zero orders. */
+export async function listOrdersServer(): Promise<OrderRecord[] | null> {
   let userId: string;
   try {
     userId = (await requireUser()).id;
   } catch {
-    return [];
+    return null;
   }
   const rows = await prisma.order.findMany({
     where: { userId },
     orderBy: { createdAt: "desc" },
   });
-  const records = await Promise.all(rows.map(toRecord));
-  return records.filter((record): record is OrderRecord => record !== null);
+  return Promise.all(rows.map(toOrderRecord));
 }
 
 export async function getOrderServer(id: string): Promise<OrderRecord | null> {
@@ -78,7 +38,7 @@ export async function getOrderServer(id: string): Promise<OrderRecord | null> {
     return null;
   }
   const row = await prisma.order.findFirst({ where: { id, userId } });
-  return row ? toRecord(row) : null;
+  return row ? toOrderRecord(row) : null;
 }
 
 export async function placeOrderServer(input: unknown): Promise<OrderResult> {
@@ -99,8 +59,7 @@ export async function placeOrderServer(input: unknown): Promise<OrderResult> {
   const existing = await prisma.order.findUnique({ where: { checkoutKey: parsed.data.checkoutKey } });
   if (existing) {
     if (existing.userId !== userId) return { ok: false, error: "That checkout key is already used." };
-    const record = await toRecord(existing);
-    return record ? { ok: true, order: record } : { ok: false, error: "That order could not be read." };
+    return { ok: true, order: await toOrderRecord(existing) };
   }
 
   // The pooled Supabase connection adds latency to every statement; Prisma's
@@ -165,8 +124,6 @@ export async function placeOrderServer(input: unknown): Promise<OrderResult> {
       ? { ok: false, error: "Some items are no longer available. Update your cart and try again." }
       : { ok: false, error: "Your cart is empty — add a design before checking out." };
   }
-  const record = await toRecord(outcome.created);
-  return record
-    ? { ok: true, order: { ...record, excludedItemCount: outcome.excludedCount } }
-    : { ok: false, error: "The order was placed but could not be displayed." };
+  const record = await toOrderRecord(outcome.created);
+  return { ok: true, order: { ...record, excludedItemCount: outcome.excludedCount } };
 }

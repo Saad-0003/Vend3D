@@ -1927,3 +1927,16 @@ existing client guard without changing the approved UI).
 **Why:** the brief asks for a three-state morph synchronized with the headline, fit to the panel, and a login/signup pair that fits one desktop viewport; a single shared component is the only way the two pages cannot drift.
 
 **Alternatives rejected:** separate morph components per page (drift); morph targets with different vertex counts (popping/tearing); a vertex shader morph (harder to test, no benefit at 642 vertices); `transform: scale()` to force the fit (blurs type and breaks 44px targets); hiding overflow on the page to mask a too-tall layout (hides the problem instead of fixing it); keeping the footer and letting the page scroll (violates the single-screen requirement).
+
+### D-123 - Orders read from Postgres everywhere (admin, account, confirmation)
+
+**What:** fixed the split where checkout wrote orders to `public.Order` but both surfaces read the browser mirror:
+
+1. **Admin orders/dashboard are DB-backed.** `src/server/actions/admin-orders.ts` adds `requireAdmin()`-guarded `listAdminOrdersServer`, `getAdminOrderServer`, `getAdminOverviewDataServer`, `setAdminOrderStatusServer` and `addAdminOrderNoteServer`. The screens now consume `serverAdminOrdersService` / `serverAdminService`; the old localStorage factories stay only as unit-test seams. Status changes append to the `Order.statusHistory` JSON column and notes to `Order.notes`; cancelling also sets the coarse `Order.status = CANCELLED`.
+2. **The record mapper respects stored history.** `src/server/order-records.ts` replaces the duplicated `toRecord()`: fulfilment status is the last valid `statusHistory` event (falling back to the payment enum), notes are normalized, and the product slug comes from the design snapshot instead of a live product lookup (so thumbnails survive deleted products).
+3. **Customer surfaces pull the server.** `/orders` rehydrates the local mirror then calls `hydrateFromServer()`; `/account` does the same before rendering its Orders tab. `/order/[id]` is now a server-rendered DB read (`getOrderServer`) passed to the client as `initialOrder`, so a bookmarked link works in a fresh browser.
+4. `listOrdersServer()` returns `null` without a session (instead of `[]`), so an anonymous/local-only visitor is never treated as someone whose account has zero orders.
+
+**Why:** the DB already held every placed order (two `PAID` rows with valid snapshots), yet admin and the customer account showed none because they only read `vend3d-orders` from localStorage. The confirmation mapper also ignored `statusHistory`, so any admin status change could never round-trip.
+
+**Alternatives rejected:** keeping the admin on localStorage and syncing it into the DB (two sources of truth); a new fulfilment enum/migration (the shipped record's history already models the demo states); client-side fetching on `/order/[id]` (a "not found" flash and a second render path); treating a missing session as an empty history (would wipe the local mirror).

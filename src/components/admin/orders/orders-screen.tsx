@@ -55,17 +55,16 @@ import {
   visibleOrders,
 } from "@/lib/orders/history";
 import { selectAdminOrders, type AdminOrderSort } from "@/lib/admin/orders-ops";
-import { adminOrdersService } from "@/lib/admin/orders-service";
+import { serverAdminOrdersService as adminOrdersService } from "@/lib/admin/server-orders-service";
 import { cn } from "@/lib/utils";
 import type { OrderStatus } from "@/lib/checkout/order";
 import { OrderStatusChip } from "@/components/admin/orders/order-status-chip";
 
 /**
- * The admin orders list (plan.md Phase 1B U6). Reads this browser's demo
- * orders through the `AdminOrdersService` seam — the same `vend3d-orders`
- * store the customer checkout writes — and advances statuses in place, so
- * `/order/[id]` reflects every change on its next hydrate. Phase 10 swaps the
- * service body; the screen only ever knows the interface.
+ * The admin orders list (plan.md Phase 1B U6, served by Phase 10's admin
+ * actions). Reads every DB order through the `AdminOrdersService` seam and
+ * advances statuses in place, so `/order/[id]` reflects every change on its
+ * next read.
  *
  * States shipped: loading skeleton, populated with "Load more", a
  * "no matches" empty variant and the storage-blocked error with retry.
@@ -110,7 +109,7 @@ export function OrdersScreen() {
     return (
       <ErrorState
         title="We couldn't read the order list"
-        body="This browser blocked or lost its local stores. Try again — if it keeps happening, reload the page once and check that this browser allows site data."
+        body="We couldn't reach the order database. Try again — if it keeps happening, check your connection and sign in as an admin."
         onRetry={load}
       />
     );
@@ -152,14 +151,14 @@ function OrdersContent({
       <PageHeader
         eyebrow="Back office"
         title="Orders."
-        intro="Every demo order this browser has placed, with the fulfilment states it can walk."
+        intro="Every customer order in the database, with the fulfilment states it can walk."
       />
 
       <p
         data-testid="admin-orders-banner"
         className="lux-mono rounded-full border border-[var(--hairline)] bg-[var(--surface-1)] px-4 py-2.5 text-[11px] tracking-[0.08em] text-[var(--muted)]"
       >
-        Demo data from this browser only — orders move to the database in Phase&nbsp;10.
+        Live database — every order placed on any browser appears here.
       </p>
 
       <div className="flex w-full flex-wrap items-center gap-3">
@@ -239,7 +238,7 @@ function OrdersContent({
           <EmptyState
             eyebrow="No orders yet"
             title="The list is empty."
-            body="No demo order has been placed in this browser yet. Place one from the storefront and it appears here."
+            body="No order has been placed yet. Place one from the storefront and it appears here."
             icon={<PackageOpen className="size-7" strokeWidth={1.5} aria-hidden />}
             action={
               <Button className="h-11 rounded-full px-6" onClick={reload}>
@@ -454,7 +453,7 @@ function StatusConfirm({
 function OrdersSkeleton() {
   return (
     <div className="flex flex-col gap-8" aria-busy="true" aria-live="polite">
-      <PageHeader eyebrow="Back office" title="Orders." intro="Loading this browser's demo orders." />
+      <PageHeader eyebrow="Back office" title="Orders." intro="Loading orders from the database." />
       <Skeleton className="h-11 w-full max-w-[36rem] rounded-full" />
       <div className="overflow-hidden rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)]">
         {Array.from({ length: 5 }).map((_, index) => (

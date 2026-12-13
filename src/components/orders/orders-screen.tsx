@@ -57,18 +57,25 @@ export function OrdersScreen() {
   const [limit, setLimit] = useState(ORDER_PAGE_SIZE);
   const [failed, setFailed] = useState(false);
 
-  // Rehydrate explicitly instead of through `hydrate()` so a blocked or corrupt
-  // storage read can surface as the screen's error state with a retry.
+  // Rehydrate the local mirror first (instant, works offline), then replace it
+  // with the signed-in user's DB orders. Without the server pull, orders placed
+  // in another session/browser never appear even though Postgres has them.
   const load = useCallback(() => {
     setFailed(false);
-    try {
-      void Promise.resolve(useOrdersStore.persist.rehydrate()).then(
-        () => useOrdersStore.setState({ hydrated: true }),
-        () => setFailed(true),
-      );
-    } catch {
-      setFailed(true);
-    }
+    void (async () => {
+      try {
+        await useOrdersStore.persist.rehydrate();
+        useOrdersStore.setState({ hydrated: true });
+      } catch {
+        setFailed(true);
+        return;
+      }
+      try {
+        await useOrdersStore.getState().hydrateFromServer();
+      } catch {
+        // The local mirror stays usable; a network hiccup is not "no orders".
+      }
+    })();
   }, []);
 
   useEffect(() => {
