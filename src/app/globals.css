@@ -314,6 +314,44 @@
   --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
+/*
+ * The auth screens own exactly one viewport below the floating header, so the
+ * stage and the form card scale together instead of pushing the page down.
+ * Sized in vh because the constraint is height, not width; every interactive
+ * target stays at 44px or taller at the smallest tested desktop.
+ */
+:root {
+  /* site-header.tsx: 4px top padding + the 56px bar (h-14). */
+  --site-header-height: 3.75rem;
+}
+
+.auth-screen {
+  --auth-pad-y: clamp(0.75rem, 2.2vh, 1.75rem);
+  --auth-card-pad: clamp(1rem, 2.6vh, 2rem);
+  --auth-card-gap: clamp(0.625rem, 1.7vh, 1.75rem);
+  --auth-form-gap: clamp(0.5rem, 1.45vh, 1.25rem);
+  --auth-field-h: clamp(44px, 5.4vh, 52px);
+  --auth-header-gap: clamp(0.25rem, 0.8vh, 0.5rem);
+  --auth-stage-pad: clamp(1rem, 2.8vh, 2.5rem);
+  --auth-stage-gap: clamp(0.75rem, 2vh, 1.5rem);
+  --auth-pair-columns: repeat(2, minmax(0, 1fr));
+  --auth-stage-headline: clamp(1.75rem, 5.2vh, 3.5rem);
+}
+
+/* Below the two-column breakpoint the stage is hidden, so the pair would be
+   cramped inside the 400px card; stack the fields instead. */
+@media (max-width: 899px) {
+  .auth-screen {
+    --auth-pair-columns: 1fr;
+  }
+}
+
+.auth-stage-headline {
+  font-size: var(--auth-stage-headline, 3rem);
+  line-height: 0.95;
+}
+
+
 /* Only the home page paints its own canvas; `.lux` inherits the body's
    `--background` so a content screen keeps the storefront shell. */
 .home-lux {

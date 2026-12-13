@@ -143,7 +143,7 @@ export function AuthForm({
       noValidate
       aria-live="polite"
       onKeyDown={handleEnterKey}
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-[var(--auth-form-gap,1.25rem)]"
     >
       {/* One live region for the whole form: announcing each field's message
           separately would make a single failed submit a wall of chatter. */}
@@ -157,25 +157,30 @@ export function AuthForm({
         </p>
       ) : null}
 
-      {isSignUp ? (
-        <FloatingField
-          name="name"
-          label="Full name"
-          autoComplete="name"
-          register={form.register}
-          error={(errors as Partial<Record<keyof SignUpValues, { message?: string }>>).name?.message}
-        />
-      ) : null}
+      {/* Sign-up pairs the two short fields so the taller card still fits a
+          short desktop viewport; the dialog leaves `--auth-pair-columns`
+          unset and keeps them stacked. */}
+      <div className="grid grid-cols-[var(--auth-pair-columns,1fr)] gap-[var(--auth-form-gap,1.25rem)]">
+        {isSignUp ? (
+          <FloatingField
+            name="name"
+            label="Full name"
+            autoComplete="name"
+            register={form.register}
+            error={(errors as Partial<Record<keyof SignUpValues, { message?: string }>>).name?.message}
+          />
+        ) : null}
 
-      <FloatingField
-        name="email"
-        label="Email"
-        type="email"
-        inputMode="email"
-        autoComplete="email"
-        register={form.register}
-        error={(errors as Partial<Record<keyof SignUpValues, { message?: string }>>).email?.message}
-      />
+        <FloatingField
+          name="email"
+          label="Email"
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          register={form.register}
+          error={(errors as Partial<Record<keyof SignUpValues, { message?: string }>>).email?.message}
+        />
+      </div>
 
       <FloatingField
         name="password"
@@ -198,7 +203,7 @@ export function AuthForm({
         <>
           {/* A plain anchor, not `next/link`, matching the auth pages' cross
               links: the destination must be fully loaded for its own form. */}
-          <div className="-mt-2 flex justify-end">
+          <div className="-mt-1 flex justify-end">
             <a
               href="/forgot-password"
               className="text-[12px] text-[var(--muted)] underline underline-offset-2 transition-colors hover:text-[var(--lime)]"
@@ -228,7 +233,7 @@ export function AuthForm({
       ) : null}
 
       {isSignUp ? (
-        <p className="text-[12px] leading-[1.6] text-[var(--muted)]">
+        <p className="text-[12px] leading-[1.5] text-[var(--muted)]">
           By creating an account you agree to the{" "}
           <InfoLink href="/terms">Terms of Service</InfoLink> and{" "}
           <InfoLink href="/privacy">Privacy Policy</InfoLink>.
@@ -272,7 +277,7 @@ function VisibilityToggle({
       onClick={onToggle}
       aria-label={shown ? `Hide ${control}` : `Show ${control}`}
       aria-pressed={shown}
-      className="grid size-9 place-items-center rounded-full text-[var(--muted)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--ivory)]"
+      className="grid size-11 place-items-center rounded-full text-[var(--muted)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--ivory)]"
     >
       {shown ? <EyeOff className="size-4" strokeWidth={1.5} aria-hidden /> : <Eye className="size-4" strokeWidth={1.5} aria-hidden />}
     </button>

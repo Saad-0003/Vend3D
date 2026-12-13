@@ -19,12 +19,15 @@ import { SiteHeader } from "@/components/shared/site-header";
 export function SiteChrome({ children }: { children?: ReactNode }) {
   const pathname = usePathname();
   const isAdmin = pathname?.startsWith("/admin") ?? false;
+  // `/login` and `/signup` own exactly one viewport below the header; keeping
+  // the footer would add the document scroll that layout is built to remove.
+  const isAuthLanding = pathname === "/login" || pathname === "/signup";
 
   return (
     <>
       {isAdmin ? null : <SiteHeader />}
       {children}
-      {isAdmin ? null : <SiteFooter />}
+      {isAdmin || isAuthLanding ? null : <SiteFooter />}
     </>
   );
 }

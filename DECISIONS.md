@@ -1912,3 +1912,18 @@ existing client guard without changing the approved UI).
 **Why:** these are silent data-loss bugs — the UI reports success while Postgres has no cart/order. A live blank-postal-code order was then written (`shippingPostalCode = ""`, status `PAID`, one `OrderItem`), and `/order/<browser id>` still rendered after a refresh.
 
 **Alternatives rejected:** raising the cart transaction timeout while keeping the upload inside it (holds a DB transaction open across a network call); typing cached dates as strings everywhere (the Prisma type is still `Date` on a cold read); removing the transaction (partial orders/carts); direct SQL inserts to fake the order (would not exercise the two app fixes).
+
+### D-122 - Shared auth stage: one morphing object, camera fit, single-screen layout
+
+**What:** replaced the `AuthCube` primitive with one morphing object in `src/components/auth/auth-morph.tsx`, and extracted `AuthScreen` as the single layout for `/login` + `/signup`.
+
+1. **One topology, three targets.** A welded `IcosahedronGeometry(1, 3)` (642 vertices / 1280 faces) is deformed into a rounded cube (L8 ball), an organic blob (smooth sine displacement of the unit direction), and a cube for the solid state. All three targets are position arrays of the same length, so the CPU lerp can never pop or tear. Detail 3 is the smallest density that still reads as a lattice at the panel's ~550px width.
+2. **Materials crossfade, not swap.** Lime wireframe and solid lime live on the same geometry; a timeline drives both opacities and the logo's. The Y is a `ShapeGeometry` at `z = 1.045` (no texture, so nothing stretches or z-fights) and only fades in once the mesh is >70% solid.
+3. **Timeline in `src/lib/auth/stage-timeline.ts`.** 4s per state (1s eased morph, 3s hold), 12s loop, one shared clock for geometry and headline, so the highlighted line cannot disagree with the shape. Unit-tested without WebGL.
+4. **Camera fit in `src/lib/auth/stage-fit.ts`.** Distance is derived from the largest bounding sphere across all three targets (rotation-invariant), the panel aspect, and a 7%-per-side margin. Recomputed from R3F's size on every resize, so the object keeps its breathing room at any panel shape.
+5. **Single-viewport layout.** `AuthScreen` sizes the page to `100dvh - var(--site-header-height)` with `clamp()` paddings/gaps/type tied to `vh`; sign-up pairs name + email; below 900px the stage hides and the form is the only column. The footer is not rendered on `/login` or `/signup` (it was the only thing making the document taller than the viewport). `/forgot-password` and `/auth/check-email` still use `AuthStage` and were moved to the same 900px breakpoint so the shared stage cannot appear above a one-column grid.
+6. **Frame control.** `ProductViewer3D` gained an optional `frameloop` prop; the stage uses `demand` under reduced motion and `never` when the tab or panel is off-screen (IntersectionObserver + `visibilitychange`), with all geometries/materials disposed on unmount.
+
+**Why:** the brief asks for a three-state morph synchronized with the headline, fit to the panel, and a login/signup pair that fits one desktop viewport; a single shared component is the only way the two pages cannot drift.
+
+**Alternatives rejected:** separate morph components per page (drift); morph targets with different vertex counts (popping/tearing); a vertex shader morph (harder to test, no benefit at 642 vertices); `transform: scale()` to force the fit (blurs type and breaks 44px targets); hiding overflow on the page to mask a too-tall layout (hides the problem instead of fixing it); keeping the footer and letting the page scroll (violates the single-screen requirement).

@@ -53,7 +53,7 @@ export function FloatingField<TFieldValues extends FieldValues>({
           placeholder=" "
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
-          className={`h-13 peer rounded-[var(--inner-radius)] pt-4 pb-1.5 text-[15px] ${trailing ? "pr-12" : ""}`}
+          className={`h-[var(--auth-field-h,3.25rem)] peer rounded-[var(--inner-radius)] pt-4 pb-1.5 text-[15px] ${trailing ? "pr-14" : ""}`}
         />
         <label
           htmlFor={id}

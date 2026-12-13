@@ -29,7 +29,7 @@ export default async function CheckEmailPage({ searchParams }: { searchParams: S
 
   return (
     <PageShell aria-label="Check your inbox" className="lux">
-      <div className="mx-auto grid w-full max-w-[1120px] items-stretch gap-10 lg:grid-cols-2">
+      <div className="mx-auto grid w-full max-w-[1120px] items-stretch gap-10 min-[900px]:grid-cols-2">
         <AuthStage />
 
         <div className="flex flex-col justify-center">

@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 export default function ForgotPasswordPage() {
   return (
     <PageShell aria-label="Forgot password" className="lux">
-      <div className="mx-auto grid w-full max-w-[1120px] items-stretch gap-10 lg:grid-cols-2">
+      <div className="mx-auto grid w-full max-w-[1120px] items-stretch gap-10 min-[900px]:grid-cols-2">
         <AuthStage />
 
         <div className="flex flex-col justify-center">

@@ -40,6 +40,8 @@ export type ProductViewer3DProps = {
   controlsProps?: Partial<OrbitProps>;
   autoRotate?: boolean;
   autoRotateSpeed?: number;
+  /** Defaults to R3F's "always"; the auth panel pauses itself off-screen. */
+  frameloop?: CanvasProps["frameloop"];
   onInteract?: () => void;
   onCreated?: CanvasProps["onCreated"];
   /** Shown while the WebGL probe runs / the model suspends. PNG poster for hero. */
@@ -79,6 +81,7 @@ export default function ProductViewer3D({
   controlsProps,
   autoRotate = false,
   autoRotateSpeed = 1,
+  frameloop,
   onInteract,
   onCreated = defaultOnCreated,
   skeleton = null,
@@ -92,7 +95,7 @@ export default function ProductViewer3D({
 
   return (
     <div className={className} {...wrapperProps}>
-      <Canvas dpr={VIEWER_DPR} camera={camera} gl={gl} onCreated={onCreated}>
+      <Canvas dpr={VIEWER_DPR} camera={camera} gl={gl} onCreated={onCreated} frameloop={frameloop}>
         <Suspense fallback={null}>{children}</Suspense>
         {controls ? (
           <OrbitControls
