@@ -11,12 +11,21 @@ const links = [
 
 /**
  * Route-based active state — the one wiring DESIGN.md rule 4 allows on the
- * navbar. `/shop` also owns the product routes: `/products` is storefront
- * browsing, so both it and any detail page keep Shop active. Everything else
- * matches exactly so a tab never lights up for a sibling section.
+ * navbar. `/shop` owns the catalog and the legacy `/products` index (which
+ * redirects there). `/products/[id]` is the Studio screen, not a product
+ * detail page, so it and the `/customize/*` forwarding path belong to Studio.
+ * Everything else matches exactly so a tab never lights up for a sibling
+ * section.
  */
 export function isNavActive(href: string, pathname: string): boolean {
-  if (href === "/shop") return pathname === "/shop" || pathname.startsWith("/products");
+  if (href === "/shop") return pathname === "/shop" || pathname === "/products";
+  if (href === "/studio") {
+    return (
+      pathname === "/studio" ||
+      pathname.startsWith("/products/") ||
+      pathname.startsWith("/customize/")
+    );
+  }
   return pathname === href;
 }
 
