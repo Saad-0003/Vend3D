@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { DEFAULT_PAYMENT, paymentSchema, type PaymentValues } from "@/lib/checkout/schemas";
+import { useOfflineStore } from "@/stores/offline-store";
 import {
   cardBrandLabel,
   digitsOnly,
@@ -55,6 +56,7 @@ export function PaymentStep({
     defaultValues: DEFAULT_PAYMENT,
     mode: "onBlur",
   });
+  const online = useOfflineStore((s) => s.status === "online");
   const [flip, setFlip] = useState(false);
 
   const values = form.watch();
@@ -93,10 +95,16 @@ export function PaymentStep({
               </Button>
               <Button
                 type="submit"
+                disabled={!online}
                 className="h-11 rounded-full bg-[var(--lime)] px-6 text-[15px] font-medium text-[var(--ink)] hover:bg-[var(--lime)]/90"
               >
                 Continue to review
               </Button>
+              {!online ? (
+                <p role="status" className="w-full text-center text-[13px] text-[var(--brass)]">
+                  Reconnect to place your order
+                </p>
+              ) : null}
             </>
           }
         >

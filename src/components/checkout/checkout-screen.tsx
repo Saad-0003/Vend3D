@@ -18,6 +18,7 @@ import { DEFAULT_DETAILS, type DetailsValues } from "@/lib/checkout/schemas";
 import type { CardBrand } from "@/lib/payment/card";
 import { repository } from "@/lib/data/repository";
 import { useCartStore } from "@/stores/cart-store";
+import { useOfflineStore } from "@/stores/offline-store";
 
 /** EASE — the single curve the whole system animates on. */
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -118,6 +119,12 @@ export function CheckoutScreen() {
 
   async function handlePlaceOrder() {
     if (placing) return;
+
+    // Never queue an order: a disconnected attempt is refused, not stored.
+    if (useOfflineStore.getState().status !== "online") {
+      fail("Reconnect to place your order.");
+      return;
+    }
 
     // Pre-flight so the button never spins for nothing.
     if (useCartStore.getState().lines.length === 0) {

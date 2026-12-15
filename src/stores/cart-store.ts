@@ -4,8 +4,10 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
 import { pullCart, pushCart } from "@/lib/backend-sync";
+import { clearCartSync, enqueueCartSync } from "@/lib/offline/cart-queue";
 import type { Configuration } from "@/lib/products/configuration";
 import { clampQuantity, configurationKey } from "@/lib/products/customization";
+import { connectionStatus } from "@/stores/offline-store";
 
 /**
  * Client cart mirror. Phase 8 makes the server the source of truth; until then
@@ -53,8 +55,19 @@ function newLineId(slug: string): string {
 }
 
 async function mirrorCart(): Promise<void> {
+  // Offline mutations stay in this persisted store and leave a pending marker;
+  // recovery calls syncToServer() again once a real request has succeeded.
+  if (connectionStatus() !== "online") {
+    enqueueCartSync();
+    return;
+  }
   const rows = await pushCart(useCartStore.getState().lines);
-  if (rows) useCartStore.setState({ lines: rows });
+  if (rows) {
+    useCartStore.setState({ lines: rows });
+    clearCartSync();
+  } else {
+    enqueueCartSync();
+  }
 }
 
 export const useCartStore = create<CartState & CartActions>()(

@@ -23,6 +23,7 @@ import { formatCents } from "@/lib/format";
 import { getShippingMethod } from "@/lib/checkout/shipping";
 import { InfoLink } from "@/components/info/info-blocks";
 import { cardBrandLabel, type CardBrand } from "@/lib/payment/card";
+import { useOfflineStore } from "@/stores/offline-store";
 
 /**
  * Step 3 — Review. Everything entered, one last terms checkbox, and the only
@@ -64,6 +65,7 @@ export function ReviewStep({
     defaultValues: { terms: false },
   });
   const shipping = getShippingMethod(details.shippingMethodId);
+  const online = useOfflineStore((s) => s.status === "online");
 
   return (
     <Form {...form}>
@@ -90,7 +92,7 @@ export function ReviewStep({
               </Button>
               <Button
                 type="submit"
-                disabled={placing}
+                disabled={placing || !online}
                 className="h-12 rounded-full bg-[var(--lime)] px-7 text-[15px] font-medium text-[var(--ink)] hover:bg-[var(--lime)]/90"
               >
                 {placing ? (
@@ -102,6 +104,11 @@ export function ReviewStep({
                   "Place order"
                 )}
               </Button>
+              {!online ? (
+                <p role="status" className="w-full text-center text-[13px] text-[var(--brass)]">
+                  Reconnect to place your order
+                </p>
+              ) : null}
             </>
           }
         >
