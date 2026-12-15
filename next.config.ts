@@ -35,7 +35,24 @@ function storageRemotePatterns(): NonNullable<NextConfig["images"]>["remotePatte
   }
 }
 
-const supabaseHost = supabaseUrl ? new URL(supabaseUrl).hostname : "*.supabase.co";
+/**
+ * The CSP needs a host even when the var is absent or malformed. This module is
+ * evaluated during `next build`, so an unguarded `new URL()` here turns a typo
+ * in the Vercel dashboard into a bare TypeError with no key name (D-011/D-124).
+ */
+function supabaseHostForCsp(): string {
+  if (!supabaseUrl) return "*.supabase.co";
+  try {
+    return new URL(supabaseUrl).hostname;
+  } catch {
+    console.warn(
+      `[next.config] NEXT_PUBLIC_SUPABASE_URL is not a valid URL (got ${supabaseUrl.length} chars) — using the wildcard Supabase host for CSP.`,
+    );
+    return "*.supabase.co";
+  }
+}
+
+const supabaseHost = supabaseHostForCsp();
 const supabaseSources = `https://${supabaseHost} wss://${supabaseHost}`;
 
 const securityHeaders = [

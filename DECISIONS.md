@@ -1940,3 +1940,36 @@ existing client guard without changing the approved UI).
 **Why:** the DB already held every placed order (two `PAID` rows with valid snapshots), yet admin and the customer account showed none because they only read `vend3d-orders` from localStorage. The confirmation mapper also ignored `statusHistory`, so any admin status change could never round-trip.
 
 **Alternatives rejected:** keeping the admin on localStorage and syncing it into the DB (two sources of truth); a new fulfilment enum/migration (the shipped record's history already models the demo states); client-side fetching on `/order/[id]` (a "not found" flash and a second render path); treating a missing session as an empty history (would wipe the local mirror).
+
+### D-124 - Production deployment hardening (Vercel / Netlify / CI)
+
+**What:** guarded the two build-time `new URL(...)` parses that D-011 missed —
+the CSP host in `next.config.ts` and `metadataBase` in `src/app/layout.tsx` —
+so a malformed `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_APP_URL` can no longer
+fail `next build` with a bare `TypeError`; both warn with the value's character
+count only and fall back (`*.supabase.co` / localhost). Hardened
+`.github/workflows/ci.yml` with least-privilege `contents: read`, run
+concurrency and a 30-minute job timeout, and added explicit deployment steps
+(Vercel env injection, seed, admin role, redirect URLs, rollback) plus the
+Netlify runtime requirement and the CI contract to `README.md`. Ran the
+non-breaking `npm audit fix`: `undici` 8.11.2→8.14.1 and `ws` 7.5.13→7.5.15
+(dev-only transitive), taking advisories from 12 (7 high) to 10 (5 high).
+Verified lint, typecheck, all 430 unit tests, a normal build and a build with
+`.env.local` temporarily removed (the CI shape) all pass.
+
+**Why:** the app compiles cleanly from a clean clone already; these are the
+remaining platform-level failure modes. `next.config.ts` and `layout.tsx` are
+evaluated during `next build`, so one typo in a Vercel dashboard turns into an
+unhelpful build crash. Documenting the env/boot split stops the common
+"build passed but every route 500s" surprise, and keeping CI secret-free keeps
+pull requests from depending on production Supabase.
+
+**Alternatives rejected:** adding `format:check` to CI (the repo is CRLF on this
+machine while Prettier defaults to `lf`, so 329 files fail for line endings,
+not code — reformatting them is noise, not hardening); adding `vercel.json`
+with a `maxDuration` override or `@netlify/plugin-nextjs` as a dependency
+(both platforms auto-detect/configure these, so it would be config for config's
+sake and a new dependency to justify); `npm audit fix --force` (would install
+Next 16 / Prisma 7 / gltf-transform 3 breaking majors, which D-115 deferred);
+making middleware degrade when env vars are absent (would silently disable
+route protection — fail closed is correct at the edge).

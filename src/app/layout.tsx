@@ -29,8 +29,22 @@ const instrumentSerif = Instrument_Serif({
   variable: "--font-instrument",
 });
 
+/** A malformed deploy-time value must not break `next build` (D-124). */
+function metadataBase(): URL {
+  const configured = process.env.NEXT_PUBLIC_APP_URL;
+  if (!configured) return new URL("http://localhost:3000");
+  try {
+    return new URL(configured);
+  } catch {
+    console.warn(
+      `[layout] NEXT_PUBLIC_APP_URL is not a valid URL (got ${configured.length} chars) — using http://localhost:3000 for metadata.`,
+    );
+    return new URL("http://localhost:3000");
+  }
+}
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
+  metadataBase: metadataBase(),
   title: {
     default: "Vend3D — customize it in 3D",
     template: "%s · Vend3D",

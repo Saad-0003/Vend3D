@@ -64,6 +64,57 @@ public by design — the browser-local guard is a demo prompt, not security.
 > silently — no value is printed. Run `npm run build` with no dev server
 > running (D-025).
 
+## Deployment
+
+Vercel is the supported target; Netlify works with its Next.js runtime. Both
+build the same `npm run build` command — no custom build command is needed
+(`postinstall` runs `prisma generate`, and `build` runs it again idempotently).
+
+### Vercel
+
+1. Import the GitHub repo. Leave framework detection on Next.js and the build
+   command at the default (`npm run build`).
+2. **Project → Settings → Environment Variables** — copy every key from
+   `.env.example` (table above) into **Production**. Add the same set to
+   **Preview** only if preview deployments should sign in and read/write the
+   database; a preview without them builds fine but fails at server boot.
+3. Set `NEXT_PUBLIC_APP_URL` to the exact production origin (e.g.
+   `https://vend3d.vercel.app`, no trailing slash). It is inlined into the
+   client bundle at build time, so changing it requires a redeploy.
+4. Deploy. `next.config.ts` reads the Supabase URL at build time for image
+   hosts and CSP; `src/instrumentation.ts` validates all variables when the
+   server boots. A missing or malformed key fails fast with the **key name**
+   in the message — never a silent 500.
+5. Apply the schema and seed once against the production database
+   (`npm run db:apply` then `npm run db:seed:local` from a machine with
+   `.env.local`), then set one `Profile.role` to `admin` in the Supabase
+   dashboard — self-service signup always creates a customer.
+6. Update Supabase Auth redirect URLs (and the Google OAuth callback, if
+   enabled) to `https://<your-domain>/**`.
+
+**Rollback:** Vercel → Deployments → select the last green deployment →
+**Promote to Production**.
+
+### Netlify
+
+Netlify needs its Next.js runtime (the Essential Next.js plugin, applied
+automatically when `next` is detected) for App Router server actions and ISR.
+Set the same environment variables under **Site configuration → Environment
+variables**, keep `npm run build` as the build command, and set
+`NEXT_PUBLIC_APP_URL` to the Netlify site URL. Vercel remains the primary
+target; the plugin is what makes the App Router work on Netlify.
+
+### CI
+
+`.github/workflows/ci.yml` runs `npm ci → lint → typecheck → test → build` on
+every push to `main` and every pull request, **with no secrets injected**. It is
+green from a clean clone because env validation happens at server boot, not
+during the build (D-003). Playwright is intentionally not part of CI: the
+auth/backend specs need a dedicated Supabase test project first (see
+`docs/sqa/test-plan.md`). Formatting is checked locally with
+`npm run format:check`, not in CI — the repo is checked out with CRLF on
+Windows and Prettier's default `lf` would flag every file.
+
 ## Demo flow
 
 1. Browse `/shop`, open a product, orbit the 3D stage, change colour/finish,
@@ -100,4 +151,6 @@ revalidation. Models are CC0/CC-BY — see `docs/CREDITS.md`.
   Supabase test project before they can pass against the live middleware.
 - Demo payment only; no real charge, gateway or email sending.
 - Legal pages are labelled drafts pending review by the owner/counsel.
-- Recommended: `npm audit` and a Lighthouse pass before a public launch.
+- `npm audit` has 5 high advisories left; all require breaking majors (Next 16,
+  Prisma 7, `@gltf-transform/cli` 3) and are deliberately deferred (D-115/D-124).
+  A Lighthouse pass is recommended before a public launch.
