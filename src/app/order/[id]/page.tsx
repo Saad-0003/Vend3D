@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { OrderScreen } from "@/components/order/order-screen";
 import { getOrderServer } from "@/server/actions/orders";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Order",
   description: "Your demo order confirmation — no money was charged.",
