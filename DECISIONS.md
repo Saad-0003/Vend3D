@@ -1973,3 +1973,13 @@ sake and a new dependency to justify); `npm audit fix --force` (would install
 Next 16 / Prisma 7 / gltf-transform 3 breaking majors, which D-115 deferred);
 making middleware degrade when env vars are absent (would silently disable
 route protection — fail closed is correct at the edge).
+
+### D-125 - Prisma prepared statements fail on the Supabase transaction pooler
+
+**What:** `runtimeDatabaseUrl()` in `src/lib/db-url.ts` appends `pgbouncer=true` to `DATABASE_URL` when it targets port 6543, before the URL reaches `new PrismaClient()` in `src/server/db.ts`. Direct/session URLs (5432) and malformed strings pass through untouched, and no value is ever logged. Covered by `tests/unit/db-url.test.ts`; `.env.example` and the README now state the pooled-URL contract.
+
+**Why:** the admin dashboard and `/admin/orders` were persistently returning 500s with `PrismaClientUnknownRequestError ... PostgresError { code: "26000", message: "prepared statement \"s5\" / \"s18\" does not exist" }` from `requireUser()` (`profile.findUnique`) and `toOrderRecord()` (`orderItem.findMany`). Supabase's transaction pooler on port 6543 (Supavisor/PgBouncer) does not support named prepared statements, so Prisma reuses a statement name that no longer exists on the next pooled server connection. Supabase's Prisma troubleshooting guide prescribes `pgbouncer=true`, which disables them. Fixing it at the single client-construction point also applies on Vercel without editing a dashboard secret.
+
+**Verification limit:** the rewrite was confirmed to emit `pgbouncer=true`; a live query from this machine still returns P1001 (the network limitation documented in D-099), so end-to-end confirmation must come from the app's own environment.
+
+**Alternatives rejected:** asking the human to edit `.env.local` and every Vercel env var (one missed value reintroduces the bug, and the secret cannot be inspected here); `statement_cache_size=0` (a driver flag Prisma does not read); catching code 26000 in `requireAdmin` and retrying (the next query fails again, and it could turn an authz failure into a false pass); switching `DATABASE_URL` to direct 5432 (IPv6-only from this machine and wrong for serverless).

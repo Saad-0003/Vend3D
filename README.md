@@ -36,7 +36,7 @@ npm run dev                  # http://localhost:3000
 | `NEXT_PUBLIC_SUPABASE_URL` | client | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | client | public anon key, RLS-scoped |
 | `SUPABASE_SERVICE_ROLE_KEY` | **server only** | bypasses RLS; never in a client bundle |
-| `DATABASE_URL` | server | pooled Postgres URL (port 6543) |
+| `DATABASE_URL` | server | pooled Postgres URL (port 6543); the app adds `pgbouncer=true` automatically |
 | `DIRECT_URL` | server | direct/session URL (port 5432) for migrations |
 | `NEXT_PUBLIC_APP_URL` | client | canonical app origin |
 | `NEXT_PUBLIC_DEMO_ADMIN_EMAIL` | client | demo admin sign-in email (default `admin@vend3d.demo`) |

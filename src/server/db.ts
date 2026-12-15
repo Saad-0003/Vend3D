@@ -1,5 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 
+import { runtimeDatabaseUrl } from "@/lib/db-url";
+
 /**
  * Server-only Prisma singleton. The service connection bypasses RLS, which is
  * why every caller must check ownership in code before touching user rows.
@@ -16,7 +18,7 @@ function getPrismaClient(): PrismaClient {
   }
 
   prismaClient = new PrismaClient({
-    datasources: { db: { url: process.env.DATABASE_URL } },
+    datasources: { db: { url: runtimeDatabaseUrl(process.env.DATABASE_URL) } },
   });
   if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prismaClient;
   return prismaClient;
