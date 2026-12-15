@@ -1999,3 +1999,11 @@ route protection — fail closed is correct at the edge).
 **Why:** the owner asked for a ~1 KB, request-free, CSS-only placeholder that previews the shape being loaded rather than a lit-up photograph. The outline fills the same square slot, fades out on the same clock as the canvas fades in, and honours reduced motion. Keeping the poster as a fallback avoids trading a dead still for a permanent spinner when 3D is unavailable.
 
 **Alternatives rejected:** the CSS scan-over-poster from D-126 (still shows a static photo as the main loading visual); a three.js placeholder (arrives with the chunk it is meant to cover); dropping the poster entirely (no product image when WebGL is unavailable). D-126's reasoning about not pulling three.js into the shared bundle still stands.
+
+### D-128 - CI and the repo require Node 24, not the pinned Node 20
+
+**What:** `.github/workflows/ci.yml` moves to `actions/checkout@v7`, `actions/setup-node@v7` and `node-version: 24`; `package.json` engines and plan.md §1 now state Node 24.15+. The GitHub annotation about v4 actions targeting Node 20 was a warning, not the failure.
+
+**Why:** the failing step was `npm run test`: all 57 Vitest forks died at import with `TypeError: Cannot read properties of undefined (reading 'bind')` from `undici/lib/interceptor/decompress.js`. jsdom 30.1.2 (pinned in the stack) depends on undici 8.14.1, whose engines require Node >=22.19 and whose code calls `zlib.createZstdDecompress`, absent on the Node 20 that CI pinned. Local Node 24.15.0 passes all 437 tests. Moving to Node 24 also removes the runner's Node 20 action-runtime deprecation warning.
+
+**Alternatives rejected:** downgrading jsdom to a Node-20-compatible release (would rewrite the test environment for a stack already running on Node 24 locally); patching/skipping the undici interceptor (hides a hard engine mismatch); keeping Node 20 and only bumping the actions (would fix the warning but leave every test worker crashing).

@@ -110,7 +110,7 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 
 - `src/env.ts` validates **all** env vars with zod at boot; the app must **crash fast** with a clear error if any are missing — never fail silently at runtime.
 - `NEXT_PUBLIC_` vars are the only ones allowed in client bundles. Service-role key usage = automatic phase failure.
-- Node 20+, npm (lockfile committed). All commands must work from a clean clone: `npm install && npm run dev`.
+- Node 24.15+, npm (lockfile committed). All commands must work from a clean clone: `npm install && npm run dev`.
 
 ### 2.3 npm scripts that must exist from Phase 1
 
