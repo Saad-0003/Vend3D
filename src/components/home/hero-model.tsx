@@ -41,10 +41,13 @@ const CLICK_TOLERANCE_PX = 6;
  */
 export function HeroModel({
   onLoaded,
+  onFailed,
   color,
   onCycleColor,
 }: {
   onLoaded?: () => void;
+  /** Tells the page to fall back to the poster when WebGL or the GLB fails. */
+  onFailed?: () => void;
   /** Body colourway (hex) to apply to the shirt's `body` mesh. */
   color: string;
   /** A no-movement pointer-up is a click: the parent advances the colourway. */
@@ -55,6 +58,8 @@ export function HeroModel({
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
   const click = useRef({ active: false, travelled: 0, lastX: 0, lastY: 0 });
   const othersPreloaded = useRef(false);
+  const onFailedRef = useRef(onFailed);
+  onFailedRef.current = onFailed;
 
   useEffect(() => {
     useGLTF.preload(SHIRT_URL);
@@ -64,7 +69,7 @@ export function HeroModel({
   onCycleRef.current = onCycleColor;
 
   return (
-    <SilentErrorBoundary>
+    <SilentErrorBoundary onError={() => onFailedRef.current?.()}>
       <ProductViewer3D
         className={`absolute inset-0 [touch-action:pan-y] transition-opacity duration-700 ease-out [&_canvas]:[touch-action:pan-y] ${
           ready ? "opacity-100" : "opacity-0"
@@ -99,6 +104,7 @@ export function HeroModel({
         }}
         camera={{ fov: 30, position: [0, 0.35, 2.3] }}
         gl={{ alpha: true, antialias: true }}
+        fallback={<NotifyUnavailable onUnavailable={() => onFailedRef.current?.()} />}
         autoRotate={!interacting}
         autoRotateSpeed={AUTO_ROTATE_SPEED}
         controlsRef={controlsRef}
@@ -135,14 +141,26 @@ export function HeroModel({
   );
 }
 
-class SilentErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+class SilentErrorBoundary extends Component<
+  { children: ReactNode; onError?: () => void },
+  { failed: boolean }
+> {
   override state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
   }
+  override componentDidCatch() {
+    this.props.onError?.();
+  }
   override render() {
     return this.state.failed ? null : this.props.children;
   }
+}
+
+/** WebGL-missing is a fallback path, not an error, so it needs its own notice. */
+function NotifyUnavailable({ onUnavailable }: { onUnavailable: () => void }) {
+  useEffect(() => onUnavailable(), [onUnavailable]);
+  return null;
 }
 
 function HeroLights() {

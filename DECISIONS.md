@@ -1983,3 +1983,19 @@ route protection — fail closed is correct at the edge).
 **Verification limit:** the rewrite was confirmed to emit `pgbouncer=true`; a live query from this machine still returns P1001 (the network limitation documented in D-099), so end-to-end confirmation must come from the app's own environment.
 
 **Alternatives rejected:** asking the human to edit `.env.local` and every Vercel env var (one missed value reintroduces the bug, and the secret cannot be inspected here); `statement_cache_size=0` (a driver flag Prisma does not read); catching code 26000 in `requireAdmin` and retrying (the next query fails again, and it could turn an authz failure into a false pass); switching `DATABASE_URL` to direct 5432 (IPv6-only from this machine and wrong for serverless).
+
+### D-126 - Hero loading state is a CSS scan over the LCP poster
+
+**What:** `home/hero-loading.tsx` overlays the hero poster with a rotating lime orbit arc, a diagonal light sweep and a "Preparing 3D preview" frosted pill while the lazy `HeroModel` chunk and GLB resolve; it fades on the same clock as the poster once `onLoaded` fires. The keyframes live under `.home-lux` in `globals.css` with a reduced-motion branch. No dependency and no three.js import were added.
+
+**Why:** the browser check showed the poster sitting static for the whole chunk-load window (several seconds on a cold dev compile), which reads as a broken image rather than a 3D preview starting up. Because `HeroModel` is a `ssr: false` dynamic chunk, any three.js-based placeholder would arrive no earlier than the model itself; a CSS-only layer paints with the server HTML. The poster is kept as the LCP image and the existing crossfade is unchanged.
+
+**Alternatives rejected:** reusing the auth stage's procedural morph mesh as the hero placeholder (it lives in the same three chunk, so it cannot cover the wait it is meant to fill); replacing the poster with a wireframe/SVG shirt illustration (loses the real product image and the LCP paint); adding a loading spinner library (new dependency for three CSS keyframes); preloading the hashed dynamic chunk via a manual `<link rel="modulepreload">` (build-hash coupling, and it only shortens the gap it does not make the wait legible).
+
+### D-127 - Hero loading state becomes an inline SVG shirt outline (supersedes D-126)
+
+**What:** `home/shirt-loader.tsx` replaces the scan overlay with a self-drawing acid-lime shirt silhouette: one inline SVG path with `pathLength={1}`, a clipped sheen band and a "Preparing 3D preview" pill. The poster PNG is no longer the loading visual — it is retained only as the failure fallback. `HeroModel` now reports failures through `onFailed` (error boundary plus a WebGL-unavailable notice) so the loader cannot hang forever when the chunk, GLB or WebGL is missing.
+
+**Why:** the owner asked for a ~1 KB, request-free, CSS-only placeholder that previews the shape being loaded rather than a lit-up photograph. The outline fills the same square slot, fades out on the same clock as the canvas fades in, and honours reduced motion. Keeping the poster as a fallback avoids trading a dead still for a permanent spinner when 3D is unavailable.
+
+**Alternatives rejected:** the CSS scan-over-poster from D-126 (still shows a static photo as the main loading visual); a three.js placeholder (arrives with the chunk it is meant to cover); dropping the poster entirely (no product image when WebGL is unavailable). D-126's reasoning about not pulling three.js into the shared bundle still stands.

@@ -9,6 +9,7 @@ import { ArrowRight, Star } from "lucide-react";
 import { ShimmerButton } from "@/components/ui/shimmer-button";
 import { NumberTicker } from "@/components/ui/number-ticker";
 import { CategoryStrip } from "@/components/home/category-strip";
+import { ShirtLoader } from "@/components/home/shirt-loader";
 import { EASE } from "@/components/home/motion";
 import { scrollToSection } from "@/lib/lenis";
 
@@ -39,6 +40,7 @@ export function Hero() {
   const reduced = useReducedMotion();
   const [active, setActive] = useState(0);
   const [modelReady, setModelReady] = useState(false);
+  const [modelFailed, setModelFailed] = useState(false);
 
   return (
     // Height is tuned so the first row of products peeks above the fold at
@@ -197,8 +199,10 @@ export function Hero() {
                 modelReady ? "opacity-0" : "opacity-100"
               }`}
             />
+            <ShirtLoader visible={!modelReady && !modelFailed} />
             <HeroModel
               onLoaded={() => setModelReady(true)}
+              onFailed={() => setModelFailed(true)}
               color={swatches[active]?.color ?? "#c6f135"}
               onCycleColor={() => setActive((i) => (i + 1) % swatches.length)}
             />

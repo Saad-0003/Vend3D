@@ -18,6 +18,8 @@ describe("landing page", () => {
     );
     // "Shop" is now an in-page smooth scroll, not a route.
     expect(screen.getByRole("button", { name: /^Shop$/ })).toBeInTheDocument();
+    // The poster is covered by the shirt outline until the GLB resolves.
+    expect(screen.getByTestId("shirt-loader")).toHaveClass("opacity-100");
   });
 
   it("renders every landing section", () => {
