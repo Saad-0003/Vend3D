@@ -561,29 +561,6 @@ main:has(.home-lux) + footer {
   margin-top: 4rem;
 }
 
-/*
- * Connection banner: a slim slide/fade on mount only. Reduced-motion users get
- * the banner instantly — no transform, no transition.
- */
-@keyframes offline-banner-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-.offline-banner {
-  animation: offline-banner-in 220ms ease-out both;
-}
-@media (prefers-reduced-motion: reduce) {
-  .offline-banner {
-    animation: none;
-  }
-}
-
 /* --------------------------------------------------------------------------
  * Print receipt: screen stays untouched; only the dedicated block prints.
  * ------------------------------------------------------------------------ */

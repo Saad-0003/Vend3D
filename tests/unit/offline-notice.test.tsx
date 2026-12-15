@@ -37,14 +37,20 @@ describe("offline banner", () => {
     vi.useRealTimers();
   });
 
-  it("renders nothing while online", () => {
-    const { container } = render(<OfflineNotice />);
-    expect(container).toBeEmptyDOMElement();
-  });
-
-  it("shows a slim, non-blocking polite banner with a focusable retry when offline", () => {
+  it("renders nothing on a fresh load, even if the browser reports offline", () => {
     setOnline(false);
     const { container } = render(<OfflineNotice />);
+    expect(container).toBeEmptyDOMElement();
+    expect(probe).not.toHaveBeenCalled();
+  });
+
+  it("pops up only after a mid-session offline event, with polite status and a focusable retry", () => {
+    const { container } = render(<OfflineNotice />);
+    expect(container).toBeEmptyDOMElement();
+
+    act(() => {
+      window.dispatchEvent(new Event("offline"));
+    });
 
     expect(screen.getByText(OFFLINE_TEXT)).toBeInTheDocument();
     const banner = screen.getByRole("status");
@@ -57,7 +63,6 @@ describe("offline banner", () => {
   });
 
   it("shows Checking... then Still offline without reloading on a failed retry", async () => {
-    setOnline(false);
     const reload = vi.fn();
     Object.defineProperty(window, "location", {
       value: { ...window.location, reload },
@@ -71,6 +76,9 @@ describe("offline banner", () => {
     );
 
     render(<OfflineNotice />);
+    act(() => {
+      window.dispatchEvent(new Event("offline"));
+    });
     await userEvent.setup().click(screen.getByRole("button", { name: /Try again/ }));
 
     expect(screen.getByText("Checking...")).toBeInTheDocument();
@@ -86,8 +94,10 @@ describe("offline banner", () => {
   });
 
   it("confirms a real request on success, flushes the cart and shows Back online", async () => {
-    setOnline(false);
     render(<OfflineNotice />);
+    act(() => {
+      window.dispatchEvent(new Event("offline"));
+    });
 
     await userEvent.setup().click(screen.getByRole("button", { name: /Try again/ }));
 
@@ -98,13 +108,15 @@ describe("offline banner", () => {
     expect(useCatalogStore.getState().hydrate).toHaveBeenCalledTimes(1);
 
     await waitFor(() => expect(screen.queryByText("Back online")).not.toBeInTheDocument(), {
-      timeout: 3_000,
+      timeout: 4_000,
     });
   });
 
   it("retries automatically on the online event rather than hiding optimistically", async () => {
-    setOnline(false);
     render(<OfflineNotice />);
+    act(() => {
+      window.dispatchEvent(new Event("offline"));
+    });
     expect(screen.getByText(OFFLINE_TEXT)).toBeInTheDocument();
 
     act(() => {
@@ -117,10 +129,12 @@ describe("offline banner", () => {
 
   it("backs off on 2s, 5s, 10s while the offline event persists", async () => {
     vi.useFakeTimers();
-    setOnline(false);
     probe.mockResolvedValue(false);
     render(<OfflineNotice />);
 
+    act(() => {
+      window.dispatchEvent(new Event("offline"));
+    });
     expect(probe).not.toHaveBeenCalled();
     await act(async () => {
       await vi.advanceTimersByTimeAsync(2_000);

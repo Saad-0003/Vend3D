@@ -15,8 +15,10 @@ type OfflineState = {
 };
 
 export const useOfflineStore = create<OfflineState>((set) => ({
-  // Loaded-while-offline browsers start disabled; the banner then verifies.
-  status: typeof navigator !== "undefined" && !navigator.onLine ? "offline" : "online",
+  // Always start online: a fresh load must never show the banner, even if the
+  // browser reports a stale `navigator.onLine`. Only a mid-session `offline`
+  // event moves this off "online".
+  status: "online",
   setStatus: (status) => set({ status }),
 }));
 

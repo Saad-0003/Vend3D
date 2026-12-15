@@ -25,6 +25,16 @@ describe("connectivity probe", () => {
     ).toBe(false);
   });
 
+  it("falls back to the origin when the health route is missing on an older deploy", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: false, status: 404 })
+      .mockResolvedValueOnce({ ok: true, status: 200 });
+    expect(await checkConnectivity(fetchMock as unknown as typeof fetch)).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls[1]?.[0]).toContain("/?t=");
+  });
+
   it("aborts a hung request after the timeout", async () => {
     vi.useFakeTimers();
     let signal: AbortSignal | undefined;
