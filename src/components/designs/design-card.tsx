@@ -27,7 +27,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { formatCents } from "@/lib/format";
-import { getProductConfig } from "@/lib/products/config";
+import { useCatalogStore } from "@/stores/catalog-store";
 import { relativeTime } from "@/lib/designs/library";
 import { useCartStore } from "@/stores/cart-store";
 import { useDesignsStore, type SavedDesign } from "@/stores/designs-store";
@@ -49,7 +49,7 @@ export function DesignCard({ design, now }: { design: SavedDesign; now: number }
   const duplicateDesign = useDesignsStore((s) => s.duplicateDesign);
   const removeDesign = useDesignsStore((s) => s.removeDesign);
   const restoreDesign = useDesignsStore((s) => s.restoreDesign);
-  const config = getProductConfig(design.slug);
+  const config = useCatalogStore((state) => state.products.find((product) => product.id === design.slug));
   const palette = paletteOf(design);
   const openHref = `/products/${design.slug}?design=${design.id}`;
 
@@ -85,13 +85,13 @@ export function DesignCard({ design, now }: { design: SavedDesign; now: number }
 
   return (
     <li className="group/design relative flex flex-col overflow-hidden rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] [box-shadow:var(--inner-highlight)] transition-[transform,border-color] duration-300 ease-out hover:-translate-y-1 hover:border-[var(--hairline-strong)]">
-      <Link href={openHref} aria-label={`Open ${design.name} in studio`} className="relative block aspect-[4/3] w-full overflow-hidden bg-[var(--surface-2)]">
+      {config ? <Link href={openHref} aria-label={`Open ${design.name} in studio`} className="relative block aspect-[4/3] w-full overflow-hidden bg-[var(--surface-2)]">
         {design.thumbnail ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={design.thumbnail} alt="" className="size-full object-cover transition-transform duration-500 group-hover/design:scale-[1.03]" />
         ) : config ? (
           <Image
-            src={`/products/${design.slug}.png`}
+            src={config.image}
             alt=""
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
@@ -107,7 +107,11 @@ export function DesignCard({ design, now }: { design: SavedDesign; now: number }
             Open in studio
           </span>
         </div>
-      </Link>
+      </Link> : (
+        <div className="grid aspect-[4/3] place-items-center bg-[var(--surface-2)] text-sm">
+          Product unavailable
+        </div>
+      )}
 
       <div className="flex flex-1 flex-col gap-3 p-5">
         <div className="flex items-start justify-between gap-3">
@@ -134,12 +138,12 @@ export function DesignCard({ design, now }: { design: SavedDesign; now: number }
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label={`More actions for ${design.name}`} className="size-11 shrink-0 rounded-full text-[var(--muted)] hover:text-[var(--ivory)]">
-                <MoreHorizontal className="size-4" strokeWidth={1.5} aria-hidden />
+              <Button variant="ghost" size="icon" aria-label={`More actions for ${design.name}`} className="h-11 shrink-0 rounded-full px-3 text-[var(--muted)] hover:text-[var(--ivory)]">
+                Actions <MoreHorizontal className="size-4" strokeWidth={1.5} aria-hidden />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="lux w-44 rounded-[var(--inner-radius)] border-[var(--hairline)] bg-[var(--surface-2)] p-1.5 text-[var(--ivory)]">
-              <DropdownMenuItem onSelect={() => router.push(openHref)}>
+              <DropdownMenuItem disabled={!config} onSelect={() => router.push(openHref)}>
                 <ExternalLink className="size-4" strokeWidth={1.5} aria-hidden /> Open
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => duplicateDesign(design.id)}>
@@ -176,10 +180,10 @@ export function DesignCard({ design, now }: { design: SavedDesign; now: number }
           </span>
         </div>
 
-        <div className="mt-auto flex items-center gap-2 pt-2">
-          <Button asChild variant="ghost" className="h-11 flex-1 rounded-full text-[var(--ivory)] ring-1 ring-[var(--hairline-strong)] hover:bg-[var(--surface-2)]">
+        <div className="mt-auto flex flex-wrap items-center gap-2 pt-2">
+          {config && <Button asChild variant="ghost" className="h-11 flex-1 rounded-full text-[var(--ivory)] ring-1 ring-[var(--hairline-strong)] hover:bg-[var(--surface-2)]">
             <Link href={openHref}>Open in studio</Link>
-          </Button>
+          </Button>}
           <Button
             onClick={() => run(addToCart)}
             disabled={!config}
@@ -197,7 +201,7 @@ export function DesignCard({ design, now }: { design: SavedDesign; now: number }
           <DialogHeader>
             <DialogTitle className="lux-display text-[22px]">Delete this design?</DialogTitle>
             <DialogDescription className="text-[var(--muted)]">
-              &ldquo;{design.name}&rdquo; will be removed from this browser. You can undo for a few seconds after.
+              &ldquo;{design.name}&rdquo; will be removed from your library. You can undo for a few seconds after.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2">

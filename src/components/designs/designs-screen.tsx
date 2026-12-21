@@ -1,5 +1,7 @@
 "use client";
 
+import { useLiveCatalog } from "@/stores/catalog-store";
+
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -32,6 +34,7 @@ const ALL = "all";
  * the local designs store until accounts exist (plan.md Phase 7).
  */
 export function DesignsScreen() {
+  useLiveCatalog();
   const router = useRouter();
   const params = useSearchParams();
   const designs = useDesignsStore((s) => s.designs);

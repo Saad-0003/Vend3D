@@ -28,7 +28,7 @@ export type ShippingMethod = (typeof SHIPPING_METHODS)[number];
 export const SHIPPING_METHOD_IDS = SHIPPING_METHODS.map((m) => m.id);
 
 /** Placeholder marker surfaced next to the radio group in the details step. */
-export const SHIPPING_TODO_NOTE = "Placeholder rates — plan.md sets no shipping rule yet.";
+export const DEMO_SHIPPING_NOTE = "These rates and delivery times are examples for the demo.";
 
 export function getShippingMethod(id: string | undefined): ShippingMethod | undefined {
   return SHIPPING_METHODS.find((m) => m.id === id);

@@ -26,7 +26,7 @@ export function OrderSummaryCard({
   return (
     <aside
       aria-label="Order summary"
-      className="flex flex-col gap-5 rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] p-6 [box-shadow:var(--inner-highlight)] lg:sticky lg:top-[96px]"
+      className="flex flex-col gap-5 rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] p-4 sm:p-6 lg:max-h-[calc(100dvh-120px)] lg:overflow-y-auto"
     >
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="lux-display text-[22px] text-[var(--ivory)]">Order summary</h2>
@@ -53,19 +53,19 @@ export function OrderSummaryCard({
                     className="object-cover"
                   />
                 )}
-                <span className="lux-mono absolute -right-1 -top-1 grid size-5 place-items-center rounded-full bg-[var(--ivory)] text-[10px] font-medium text-[var(--ink)] ring-2 ring-[var(--surface-1)]">
+                <span className="lux-mono absolute right-0 top-0 grid size-5 place-items-center rounded-full bg-[var(--ivory)] text-[10px] font-medium text-[var(--ink)] ring-2 ring-[var(--surface-1)]">
                   {line.qty}
                 </span>
               </div>
 
               <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                <span className="lux-display truncate text-[15px] text-[var(--ivory)]">{line.name}</span>
+                <span className="font-medium [overflow-wrap:anywhere] text-[15px] text-[var(--ivory)]">{line.name}</span>
                 {chips.length > 0 ? (
                   <ul aria-label={`Configuration for ${line.name}`} className="flex flex-wrap gap-1.5">
                     {chips.map((chip) => (
                       <li
                         key={chip.key}
-                        className="lux-mono rounded-full bg-[var(--surface-2)] px-2 py-0.5 text-[9px] tracking-[0.12em] text-[var(--muted)] uppercase ring-1 ring-[var(--hairline)]"
+                        className="lux-mono rounded-full bg-[var(--surface-2)] px-2 py-0.5 max-w-full [overflow-wrap:anywhere] text-[11px] tracking-[0.04em] text-[var(--muted)] uppercase ring-1 ring-[var(--hairline)]"
                       >
                         {chip.label}
                       </li>
@@ -109,7 +109,7 @@ export function OrderSummaryCard({
         </span>
       </div>
 
-      <p className="lux-mono text-center text-[10px] tracking-[0.14em] text-[var(--muted)] uppercase">
+      <p className="text-center text-sm text-[var(--muted)]">
         Demo checkout · no real charge
       </p>
     </aside>

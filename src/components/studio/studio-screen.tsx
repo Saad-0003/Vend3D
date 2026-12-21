@@ -45,7 +45,7 @@ import { useLiveCatalog } from "@/stores/catalog-store";
  */
 export function StudioScreen({ slug, catalog }: { slug: string; catalog?: Product[] }) {
   const live = useLiveCatalog();
-  const product = live.configs[slug] ?? getProductConfig(slug);
+  const product = live.hydrated ? live.configs[slug] : getProductConfig(slug);
 
   if (!product) {
     return (

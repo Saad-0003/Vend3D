@@ -15,6 +15,7 @@ type StorageLike = Pick<Storage, "getItem">;
 
 export type LiveCatalog = {
   products: Product[];
+  localOverrides?: string[];
   configs: Record<string, ProductConfig>;
 };
 
@@ -244,7 +245,7 @@ function collect(records: LiveRecord[], rows?: ServerProduct[]): LiveCatalog {
     products.push(toProduct(record, overridden));
     configs[id] = overridden ? buildConfig(record) : (getProductConfig(id) ?? buildConfig(record));
   }
-  return { products, configs };
+  return { products, configs, localOverrides: [...storedIds] };
 }
 
 export function readLiveCatalog(storage: StorageLike | null = browserStorage()): LiveCatalog {
@@ -264,9 +265,31 @@ export function staticCatalog(): LiveCatalog {
 export function mergeCatalogs(local: LiveCatalog, server: LiveCatalog): LiveCatalog {
   const bySlug = new Map(server.products.map((product) => [product.id, product]));
   const configs = { ...server.configs };
-  for (const product of local.products) {
-    bySlug.set(product.id, product);
-    if (local.configs[product.id]) configs[product.id] = local.configs[product.id]!;
+  // Bundled fallback products must not resurrect an archived server product.
+  const overrides = new Set(local.localOverrides);
+  for (const slug of overrides) {
+    const localProduct = local.products.find((product) => product.id === slug);
+    const config = local.configs[slug];
+    if (localProduct && config) {
+      bySlug.set(slug, localProduct);
+      configs[slug] = config;
+    } else {
+      bySlug.delete(slug);
+      delete configs[slug];
+    }
+  }
+  for (const [slug, product] of bySlug) {
+    const bundled = getProductConfig(slug);
+    const base = staticProducts.find((item) => item.id === slug);
+    if (!bundled || !base || overrides.has(slug)) continue;
+    // Seed rows carry identifiers only. Keep authored meshes, swatches and zones.
+    bySlug.set(slug, { ...product, colorways: base.colorways });
+    configs[slug] = {
+      ...bundled,
+      name: product.name,
+      description: configs[slug]?.description || bundled.description,
+      priceCents: product.priceCents,
+    };
   }
   return { products: [...bySlug.values()], configs };
 }

@@ -87,7 +87,7 @@ export const useCartStore = create<CartState & CartActions>()(
         if (existing) {
           const merged = clampQuantity(existing.qty + qty);
           set((s) => ({
-            lines: s.lines.map((l) => (l.id === existing.id ? { ...l, qty: merged } : l)),
+            lines: s.lines.map((l) => (l.id === existing.id ? { ...l, qty: merged, unitCents: input.unitCents } : l)),
             pulse: s.pulse + 1,
           }));
           void mirrorCart();

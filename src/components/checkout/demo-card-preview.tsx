@@ -41,11 +41,11 @@ export function DemoCardPreview({
   const reduced = useReducedMotion();
 
   return (
-    <div className="[perspective:1200px]">
+    <div className="mx-auto w-full max-w-[400px] [perspective:1200px]">
       <motion.div
         className="relative [transform-style:preserve-3d]"
         animate={{ rotateY: flipped ? 180 : 0 }}
-        transition={{ duration: reduced ? 0 : 0.55, ease: EASE }}
+        transition={{ duration: reduced ? 0 : 0.24, ease: EASE }}
       >
         {/* Front */}
         <div
@@ -65,7 +65,7 @@ export function DemoCardPreview({
             <BrandMark brand={brand} />
           </div>
 
-          <p className="lux-mono lux-tabular text-[19px] tracking-[0.08em] text-[var(--ivory)] sm:text-[23px]">
+          <p className="lux-mono lux-tabular text-[19px] tracking-[0.08em] text-[var(--ivory)] sm:text-[21px]">
             {displayNumber(number)}
           </p>
 

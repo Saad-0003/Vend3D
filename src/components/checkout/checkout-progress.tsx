@@ -20,7 +20,7 @@ export type CheckoutStepId = (typeof CHECKOUT_STEPS)[number]["id"];
 export function CheckoutProgress({ current }: { current: number }) {
   return (
     <nav aria-label="Checkout progress">
-      <ol className="flex flex-wrap items-center gap-y-2">
+      <ol className="flex flex-wrap items-center gap-3 sm:gap-0">
         {CHECKOUT_STEPS.map((step, index) => {
           const done = index < current;
           const active = index === current;
@@ -40,7 +40,7 @@ export function CheckoutProgress({ current }: { current: number }) {
                 />
               )}
               <span
-                className={`lux-mono ml-2.5 text-[11px] tracking-[0.16em] uppercase ${
+                className={`ml-2 text-sm font-medium ${
                   active ? "text-[var(--lime)]" : done ? "text-[var(--ivory)]" : "text-[var(--muted)]"
                 }`}
               >

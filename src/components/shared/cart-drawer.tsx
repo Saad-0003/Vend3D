@@ -35,7 +35,7 @@ export function CartDrawer() {
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0" />
         <DialogPrimitive.Content
-          className="lux fixed inset-y-3 right-3 z-50 flex w-[calc(100%-1.5rem)] max-w-[440px] flex-col gap-5 rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] p-6 outline-none [box-shadow:var(--soft-shadow)] transition-transform duration-500 data-[state=closed]:translate-x-[110%] data-[state=open]:translate-x-0"
+          className="lux fixed inset-y-3 right-3 z-50 flex w-[calc(100%-1.5rem)] max-w-[440px] flex-col gap-5 rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] p-4 sm:p-6 outline-none [box-shadow:var(--soft-shadow)] transition-transform duration-200 data-[state=closed]:translate-x-[110%] data-[state=open]:translate-x-0"
         >
           <header className="flex items-center justify-between gap-4">
             <div className="flex items-baseline gap-3">
@@ -73,7 +73,7 @@ export function CartDrawer() {
                   </span>
                 </div>
                 <p className="lux-mono text-[10px] tracking-[0.14em] text-[var(--muted)] uppercase">
-                  Shipping calculated at checkout · Dispatched in 48 hours
+                  Shipping calculated at checkout
                 </p>
                 <div className="grid grid-cols-2 gap-3">
                   <Button asChild variant="ghost" className="h-12 rounded-full text-[var(--ivory)] ring-1 ring-[var(--hairline-strong)] hover:bg-[var(--surface-2)]">

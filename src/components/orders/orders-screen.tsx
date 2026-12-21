@@ -1,5 +1,7 @@
 "use client";
 
+import { useLiveCatalog } from "@/stores/catalog-store";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -49,6 +51,7 @@ const REVEAL = { inView: false, direction: "up", offset: 8, duration: 0.6, blur:
  * `selectOrders`' input, not its callers (D-083).
  */
 export function OrdersScreen() {
+  useLiveCatalog();
   const orders = useOrdersStore((s) => s.orders);
   const hydrated = useOrdersStore((s) => s.hydrated);
 

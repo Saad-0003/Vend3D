@@ -26,9 +26,9 @@ export function CartLineItem({ line, compact = false }: { line: CartLine; compac
     <motion.li
       layout
       exit={{ opacity: 0, x: 24, transition: { duration: 0.25 } }}
-      className="flex gap-4 rounded-[var(--inner-radius)] border border-[var(--hairline)] bg-[var(--surface-2)] p-3"
+      className="flex gap-3 rounded-[var(--inner-radius)] border border-[var(--hairline)] bg-[var(--surface-2)] p-3"
     >
-      <div className={compact ? "relative aspect-[4/5] w-16 shrink-0 overflow-hidden rounded-[10px] bg-[var(--surface-3)]" : "relative aspect-[4/5] w-24 shrink-0 overflow-hidden rounded-[12px] bg-[var(--surface-3)]"}>
+      <div className={compact ? "relative self-start aspect-[4/5] w-16 shrink-0 overflow-hidden rounded-[10px] bg-[var(--surface-3)]" : "relative self-start aspect-[4/5] w-16 sm:w-24 shrink-0 overflow-hidden rounded-[12px] bg-[var(--surface-3)]"}>
         {line.thumbnail ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={line.thumbnail} alt="" className="size-full object-cover" />
@@ -38,8 +38,8 @@ export function CartLineItem({ line, compact = false }: { line: CartLine; compac
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <div className="flex items-start justify-between gap-3">
-          <span className="lux-display min-w-0 truncate text-[17px] text-[var(--ivory)]">{line.name}</span>
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <span className="min-w-0 [overflow-wrap:anywhere] font-medium text-base text-[var(--ivory)]">{line.name}</span>
           <span className="lux-mono lux-tabular shrink-0 text-[14px] text-[var(--ivory)]">{formatCents(lineTotal)}</span>
         </div>
 
@@ -48,7 +48,7 @@ export function CartLineItem({ line, compact = false }: { line: CartLine; compac
             {chips.map((chip) => (
               <li
                 key={chip.key}
-                className="lux-mono rounded-full bg-[var(--surface-1)] px-2.5 py-1 text-[10px] tracking-[0.12em] text-[var(--muted)] uppercase ring-1 ring-[var(--hairline)]"
+                className="lux-mono rounded-full bg-[var(--surface-1)] px-2.5 py-1 max-w-full [overflow-wrap:anywhere] text-[11px] tracking-[0.04em] text-[var(--muted)] uppercase ring-1 ring-[var(--hairline)]"
               >
                 {chip.label}
               </li>

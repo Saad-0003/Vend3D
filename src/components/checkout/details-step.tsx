@@ -21,7 +21,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { PROVINCES } from "@/lib/checkout/address";
 import { detailsSchema, type DetailsValues } from "@/lib/checkout/schemas";
-import { SHIPPING_METHODS, SHIPPING_TODO_NOTE } from "@/lib/checkout/shipping";
+import { SHIPPING_METHODS, DEMO_SHIPPING_NOTE } from "@/lib/checkout/shipping";
 import { formatCents } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -51,13 +51,12 @@ export function DetailsStep({
     <Form {...form}>
       <form
         noValidate
-        aria-live="polite"
         onSubmit={form.handleSubmit(onNext)}
         className="flex flex-col gap-7"
       >
         <StepFrame
           title="Where should it go?"
-          description="We only need enough to print, pack and dispatch. Nothing here is used for anything else."
+          description="Use sample delivery details for this demo order."
           error={<StepErrorBanner error={error} />}
           actions={
             <>
@@ -76,7 +75,7 @@ export function DetailsStep({
               name="email"
               render={({ field }) => (
                 <FormItem className="sm:col-span-2">
-                  <FormLabel className="text-[13px] text-[var(--muted)]">Email</FormLabel>
+                  <FormLabel className="text-sm text-[var(--muted)]">Email</FormLabel>
                   <FormControl>
                     <Input
                       {...field}
@@ -100,7 +99,7 @@ export function DetailsStep({
               name="fullName"
               render={({ field }) => (
                 <FormItem className="sm:col-span-2">
-                  <FormLabel className="text-[13px] text-[var(--muted)]">Full name</FormLabel>
+                  <FormLabel className="text-sm text-[var(--muted)]">Full name</FormLabel>
                   <FormControl>
                     <Input {...field} autoComplete="name" placeholder="Ayesha Khan" className="h-11" />
                   </FormControl>
@@ -114,7 +113,7 @@ export function DetailsStep({
               name="phone"
               render={({ field }) => (
                 <FormItem className="sm:col-span-2">
-                  <FormLabel className="text-[13px] text-[var(--muted)]">Phone</FormLabel>
+                  <FormLabel className="text-sm text-[var(--muted)]">Phone</FormLabel>
                   <FormControl>
                     <Input {...field} type="tel" inputMode="tel" autoComplete="tel" placeholder="+92 300 1234567" className="h-11" />
                   </FormControl>
@@ -129,7 +128,7 @@ export function DetailsStep({
               name="address"
               render={({ field }) => (
                 <FormItem className="sm:col-span-2">
-                  <FormLabel className="text-[13px] text-[var(--muted)]">Street address</FormLabel>
+                  <FormLabel className="text-sm text-[var(--muted)]">Street address</FormLabel>
                   <FormControl>
                     <Input {...field} autoComplete="street-address" placeholder="House 12, Street 4, Gulberg" className="h-11" />
                   </FormControl>
@@ -143,7 +142,7 @@ export function DetailsStep({
               name="city"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-[13px] text-[var(--muted)]">City</FormLabel>
+                  <FormLabel className="text-sm text-[var(--muted)]">City</FormLabel>
                   <FormControl>
                     <Input {...field} autoComplete="address-level2" placeholder="Lahore" className="h-11" />
                   </FormControl>
@@ -157,7 +156,7 @@ export function DetailsStep({
               name="province"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-[13px] text-[var(--muted)]">Province</FormLabel>
+                  <FormLabel className="text-sm text-[var(--muted)]">Province</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger className="h-11 w-full rounded-lg" aria-label="Province">
@@ -182,7 +181,7 @@ export function DetailsStep({
               name="postalCode"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-[13px] text-[var(--muted)]">
+                  <FormLabel className="text-sm text-[var(--muted)]">
                     Postal code <span className="text-[var(--faint)]">(optional)</span>
                   </FormLabel>
                   <FormControl>
@@ -227,7 +226,7 @@ export function DetailsStep({
                     />
                     <span className="flex flex-1 flex-col gap-0.5">
                       <span className="type-title-md text-[var(--ivory)]">{method.label}</span>
-                      <span className="text-[13px] text-[var(--muted)]">{method.eta}</span>
+                      <span className="text-sm text-[var(--muted)]">{method.eta}</span>
                     </span>
                     <span className="lux-mono lux-tabular text-[14px] text-[var(--ivory)]">
                       {method.priceCents === 0 ? "Free" : formatCents(method.priceCents)}
@@ -236,7 +235,7 @@ export function DetailsStep({
                 );
               })}
             </RadioGroup>
-            <p className="text-[12px] text-[var(--faint)]">{SHIPPING_TODO_NOTE}</p>
+            <p className="text-[12px] text-[var(--faint)]">{DEMO_SHIPPING_NOTE}</p>
           </fieldset>
         </StepFrame>
       </form>

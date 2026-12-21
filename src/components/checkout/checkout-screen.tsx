@@ -11,7 +11,10 @@ import { OrderSummaryCard } from "@/components/checkout/order-summary-card";
 import { PaymentStep } from "@/components/checkout/payment-step";
 import { ReviewStep } from "@/components/checkout/review-step";
 import type { StepError } from "@/components/checkout/step-error";
-import { PageHeader } from "@/components/ui/page-header";
+import { ChevronRight } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { orderTotals } from "@/lib/checkout/order";
+import { formatCents } from "@/lib/format";
 import { PageShell } from "@/components/ui/page-shell";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DEFAULT_DETAILS, type DetailsValues } from "@/lib/checkout/schemas";
@@ -179,23 +182,38 @@ export function CheckoutScreen() {
   }
 
   const ready = hydrated && lines.length > 0;
+  const summary = <OrderSummaryCard lines={lines} shippingMethodId={details.shippingMethodId} />;
+  const totals = orderTotals(lines, details.shippingMethodId);
 
   return (
-    <PageShell aria-label="Checkout" className="lux flex flex-col gap-10">
-      <PageHeader
-        eyebrow="Checkout"
-        title="Checkout."
-        intro="Three steps, one demo payment. Card details are checked in this browser and never leave it."
-      />
-
-      <CheckoutProgress current={step} />
+    <PageShell aria-label="Checkout" className="lux flex flex-col gap-6 py-6 md:py-10">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-5">
+        <h1 className="lux-display text-4xl md:text-5xl">Checkout</h1>
+        <CheckoutProgress current={step} />
+        {ready && (
+          <Dialog>
+            <DialogTrigger className="flex min-h-11 w-full items-center gap-2 rounded-xl bg-[var(--surface-2)] px-4 text-sm lg:hidden">
+              Order summary
+              <span className="lux-tabular ml-auto font-medium" aria-live="polite">
+                {formatCents(totals.totalCents)}
+              </span>
+              <ChevronRight className="size-4" aria-hidden />
+            </DialogTrigger>
+            <DialogContent className="lux top-0 right-0 left-auto h-dvh max-h-dvh max-w-[420px] translate-x-0 translate-y-0 content-start rounded-none bg-[var(--surface-1)] p-0 pt-11 data-open:slide-in-from-right data-closed:slide-out-to-right sm:max-w-[420px]">
+              <DialogTitle className="sr-only">Order summary</DialogTitle>
+              <DialogDescription className="sr-only">Items, shipping and total for this demo order.</DialogDescription>
+              {summary}
+            </DialogContent>
+          </Dialog>
+        )}
+      </header>
 
       {!hydrated ? (
         <CheckoutSkeleton />
       ) : !ready ? (
         <Skeleton role="status" aria-label="Loading checkout" className="h-64 w-full rounded-[var(--card-radius)]" />
       ) : (
-        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,560px)_1fr]">
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(320px,1fr)]">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={step}
@@ -204,7 +222,7 @@ export function CheckoutScreen() {
               initial={reduced ? { opacity: 0 } : { opacity: 0, x: direction * 24 }}
               animate={{ opacity: 1, x: 0 }}
               exit={reduced ? { opacity: 0 } : { opacity: 0, x: direction * -24 }}
-              transition={{ duration: reduced ? 0.25 : 0.35, ease: EASE }}
+              transition={{ duration: reduced ? 0 : 0.2, ease: EASE }}
             >
               {step === 0 ? (
                 <DetailsStep
@@ -230,7 +248,7 @@ export function CheckoutScreen() {
             </motion.div>
           </AnimatePresence>
 
-          <OrderSummaryCard lines={lines} shippingMethodId={details.shippingMethodId} />
+          <div className="hidden lg:sticky lg:top-24 lg:block">{summary}</div>
         </div>
       )}
     </PageShell>
@@ -239,7 +257,7 @@ export function CheckoutScreen() {
 
 function CheckoutSkeleton() {
   return (
-    <div role="status" aria-label="Loading checkout" className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,560px)_1fr]">
+    <div role="status" aria-label="Loading checkout" className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(320px,1fr)]">
       <div className="flex flex-col gap-5">
         <Skeleton className="h-8 w-48 rounded-[var(--inner-radius)]" />
         <Skeleton className="h-11 w-full rounded-[var(--inner-radius)]" />

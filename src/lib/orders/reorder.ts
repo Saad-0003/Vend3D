@@ -1,27 +1,30 @@
 import { toast } from "sonner";
 
 import type { OrderRecord } from "@/lib/checkout/order";
+import { getCatalogSnapshot } from "@/stores/catalog-store";
 import { useCartStore } from "@/stores/cart-store";
 
-/**
- * Puts every line of a past order back in the cart through the existing
- * `addLine` seam, then opens the drawer.
- *
- * Shared by the account Orders panel and `/orders` so the two entry points can
- * never disagree about quantity, price snapshot or configuration — all three
- * come from the order record exactly as before.
- */
+/** Validate the whole selection before adding any lines to the cart. */
 export function reorderOrder(order: OrderRecord): void {
   const { addLine, setDrawerOpen } = useCartStore.getState();
 
-  for (const item of order.items) {
+  const { products } = getCatalogSnapshot();
+  const lines = order.items.map((item) => ({
+    item,
+    product: products.find((product) => product.id === item.slug),
+  }));
+  if (lines.some(({ product }) => !product)) {
+    toast.error("A product is unavailable. Open the shop to choose a replacement.");
+    return;
+  }
+  for (const { item, product } of lines) {
     addLine({
       slug: item.slug,
       name: item.name,
       configuration: item.configuration,
       thumbnail: item.thumbnail ?? "",
       qty: item.qty,
-      unitCents: item.unitCents,
+      unitCents: product!.priceCents,
     });
   }
 

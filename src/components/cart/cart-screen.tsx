@@ -39,7 +39,7 @@ export function CartScreen() {
       />
 
       {!hydrated ? (
-        <div role="status" aria-label="Loading cart" className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_360px]">
+        <div role="status" aria-label="Loading cart" className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
           <div className="flex flex-col gap-3">
             <Skeleton className="h-36 w-full rounded-[var(--inner-radius)]" />
             <Skeleton className="h-36 w-full rounded-[var(--inner-radius)]" />
@@ -49,7 +49,7 @@ export function CartScreen() {
       ) : lines.length === 0 ? (
         <CartEmpty />
       ) : (
-        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_360px]">
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
           <CartLineList lines={lines} />
 
           <aside
@@ -70,13 +70,13 @@ export function CartScreen() {
             </dl>
 
             <div className="flex items-baseline justify-between border-t border-[var(--hairline)] pt-5">
-              <span className="lux-mono text-[11px] tracking-[0.16em] text-[var(--muted)] uppercase">Total</span>
+              <span className="lux-mono text-[11px] tracking-[0.16em] text-[var(--muted)] uppercase">Before shipping</span>
               <span className="lux-mono lux-tabular text-[24px] text-[var(--ivory)]" aria-live="polite">
                 {formatCents(subtotal)}
               </span>
             </div>
 
-            <Button asChild className="h-12 rounded-full bg-[var(--ivory)] text-[15px] font-medium text-[var(--ink)] hover:bg-[var(--ivory)]/90">
+            <Button asChild className="h-12 rounded-full bg-signal text-[15px] font-medium text-on-signal hover:bg-white">
               <Link href="/checkout">
                 Checkout
                 <ArrowRight className="size-4" strokeWidth={1.5} aria-hidden />
@@ -84,7 +84,7 @@ export function CartScreen() {
             </Button>
 
             <p className="lux-mono text-center text-[10px] tracking-[0.14em] text-[var(--muted)] uppercase">
-              Dispatched in 48 hours · Demo checkout, no real charge
+              Demo checkout · No real charge
             </p>
           </aside>
         </div>

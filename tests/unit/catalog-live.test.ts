@@ -154,6 +154,15 @@ describe("server catalog merge (Phase 4)", () => {
     expect(configs[row.slug]?.parts[0]?.label).toBe("body");
   });
 
+  it("uses current prices and preserves studio presets without restoring archived seeds", () => {
+    const slug = "heavyweight-boxy-tee";
+    const merged = mergeCatalogs(readLiveCatalog(memoryStorage()), readServerCatalog([{ ...row, slug }]));
+    expect(merged.products.map((product) => product.id)).toEqual([slug]);
+    expect(merged.configs[slug]?.priceCents).toBe(row.priceCents);
+    expect(merged.configs[slug]?.parts[0]?.swatches.length).toBeGreaterThan(1);
+    expect(merged.configs["luna-glazed-mug"]).toBeUndefined();
+  });
+
   it("lets local admin records override server rows by slug", () => {
     const local = readLiveCatalog(seed(base));
     const server = readServerCatalog([{ ...row, slug: base.slug, name: "Old Name" }]);

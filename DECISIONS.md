@@ -2037,3 +2037,7 @@ The production build reported 278 kB on home and 235 kB on Shop at baseline. Ren
 ### D-133 · Studio and editor interaction
 
 Reserve 40svh, clamped to 240–420px, for the narrow stage and its skeleton. Float history separately, expose camera presets and put actual color swatches first. The sample and hex use the same color, replacing the fabricated PMS number with measured hue. Scope editor keys to a focusable canvas and delegate tab navigation to the existing tabs primitive.
+
+### D-134 · Compact checkout with one summary component
+
+Reuse the same order lines and cents totals inside a small-screen dialog and the sticky desktop summary. Keep one working demo method and natural scrolling. Use the current catalog for repeat orders and clearly label unavailable designs so historical prices and archived products do not silently enter a new cart.

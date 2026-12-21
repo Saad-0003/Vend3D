@@ -75,13 +75,12 @@ export function PaymentStep({
     <Form {...form}>
       <form
         noValidate
-        aria-live="polite"
         onSubmit={form.handleSubmit(submit)}
         className="flex flex-col gap-7"
       >
         <StepFrame
           title="Demo payment"
-          description="Type a test card — the checks run in this browser only. Nothing is charged and nothing is stored."
+          description="Use a test card with a future expiry and a three-digit CVC."
           error={<StepErrorBanner error={error} />}
           actions={
             <>
@@ -108,6 +107,15 @@ export function PaymentStep({
             </>
           }
         >
+          {/* Persistent banner — always visible while the payment step is open. */}
+          <div className="flex items-start gap-3 rounded-[var(--inner-radius)] border border-[color-mix(in_srgb,var(--lime)_28%,transparent)] bg-[var(--lime-glow)] px-4 py-3">
+            <ShieldCheck className="mt-0.5 size-4 shrink-0 text-[var(--lime)]" strokeWidth={1.5} aria-hidden />
+            <p className="text-[13px] leading-[1.5] text-[var(--ivory)]">
+              <span className="font-medium">Demo payment, no real charge.</span> Only the card brand and last four digits appear on your order.
+            </p>
+          </div>
+
+          <div className="hidden min-[500px]:block">
           <DemoCardPreview
             number={values.cardNumber}
             name={values.cardName}
@@ -117,26 +125,18 @@ export function PaymentStep({
             brand={brand}
           />
 
-          {/* Persistent banner — always visible while the payment step is open. */}
-          <div className="flex items-start gap-3 rounded-[var(--inner-radius)] border border-[color-mix(in_srgb,var(--lime)_28%,transparent)] bg-[var(--lime-glow)] px-4 py-3">
-            <ShieldCheck className="mt-0.5 size-4 shrink-0 text-[var(--lime)]" strokeWidth={1.5} aria-hidden />
-            <p className="text-[13px] leading-[1.5] text-[var(--ivory)]">
-              <span className="font-medium">Demo payment, no real charge.</span> Card details are checked in
-              this browser and are never stored, sent or logged.
-            </p>
           </div>
-
           <p className="sr-only" aria-live="polite">
             {brand ? `${cardBrandLabel(brand)} detected` : ""}
           </p>
 
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <div className="grid grid-cols-2 gap-4">
             <FormField
               control={form.control}
               name="cardNumber"
               render={({ field }) => (
-                <FormItem className="sm:col-span-2">
-                  <FormLabel className="text-[13px] text-[var(--muted)]">Card number</FormLabel>
+                <FormItem className="col-span-2">
+                  <FormLabel className="text-sm text-[var(--muted)]">Card number</FormLabel>
                   <FormControl>
                     <Input
                       {...field}
@@ -161,8 +161,8 @@ export function PaymentStep({
               control={form.control}
               name="cardName"
               render={({ field }) => (
-                <FormItem className="sm:col-span-2">
-                  <FormLabel className="text-[13px] text-[var(--muted)]">Cardholder name</FormLabel>
+                <FormItem className="col-span-2">
+                  <FormLabel className="text-sm text-[var(--muted)]">Cardholder name</FormLabel>
                   <FormControl>
                     <Input
                       {...field}
@@ -182,7 +182,7 @@ export function PaymentStep({
               name="expiry"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-[13px] text-[var(--muted)]">Expiry</FormLabel>
+                  <FormLabel className="text-sm text-[var(--muted)]">Expiry</FormLabel>
                   <FormControl>
                     <Input
                       {...field}
@@ -205,7 +205,7 @@ export function PaymentStep({
               name="cvc"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-[13px] text-[var(--muted)]">CVC</FormLabel>
+                  <FormLabel className="text-sm text-[var(--muted)]">CVC</FormLabel>
                   <FormControl>
                     <Input
                       {...field}

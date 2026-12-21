@@ -261,6 +261,20 @@ describe("CheckoutScreen", () => {
     expect(screen.getByRole("checkbox")).toBeChecked();
   });
 
+  it("opens the compact summary, includes shipping and returns focus on Escape", async () => {
+    seedCart();
+    const user = setupUser();
+    render(<CheckoutScreen />);
+    await user.click(screen.getByRole("radio", { name: /Express/ }));
+    const trigger = screen.getByRole("button", { name: /Order summary/ });
+    expect(trigger).toHaveTextContent("$105.00");
+    await user.click(trigger);
+    const dialog = await screen.findByRole("dialog", { name: "Order summary" });
+    expect(within(dialog).getByTestId("summary-total")).toHaveTextContent("$105.00");
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(trigger).toHaveFocus());
+  });
+
   it("shows a live total that follows the chosen shipping method", async () => {
     seedCart();
     const user = setupUser();
@@ -279,9 +293,9 @@ describe("CheckoutScreen", () => {
     expect(within(summary).getByTestId("summary-shipping")).toHaveTextContent("Standard · Free");
   });
 
-  it("quotes the shipping placeholder as a TODO", async () => {
+  it("identifies demo shipping rates before submission", async () => {
     seedCart();
     render(<CheckoutScreen />);
-    expect(screen.getByText(/Placeholder rates/)).toBeInTheDocument();
+    expect(screen.getByText(/rates and delivery times are examples/)).toBeInTheDocument();
   });
 });

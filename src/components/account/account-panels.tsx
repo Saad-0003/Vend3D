@@ -1,5 +1,7 @@
 "use client";
 
+import { useLiveCatalog } from "@/stores/catalog-store";
+
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -192,6 +194,7 @@ export function ProfilePanel({ user }: { user: AuthUser }) {
 /* ------------------------------------------------------------------- orders */
 
 export function OrdersPanel() {
+  useLiveCatalog();
   const orders = useOrdersStore((s) => s.orders);
 
   if (orders.length === 0) {
