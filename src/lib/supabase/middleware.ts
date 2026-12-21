@@ -7,7 +7,7 @@ import { NextResponse, type NextRequest } from "next/server";
  * the admin role is read with the user's own session through RLS, never a
  * client flag. No service key is available here by design.
  */
-export const PROTECTED_PREFIXES = ["/cart", "/checkout", "/orders", "/designs", "/admin"] as const;
+export const PROTECTED_PREFIXES = ["/account", "/cart", "/checkout", "/orders", "/designs", "/admin"] as const;
 
 export function isProtected(pathname: string): boolean {
   return PROTECTED_PREFIXES.some(

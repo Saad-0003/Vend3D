@@ -38,12 +38,18 @@ const USER = {
 
 function profileRole(role: string) {
   mocks.from.mockReturnValue({
-    select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { role } }) }) }),
+    select: () => ({
+      eq: () => ({
+        maybeSingle: async () => ({ data: { role, displayName: null, avatarUrl: null } }),
+      }),
+    }),
   });
 }
 
 describe("middleware route rules (Phase 3)", () => {
   it("guards exactly the protected prefixes", () => {
+    expect(isProtected("/account")).toBe(true);
+    expect(isProtected("/accountish")).toBe(false);
     expect(isProtected("/cart")).toBe(true);
     expect(isProtected("/admin/orders/1")).toBe(true);
     expect(isProtected("/products/tee")).toBe(false);
@@ -85,6 +91,40 @@ describe("supabaseAuthService (Phase 3)", () => {
     expect(state.status).toBe("active");
     if (state.status !== "active") return;
     expect(state.user.role).toBe("admin");
+  });
+
+  it("prefers the Profile display name and avatar over user metadata", async () => {
+    const select = vi.fn(() => ({
+      eq: () => ({
+        maybeSingle: async () => ({
+          data: {
+            role: "customer",
+            displayName: "Profile Name",
+            avatarUrl: "https://cdn.example/avatar.png?v=1",
+          },
+        }),
+      }),
+    }));
+    mocks.from.mockReturnValue({ select });
+
+    const state = (await supabaseAuthService.hydrateSession?.()) ?? ({ status: "signed-out" } as const);
+    expect(state.status).toBe("active");
+    if (state.status !== "active") return;
+    expect(select).toHaveBeenCalledWith("role, displayName, avatarUrl");
+    expect(state.user.name).toBe("Profile Name");
+    expect(state.user.avatarUrl).toBe("https://cdn.example/avatar.png?v=1");
+  });
+
+  it("falls back to user metadata when the Profile row is missing", async () => {
+    mocks.from.mockReturnValue({
+      select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }),
+    });
+
+    const state = (await supabaseAuthService.hydrateSession?.()) ?? ({ status: "signed-out" } as const);
+    expect(state.status).toBe("active");
+    if (state.status !== "active") return;
+    expect(state.user.name).toBe("Shopper");
+    expect(state.user.avatarUrl).toBeUndefined();
   });
 
   it("does not cache a user when email confirmation is pending", async () => {

@@ -2,6 +2,7 @@ import type { CatalogProductDraft } from "@/lib/admin/catalog-service";
 import type { AdminProduct } from "@/lib/admin/product-schema";
 import { centsToDollars } from "@/lib/admin/product-schema";
 import type { AdminProductStatus } from "@/lib/admin/product-schema";
+import type { ProfileUpdateInput, ProfileUpdateResult } from "@/lib/auth/schemas";
 import type { CartLine } from "@/stores/cart-store";
 import type { DesignDTO } from "@/lib/design-dto";
 import type { OrderRecord } from "@/stores/orders-store";
@@ -93,6 +94,22 @@ export async function pullOrders(): Promise<OrderRecord[] | null> {
   }
 }
 
+
+/**
+ * `null` means the server could not be reached (browser-local mode or offline),
+ * so the store falls back to its local mirror. A real rejection comes back as
+ * `{ ok: false, error }` and is surfaced verbatim.
+ */
+export async function pushProfileUpdate(
+  input: ProfileUpdateInput,
+): Promise<ProfileUpdateResult | null> {
+  try {
+    const { updateProfile } = await import("@/server/actions/profile");
+    return await updateProfile(input);
+  } catch {
+    return null;
+  }
+}
 
 function toServerDraft(draft: CatalogProductDraft) {
   return {

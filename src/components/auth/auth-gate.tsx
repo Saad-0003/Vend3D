@@ -4,7 +4,6 @@ import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
 import dynamic from "next/dynamic";
-import { GoogleButton } from "@/components/auth/google-button";
 import {
   Dialog,
   DialogContent,
@@ -126,12 +125,7 @@ export function AuthGateProvider({ children }: { children: ReactNode }) {
               <AuthForm mode="signup" inModal onSuccess={handleSuccess} submitLabel="Create account" />
             </TabsContent>
 
-            <div className="flex items-center gap-3" role="separator" aria-label="Or continue with">
-              <span className="h-px flex-1 bg-[var(--hairline)]" aria-hidden />
-              <span className="text-[11px] uppercase tracking-[0.14em] text-[var(--muted)]">or</span>
-              <span className="h-px flex-1 bg-[var(--hairline)]" aria-hidden />
-            </div>
-            <GoogleButton />
+
           </Tabs>
 
           <p className="text-center text-[12px] text-[var(--muted)]">

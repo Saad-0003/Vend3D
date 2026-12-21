@@ -2053,3 +2053,7 @@ Use reduced-motion Playwright captures plus layout assertions for public screens
 ### D-137 · Confirm checkout on the server
 
 Replace optimistic placement and the simulated delay with a server result. Refuse partial archived orders and stale prices before writing. Preserve the reviewed cart for retry instead of redirecting to an unconfirmed browser record. Older local order aliases remain readable.
+
+### D-138 · Account persistence and guest previews
+
+Reuse the local profile implementation with authenticated avatar storage and a public URL notice. Keep guest preview edits local until protected actions. Separate saved shipping details from orders using a bounded, versioned address book and owner-only server actions. The first address is the default. Require a deliberate autofill click to avoid replacing typed details. Migration is staged for a separate database rollout. Unavailable OAuth is hidden and email recovery remains a preview.

@@ -86,15 +86,15 @@ export function AuthForm({
         return;
       }
 
-      // The mock has no mailbox, so sign-up still signs the shopper in right
-      // away — check-email is the honest "here is where a real one would wait"
-      // stop (plan.md Phase 1B U3, D-093). `next` rides along so the
-      // return-to-guarded-route contract survives the extra hop.
-      if (!inModal) {
-        const params = new URLSearchParams({ email });
-        if (next) params.set("next", sanitizeNext(next));
-        router.push(`/auth/check-email?${params.toString()}`);
+      if (!useAuthStore.getState().user) {
+        if (inModal) {
+          setServerError("Verify your email, then sign in to continue.");
+        } else {
+          router.push(`/auth/check-email?next=${encodeURIComponent(sanitizeNext(next))}`);
+        }
+        return;
       }
+      if (!inModal) router.push(sanitizeNext(next));
       onSuccess?.();
       return;
     } else {

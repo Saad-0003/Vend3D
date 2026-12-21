@@ -20,6 +20,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { DEFAULT_DETAILS, type DetailsValues } from "@/lib/checkout/schemas";
 import type { CardBrand } from "@/lib/payment/card";
 import { repository } from "@/lib/data/repository";
+import { useAuthStore } from "@/stores/auth-store";
 import { useOrdersStore } from "@/stores/orders-store";
 import { settleCart, useCartStore } from "@/stores/cart-store";
 import { useOfflineStore } from "@/stores/offline-store";
@@ -134,6 +135,7 @@ export function CheckoutScreen() {
       return;
     }
 
+    const owner = useAuthStore.getState().user?.id;
     submitting.current = true;
     setPlacing(true);
     setError(null);
@@ -164,6 +166,7 @@ export function CheckoutScreen() {
         cardBrand: card.brand,
         cardLast4: card.last4,
       });
+      if (useAuthStore.getState().user?.id !== owner) return;
       if (!result.ok) {
         fail(result.error);
         if (result.error.includes("prices changed")) await useCartStore.getState().hydrateFromServer();

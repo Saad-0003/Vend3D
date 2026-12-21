@@ -15,6 +15,7 @@ export type StoredAccount = {
   email: string;
   name: string;
   role: AuthRole;
+  avatarUrl?: string;
   passwordHash?: string;
 };
 
@@ -61,12 +62,21 @@ export function normalizeAccount(raw: unknown): StoredAccount | null {
     email: parsed.email,
     name: typeof parsed.name === "string" ? parsed.name : parsed.email,
     role: parsed.role === "admin" ? "admin" : "user",
+    ...(typeof parsed.avatarUrl === "string" && parsed.avatarUrl
+      ? { avatarUrl: parsed.avatarUrl }
+      : {}),
     ...(typeof parsed.passwordHash === "string" ? { passwordHash: parsed.passwordHash } : {}),
   };
 }
 
 export function toAuthUser(account: StoredAccount): AuthUser {
-  return { id: account.id, email: account.email, name: account.name, role: account.role };
+  return {
+    id: account.id,
+    email: account.email,
+    name: account.name,
+    role: account.role,
+    ...(account.avatarUrl ? { avatarUrl: account.avatarUrl } : {}),
+  };
 }
 
 /** Returns the accounts list with the demo admin in it, without overwriting it. */

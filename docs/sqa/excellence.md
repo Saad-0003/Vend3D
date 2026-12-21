@@ -15,3 +15,7 @@ Baseline reproduced on Chromium. Four responsive checks passed. Full lint, types
 ## Phase 7
 
 455 tests passed. Superseded the optimistic ID swap case with rejection, retained cart, stable retry key and confirmed redirect checks. Added transaction tests for quantity and price changes. Offline replay and multi-session orders still require isolated integration verification.
+
+## Phase 8
+
+482 tests passed. Reused profile functionality from feature/edit-profile and separated shopping mirrors per verified account. Legacy unscoped caches are not imported automatically. Address persistence requires the new migration. No live changes, email delivery or Google provider configuration.

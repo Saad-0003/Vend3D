@@ -1,11 +1,15 @@
 "use client";
 
+import { addressSchema, type AddressBook, type Address } from "@/lib/account/addresses";
+import { PROVINCES } from "@/lib/checkout/address";
 import { useLiveCatalog } from "@/stores/catalog-store";
-
 import { useEffect, useRef, useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import {
   ArrowRight,
+  Loader2,
   MapPin,
   Package,
   Pencil,
@@ -39,7 +43,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { DesignCard } from "@/components/designs/design-card";
-import { initialsOf } from "@/lib/account/profile";
+import {
+  AVATAR_READ_ERROR,
+  avatarFileError,
+  rasterizeAvatar,
+} from "@/lib/account/avatar";
+import { initialsOf, profileFormSchema, type ProfileFormValues } from "@/lib/account/profile";
 import { formatCents } from "@/lib/format";
 import { formatOrderDate } from "@/lib/checkout/order";
 import { reorderOrder } from "@/lib/orders/reorder";
@@ -52,9 +61,9 @@ import { useOrdersStore } from "@/stores/orders-store";
  * The five `/account` panels.
  *
  * Orders and Saved designs read the same client stores their full screens use,
- * so they are real data and not fixtures. Profile, Addresses and Settings are
- * deliberately local state: this is the shell, and plan.md Phase 3 replaces
- * each one with a server action over the real account.
+ * so they are real data and not fixtures. Profile persists through the profile
+ * server action; Addresses and Settings are still deliberately browser-local
+ * shells until their own backend lands.
  */
 
 /** Panel reveal: one per panel entry, rows inside stagger further where they can. */
@@ -82,10 +91,12 @@ function PanelTitle({ children, description }: { children: React.ReactNode; desc
 function Field({
   label,
   htmlFor,
+  error,
   children,
 }: {
   label: string;
   htmlFor: string;
+  error?: string;
   children: React.ReactNode;
 }) {
   return (
@@ -94,6 +105,11 @@ function Field({
         {label}
       </Label>
       {children}
+      {error ? (
+        <p id={`${htmlFor}-error`} className="px-1 text-[12px] leading-[1.4] text-[var(--destructive)]">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -101,96 +117,171 @@ function Field({
 /* ------------------------------------------------------------------ profile */
 
 export function ProfilePanel({ user }: { user: AuthUser }) {
-  const [name, setName] = useState(user.name);
-  const [avatar, setAvatar] = useState("");
+  const updateProfile = useAuthStore((s) => s.updateProfile);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [avatarDataUrl, setAvatarDataUrl] = useState<string | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const [serverError, setServerError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  /** Local preview only — the file never leaves the browser (AGENTS.md §Security). */
-  function pick(file: File | undefined) {
+  const form = useForm<ProfileFormValues>({
+    resolver: zodResolver(profileFormSchema),
+    defaultValues: { displayName: user.name },
+  });
+
+  const nameError = form.formState.errors.displayName?.message;
+  const announcement = serverError ?? photoError ?? nameError ?? null;
+  const avatarSrc = preview ?? user.avatarUrl ?? "";
+
+  /** Keeps an instant preview, but uploads the canvas-rewritten PNG data URL. */
+  async function pick(file: File | undefined) {
     if (!file) return;
-    if (!["image/png", "image/jpeg", "image/svg+xml"].includes(file.type) || file.size >= 2 * 1024 * 1024) {
-      toast.error("Upload failed: PNG, JPG or SVG under 2 MB only");
+    const problem = avatarFileError(file);
+    if (problem) {
+      setPhotoError(problem);
+      if (fileRef.current) fileRef.current.value = "";
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => setAvatar(typeof reader.result === "string" ? reader.result : "");
-    reader.readAsDataURL(file);
+    setPhotoBusy(true);
+    setPhotoError(null);
+    try {
+      const dataUrl = await rasterizeAvatar(file);
+      setPreview(dataUrl);
+      setAvatarDataUrl(dataUrl);
+    } catch {
+      setPhotoError(AVATAR_READ_ERROR);
+    } finally {
+      setPhotoBusy(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  }
+
+  async function onSubmit(values: ProfileFormValues) {
+    setServerError(null);
+    const ok = await updateProfile({
+      displayName: values.displayName,
+      ...(avatarDataUrl ? { avatarDataUrl } : {}),
+    });
+    if (!ok) {
+      setServerError(useAuthStore.getState().error ?? "We couldn't save your profile. Try again.");
+      return;
+    }
+
+    const state = useAuthStore.getState();
+    const warning = state.profileWarning;
+    // Drop the local preview so the persisted avatar URL is what shows next.
+    setPreview(null);
+    setAvatarDataUrl(null);
+    form.reset({ displayName: state.user?.name ?? values.displayName });
+
+    if (warning) {
+      toast(warning, { description: "Your name was saved." });
+    } else {
+      toast.success("Profile updated", { description: values.displayName });
+    }
   }
 
   return (
     <Panel>
-      <PanelTitle description="Preview a photo and initials here. Changes disappear when you leave this tab.">
-        Profile
-      </PanelTitle>
+      <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-8">
+        <p className="sr-only" role="status" data-testid="profile-live">
+          {announcement ?? ""}
+        </p>
 
-      <div className="flex flex-wrap items-center gap-5">
-        <span className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--surface-2)] ring-1 ring-[var(--hairline-strong)]">
-          {avatar ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={avatar} alt="" className="size-full object-cover" />
-          ) : (
-            <span className="lux-display text-[22px] text-[var(--ivory)]" aria-hidden>
-              {initialsOf(name, user.email)}
-            </span>
-          )}
-        </span>
+        <PanelTitle description="How you appear across the studio. Your name and photo are saved to your account.">
+          Profile
+        </PanelTitle>
 
-        <div className="flex flex-col items-start gap-2">
-          <Button
-            variant="ghost"
-            onClick={() => fileRef.current?.click()}
-            className="h-11 rounded-full px-5 text-[var(--ivory)] ring-1 ring-[var(--hairline-strong)] hover:bg-[var(--surface-2)]"
-          >
-            <Upload className="size-4" strokeWidth={1.5} aria-hidden />
-            Preview photo
-          </Button>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="image/png,image/jpeg,image/svg+xml"
-            onChange={(e) => pick(e.target.files?.[0])}
-            className="sr-only"
-            aria-label="Upload a profile photo"
-          />
-          <p className="text-[12px] text-[var(--muted)]">PNG, JPG or SVG under 2 MB. Preview only.</p>
-        </div>
-      </div>
-
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Field label="Full name" htmlFor="account-name">
-          <Input
-            id="account-name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="h-11 rounded-full bg-[var(--surface-2)] px-4 text-[var(--ivory)]"
-          />
-        </Field>
-        <Field label="Email" htmlFor="account-email">
-          <Input
-            id="account-email"
-            value={user.email}
-            readOnly
-            className="h-11 rounded-full bg-[var(--surface-2)] px-4 text-[var(--muted)]"
-          />
-          <p className="text-[12px] text-[var(--faint)]">
-            This is your sign-in address.
+        {serverError ? (
+          <p className="flex items-start gap-2 rounded-[var(--inner-radius)] border border-[color-mix(in_srgb,var(--destructive)_40%,transparent)] bg-[color-mix(in_srgb,var(--destructive)_10%,transparent)] px-4 py-3 text-[13px] leading-[1.5] text-[var(--destructive)]">
+            {serverError}
           </p>
-        </Field>
-      </div>
+        ) : null}
 
-      <div className="flex justify-end">
-        <Button
-          disabled={!avatar && name === user.name}
-          onClick={() => {
-            setAvatar("");
-            setName(user.name);
-            if (fileRef.current) fileRef.current.value = "";
-          }}
-          className="h-11 rounded-full bg-[var(--lime)] px-6 text-[var(--ink)] hover:bg-[var(--lime)]/90"
-        >
-          Reset preview
-        </Button>
-      </div>
+        <div className="flex flex-wrap items-center gap-5">
+          <span className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--surface-2)] ring-1 ring-[var(--hairline-strong)]">
+            {avatarSrc ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={avatarSrc} alt="" className="size-full object-cover" />
+            ) : (
+              <span className="lux-display text-[22px] text-[var(--ivory)]" aria-hidden>
+                {initialsOf(user.name, user.email)}
+              </span>
+            )}
+          </span>
+
+          <div className="flex flex-col items-start gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={photoBusy}
+              onClick={() => fileRef.current?.click()}
+              className="h-11 rounded-full px-5 text-[var(--ivory)] ring-1 ring-[var(--hairline-strong)] hover:bg-[var(--surface-2)]"
+            >
+              {photoBusy ? (
+                <Loader2 className="size-4 animate-spin" strokeWidth={1.5} aria-hidden />
+              ) : (
+                <Upload className="size-4" strokeWidth={1.5} aria-hidden />
+              )}
+              {photoBusy ? "Processing…" : "Upload photo"}
+            </Button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              onChange={(e) => void pick(e.target.files?.[0])}
+              className="sr-only"
+              aria-label="Upload a profile photo"
+            />
+            <p className="text-[12px] text-[var(--muted)]">
+              PNG, JPG or WebP under 2 MB. Cropped to a square and saved at a public image URL.
+            </p>
+            {photoError ? (
+              <p className="text-[12px] text-[var(--destructive)]">{photoError}</p>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field label="Full name" htmlFor="account-name" error={nameError}>
+            <Input
+              id="account-name"
+              autoComplete="name"
+              aria-invalid={nameError ? true : undefined}
+              aria-describedby={nameError ? "account-name-error" : undefined}
+              {...form.register("displayName")}
+              className="h-11 rounded-full bg-[var(--surface-2)] px-4 text-[var(--ivory)]"
+            />
+          </Field>
+          <Field label="Email" htmlFor="account-email">
+            <Input
+              id="account-email"
+              value={user.email}
+              readOnly
+              className="h-11 rounded-full bg-[var(--surface-2)] px-4 text-[var(--muted)]"
+            />
+            <p className="text-[12px] text-[var(--faint)]">Email change comes with verification.</p>
+          </Field>
+        </div>
+
+        <div className="flex justify-end">
+          <Button
+            type="submit"
+            disabled={form.formState.isSubmitting}
+            className="h-11 rounded-full bg-[var(--lime)] px-6 text-[var(--ink)] hover:bg-[var(--lime)]/90"
+          >
+            {form.formState.isSubmitting ? (
+              <>
+                <Loader2 className="size-4 animate-spin" strokeWidth={1.5} aria-hidden />
+                Saving…
+              </>
+            ) : (
+              "Save changes"
+            )}
+          </Button>
+        </div>
+      </form>
     </Panel>
   );
 }
@@ -362,48 +453,62 @@ export function SavedDesignsPanel() {
 
 /* ---------------------------------------------------------------- addresses */
 
-type Address = {
-  id: string;
-  label: string;
-  fullName: string;
-  phone: string;
-  address: string;
-  city: string;
-  province: string;
-  postalCode: string;
-};
-
 const BLANK_ADDRESS: Omit<Address, "id"> = {
   label: "Home",
   fullName: "",
   phone: "",
   address: "",
   city: "",
-  province: "",
+  province: "Punjab",
   postalCode: "",
 };
 
 export function AddressesPanel() {
-  const [addresses, setAddresses] = useState<Address[]>([]);
+  const [book, setBook] = useState<AddressBook | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const addresses = book?.entries ?? [];
+  useEffect(() => {
+    let active = true;
+    void import("@/server/actions/addresses").then((mod) => mod.readAddressBook())
+      .then((data) => { if (active) setBook(data); })
+      .catch(() => { if (active) setFailed(true); });
+    return () => { active = false; };
+  }, []);
   const [editing, setEditing] = useState<Address | null>(null);
   const [adding, setAdding] = useState(false);
   const open = adding || editing !== null;
 
-  function save(next: Omit<Address, "id">) {
-    if (editing) {
-      setAddresses((list) => list.map((a) => (a.id === editing.id ? { ...a, ...next } : a)));
-      toast.success("Address updated", { description: next.label });
-    } else {
-      setAddresses((list) => [{ ...next, id: `a-${Date.now().toString(36)}` }, ...list]);
-      toast.success("Address added", { description: next.label });
+  async function persist(entries: Address[]) {
+    if (saving || !book) return;
+    setSaving(true);
+    try {
+      const { saveAddressBook } = await import("@/server/actions/addresses");
+      setBook(await saveAddressBook({ revision: book.revision, entries }));
+      setEditing(null);
+      setAdding(false);
+      toast.success("Addresses updated");
+    } catch {
+      toast.error("Could not save. Check your connection or reload to see recent edits.");
+    } finally {
+      setSaving(false);
     }
-    setEditing(null);
-    setAdding(false);
   }
+
+  function save(next: Omit<Address, "id">) {
+    const result = addressSchema.safeParse({ ...next, id: editing?.id ?? crypto.randomUUID() });
+    if (!result.success) {
+      toast.error(result.error.issues[0]?.message ?? "Check the address fields.");
+      return;
+    }
+    return persist(editing ? addresses.map((a) => a.id === editing.id ? result.data : a) : [...addresses, result.data]);
+  }
+
+  if (!book) return <p role="status">{failed ? "Saved addresses are unavailable. Reload or enter details at checkout." : "Loading addresses…"}</p>;
 
   return (
     <Panel>
-      <PanelTitle description="Practice with sample addresses. They disappear when you leave this tab.">
+      <PanelTitle description="The first address is your default. Use sample shipping details for this demo.">
         Addresses
       </PanelTitle>
 
@@ -411,7 +516,7 @@ export function AddressesPanel() {
         <EmptyState
           eyebrow="No addresses yet"
           title="No addresses yet."
-          body="Checkout asks for shipping details separately."
+          body="Save an address to use at checkout."
           icon={<MapPin className="size-7" strokeWidth={1.5} aria-hidden />}
           action={
             <Button
@@ -430,10 +535,11 @@ export function AddressesPanel() {
               <BlurFade key={address.id} {...REVEAL} delay={index * 0.05}>
                 <div className="flex items-start justify-between gap-4 rounded-[var(--inner-radius)] border border-[var(--hairline)] bg-[var(--surface-2)] p-5">
                   <div className="flex min-w-0 flex-col gap-1">
-                    <span className="lux-eyebrow text-[var(--lime)]">{address.label}</span>
+                    <span className="lux-eyebrow text-[var(--lime)]">{address.label}{index === 0 ? " · Default" : ""}</span>
+                    {index > 0 && <button type="button" disabled={saving} className="min-h-11 text-left underline" onClick={() => persist([address, ...addresses.filter((a) => a.id !== address.id)])}>Make default</button>}
                     <span className="text-[14px] text-[var(--ivory)]">{address.fullName}</span>
                     <span className="text-[13px] leading-[1.6] text-[var(--muted)]">
-                      {address.address}, {address.city} {address.postalCode}
+                      {address.address}, {address.city}, {address.province} {address.postalCode}
                     </span>
                     <span className="text-[13px] text-[var(--muted)]">{address.phone}</span>
                   </div>
@@ -452,8 +558,9 @@ export function AddressesPanel() {
                       size="icon"
                       aria-label={`Delete ${address.label} address`}
                       onClick={() => {
-                        setAddresses((list) => list.filter((a) => a.id !== address.id));
-                        toast("Address deleted", { description: address.label });
+                        if (window.confirm(`Remove ${address.label} from your account?`)) {
+                          void persist(addresses.filter((a) => a.id !== address.id));
+                        }
                       }}
                       className="size-11 rounded-full text-[var(--muted)] hover:text-[var(--destructive)]"
                     >
@@ -487,7 +594,7 @@ export function AddressesPanel() {
       >
         {/* Keyed so switching between "add" and a saved address remounts the
             draft instead of carrying the previous form's values over. */}
-        <AddressDialog key={editing?.id ?? "new"} initial={editing} onSave={save} />
+        <AddressDialog key={editing?.id ?? "new"} initial={editing} saving={saving} onSave={save} />
       </Dialog>
     </Panel>
   );
@@ -495,9 +602,11 @@ export function AddressesPanel() {
 
 function AddressDialog({
   initial,
+  saving,
   onSave,
 }: {
   initial: Address | null;
+  saving: boolean;
   onSave: (address: Omit<Address, "id">) => void;
 }) {
   const [draft, setDraft] = useState<Omit<Address, "id">>(initial ?? BLANK_ADDRESS);
@@ -505,19 +614,19 @@ function AddressDialog({
     draft.fullName.trim() !== "" &&
     draft.address.trim() !== "" &&
     draft.city.trim() !== "" &&
-    draft.postalCode.trim() !== "";
+    draft.phone.trim() !== "";
 
   const set = (key: keyof Omit<Address, "id">) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setDraft((d) => ({ ...d, [key]: e.target.value }));
 
   return (
-    <DialogContent className="lux gap-5 rounded-[var(--card-radius)] border-[var(--hairline)] bg-[var(--surface-1)] p-6 text-[var(--ivory)] [box-shadow:var(--inner-highlight)] sm:max-w-[520px]">
+    <DialogContent className="lux max-h-[90dvh] overflow-y-auto gap-5 rounded-[var(--card-radius)] border-[var(--hairline)] bg-[var(--surface-1)] p-6 text-[var(--ivory)] [box-shadow:var(--inner-highlight)] sm:max-w-[520px]">
       <DialogHeader>
         <DialogTitle className="lux-display text-[22px]">
           {initial ? "Edit address" : "Add an address"}
         </DialogTitle>
         <DialogDescription className="text-[var(--muted)]">
-          This preview stays in this tab. Use sample details.
+          Save sample shipping details to your account.
         </DialogDescription>
       </DialogHeader>
 
@@ -555,6 +664,13 @@ function AddressDialog({
             className="h-11 rounded-full bg-[var(--surface-2)] px-4 text-[var(--ivory)]"
           />
         </Field>
+        <Field label="Province" htmlFor="address-province">
+          <select id="address-province" value={draft.province}
+            onChange={(e) => setDraft({ ...draft, province: e.target.value as Address["province"] })}
+            className="h-11 w-full rounded-lg bg-[var(--surface-2)] px-3">
+            {PROVINCES.map((province) => <option key={province}>{province}</option>)}
+          </select>
+        </Field>
         <Field label="Postal code" htmlFor="address-postal">
           <Input
             id="address-postal"
@@ -580,11 +696,11 @@ function AddressDialog({
           </Button>
         </DialogClose>
         <Button
-          disabled={!complete}
+          disabled={!complete || saving}
           onClick={() => onSave(draft)}
           className="h-11 rounded-full bg-[var(--lime)] px-6 text-[var(--ink)] hover:bg-[var(--lime)]/90"
         >
-          Save address preview
+          Save address
         </Button>
       </DialogFooter>
     </DialogContent>
@@ -599,11 +715,22 @@ export function SettingsPanel() {
   const pending = useAuthStore((state) => state.pending);
 
   async function clearLocalData() {
+    const owner = useAuthStore.getState().user?.id;
     try {
       await signOut();
     } catch {
       toast.error("Could not sign out. Check your connection and try again.");
       return;
+    }
+    if (owner) {
+      try {
+        for (const key of ["designs", "orders", "cart", "cart-sync-pending"]) {
+          localStorage.removeItem(`vend3d-${key}:${owner}`);
+        }
+      } catch {
+        toast.error("Signed out. Clear site data in your browser to remove local copies.");
+        return;
+      }
     }
     useDesignsStore.setState({ designs: [] });
     useOrdersStore.setState({ orders: [] });
@@ -632,7 +759,7 @@ export function SettingsPanel() {
       </div>
 
       <Dialog open={confirming} onOpenChange={setConfirming}>
-        <DialogContent className="lux gap-5 rounded-[var(--card-radius)] border-[var(--hairline)] bg-[var(--surface-1)] p-6 text-[var(--ivory)] [box-shadow:var(--inner-highlight)] sm:max-w-[440px]">
+        <DialogContent className="lux max-h-[90dvh] overflow-y-auto gap-5 rounded-[var(--card-radius)] border-[var(--hairline)] bg-[var(--surface-1)] p-6 text-[var(--ivory)] [box-shadow:var(--inner-highlight)] sm:max-w-[440px]">
           <DialogHeader>
             <DialogTitle className="lux-display text-[22px]">Clear local copies and sign out?</DialogTitle>
             <DialogDescription className="text-[var(--muted)]">

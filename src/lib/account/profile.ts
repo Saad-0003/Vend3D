@@ -1,3 +1,6 @@
+import { z } from "zod";
+import { nameSchema } from "@/lib/auth/schemas";
+
 /**
  * Account display helpers for `/account` (plan.md Phase 3).
  *
@@ -5,6 +8,11 @@
  * fallback follow one rule, and so the rules are unit-testable without
  * rendering anything — the same reason the auth schemas live in `lib/auth`.
  */
+
+/** Profile edit form: the same 2–80 trimmed rule the server action enforces. */
+export const profileFormSchema = z.object({ displayName: nameSchema });
+
+export type ProfileFormValues = z.infer<typeof profileFormSchema>;
 
 /**
  * First name for the account heading: "Ada Lovelace" → "Ada".

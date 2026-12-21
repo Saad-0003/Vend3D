@@ -20,5 +20,6 @@ export async function allow(key: string, max: number, windowSeconds: number): Pr
 export const LIMITS = {
   designSave: { max: 30, window: 60 },
   checkout: { max: 10, window: 60 },
+  profileUpdate: { max: 10, window: 60 },
   adminMutation: { max: 60, window: 60 },
 } as const;

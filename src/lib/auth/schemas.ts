@@ -75,10 +75,28 @@ export type AuthUser = {
   /** Display name; derived from the email prefix when OAuth omits one (Phase 3). */
   name: string;
   role: AuthRole;
+  /** Public profile photo URL (`Profile.avatarUrl`); unset until one is uploaded. */
+  avatarUrl?: string;
 };
 
 export type SignInInput = { email: string; password: string };
 export type SignUpInput = { email: string; password: string; name: string };
+
+/** Profile edits from `/account`: name plus an optional rasterised PNG data URL. */
+export type ProfileUpdateInput = {
+  displayName: string;
+  avatarDataUrl?: string;
+};
+
+export type ProfileUpdateResult =
+  | {
+      ok: true;
+      /** Canonical values read back from the persisted profile row. */
+      profile: { displayName: string; avatarUrl: string | null };
+      /** Set when the name saved but the photo upload failed. */
+      warning?: string;
+    }
+  | { ok: false; error: string };
 
 export type AuthResult =
   | { ok: true; user: AuthUser; /** Email confirmation is pending: no session yet. */ needsConfirmation?: boolean }

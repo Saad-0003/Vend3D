@@ -128,8 +128,9 @@ export const useDesignsStore = create<DesignsState & DesignsActions>()(
       },
 
       async hydrateFromServer() {
+        const snapshot = get().designs;
         const rows = await pullDesigns();
-        if (!rows) return;
+        if (!rows || snapshot !== get().designs) return;
         const unsynced = get().designs.filter((design) => design.id.startsWith("d-"));
         set({ designs: [...rows, ...unsynced].slice(0, MAX_DESIGNS) });
       },

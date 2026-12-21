@@ -1,5 +1,8 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import type { Address } from "@/lib/account/addresses";
+import { useAuthStore } from "@/stores/auth-store";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -45,6 +48,16 @@ export function DetailsStep({
     resolver: zodResolver(detailsSchema),
     defaultValues,
   });
+  const [saved, setSaved] = useState<Address[]>([]);
+  const userId = useAuthStore((s) => s.user?.id);
+  useEffect(() => {
+    if (!userId) return;
+    let active = true;
+    void import("@/server/actions/addresses").then((mod) => mod.readAddressBook())
+      .then(({ entries }) => { if (active) setSaved(entries); })
+      .catch(() => { if (active) setSaved([]); });
+    return () => { active = false; };
+  }, [userId]);
   const shippingMethodId = form.watch("shippingMethodId");
 
   return (
@@ -69,6 +82,16 @@ export function DetailsStep({
             </>
           }
         >
+          {saved.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {saved.map(({ id, label, ...address }, index) => (
+                <Button key={id} type="button" variant="outline" className="min-h-11"
+                  onClick={() => form.reset({ ...form.getValues(), ...address })}>
+                  Use {label}{index === 0 ? " (default)" : ""}
+                </Button>
+              ))}
+            </div>
+          )}
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <FormField
               control={form.control}

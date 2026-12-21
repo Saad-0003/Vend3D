@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { clearCartSync, enqueueCartSync, hasPendingCartSync } from "@/lib/offline/cart-queue";
+import { clearCartSync, enqueueCartSync, hasPendingCartSync, setCartOwner } from "@/lib/offline/cart-queue";
 
 describe("offline cart queue", () => {
   beforeEach(() => clearCartSync());
@@ -12,4 +12,15 @@ describe("offline cart queue", () => {
     clearCartSync();
     expect(hasPendingCartSync()).toBe(false);
   });
+});
+
+it("keeps pending writes separate across sessions", () => {
+  setCartOwner("first");
+  enqueueCartSync();
+  setCartOwner("second");
+  expect(hasPendingCartSync()).toBe(false);
+  setCartOwner("first");
+  expect(hasPendingCartSync()).toBe(true);
+  clearCartSync();
+  setCartOwner(null);
 });

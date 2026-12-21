@@ -10,7 +10,14 @@ import type {
   SignInInput,
   SignUpInput,
 } from "@/lib/auth/schemas";
+import {
+  getCachedUser,
+  resetCachedUser,
+  setCachedUser,
+} from "@/lib/auth/session-cache";
 import type { MockAuthService, MockSessionState } from "@/lib/auth/service";
+
+export { setCachedUser } from "@/lib/auth/session-cache";
 
 /**
  * Supabase implementation of the AuthService contract (plan.md Phase 3). The
@@ -19,12 +26,11 @@ import type { MockAuthService, MockSessionState } from "@/lib/auth/service";
  * `hydrateSession()` and Supabase's auth listener — the server remains the
  * authority for every protected action.
  */
-let cachedUser: AuthUser | null = null;
 let listening = false;
 
 /** Test hook: module-level cache must not leak between isolated unit cases. */
 export function resetSupabaseAuthCache(): void {
-  cachedUser = null;
+  resetCachedUser();
 }
 
 function displayNameFor(user: User): string {
@@ -40,14 +46,21 @@ async function toAuthUser(user: User): Promise<AuthUser> {
   const supabase = getSupabaseBrowserClient();
   const { data: profile } = await supabase
     .from("Profile")
-    .select("role")
+    .select("role, displayName, avatarUrl")
     .eq("id", user.id)
     .maybeSingle();
+  const row = profile as
+    | { role?: string | null; displayName?: string | null; avatarUrl?: string | null }
+    | null;
+  // Profile is the single source of truth once the row exists; metadata only
+  // seeds a missing row (or an OAuth account before `ensureProfile` runs).
+  const profileName = row?.displayName?.trim();
   return {
     id: user.id,
     email: user.email ?? "",
-    name: displayNameFor(user),
-    role: profile?.role === "admin" ? "admin" : "user",
+    name: profileName || displayNameFor(user),
+    role: row?.role === "admin" ? "admin" : "user",
+    avatarUrl: row?.avatarUrl ?? undefined,
   };
 }
 
@@ -57,11 +70,11 @@ function attachListener(): void {
   const supabase = getSupabaseBrowserClient();
   supabase.auth.onAuthStateChange((_event: AuthChangeEvent, session: Session | null) => {
     if (!session?.user) {
-      cachedUser = null;
+      setCachedUser(null);
       return;
     }
     void toAuthUser(session.user).then((user) => {
-      cachedUser = user;
+      setCachedUser(user);
     });
   });
 }
@@ -101,7 +114,7 @@ export const supabaseAuthService: MockAuthService = {
     if (!profile.ok) return { ok: false, error: profile.error };
 
     await this.hydrateSession?.();
-    return { ok: true, user: cachedUser ?? (await toAuthUser(data.user)) };
+    return { ok: true, user: getCachedUser() ?? (await toAuthUser(data.user)) };
   },
 
   async signUp(input: SignUpInput): Promise<AuthResult> {
@@ -134,20 +147,22 @@ export const supabaseAuthService: MockAuthService = {
     const profile = await ensureProfile({ displayName: input.name.trim() });
     if (!profile.ok) return { ok: false, error: profile.error };
     await this.hydrateSession?.();
-    return { ok: true, user: cachedUser ?? (await toAuthUser(data.user)) };
+    return { ok: true, user: getCachedUser() ?? (await toAuthUser(data.user)) };
   },
 
   async signOut() {
-    cachedUser = null;
-    await getSupabaseBrowserClient().auth.signOut();
+    const result = await getSupabaseBrowserClient().auth.signOut();
+    if (result?.error) throw new Error("Sign out failed");
+    setCachedUser(null);
   },
 
   getCurrentUser() {
-    return cachedUser;
+    return getCachedUser();
   },
 
   getSessionState(): MockSessionState {
-    return cachedUser ? { status: "active", user: cachedUser } : { status: "signed-out" };
+    const user = getCachedUser();
+    return user ? { status: "active", user } : { status: "signed-out" };
   },
 
   async hydrateSession(): Promise<MockSessionState> {
@@ -155,10 +170,11 @@ export const supabaseAuthService: MockAuthService = {
     const supabase = getSupabaseBrowserClient();
     const { data } = await supabase.auth.getSession();
     if (!data.session?.user) {
-      cachedUser = null;
+      setCachedUser(null);
       return { status: "signed-out" };
     }
-    cachedUser = await toAuthUser(data.session.user);
-    return { status: "active", user: cachedUser };
+    const user = await toAuthUser(data.session.user);
+    setCachedUser(user);
+    return { status: "active", user };
   },
 };

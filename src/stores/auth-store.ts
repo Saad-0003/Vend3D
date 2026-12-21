@@ -3,8 +3,10 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
+import { pushProfileUpdate } from "@/lib/backend-sync";
 import { authService } from "@/lib/auth/service";
-import type { AuthUser } from "@/lib/auth/schemas";
+import { setCachedUser } from "@/lib/auth/session-cache";
+import type { AuthUser, ProfileUpdateInput } from "@/lib/auth/schemas";
 /**
  * Auth session mirror (plan.md Phase 3, DECISIONS.md D-051).
  *
@@ -27,6 +29,8 @@ type AuthState = {
   pending: boolean;
   /** Last actionable service error, shown verbatim by the auth form. */
   error: string | null;
+  /** Non-fatal profile outcome, e.g. name saved but the avatar upload failed. */
+  profileWarning: string | null;
   /**
    * True when a session existed but its expiry has passed (mock TTL, D-093).
    * Distinct from signed-out so the guards can show the recovery dialog that
@@ -42,7 +46,23 @@ type AuthActions = {
   signOut: () => Promise<void>;
   /** `force` re-reads the server session after the Supabase service is installed. */
   hydrate: (force?: boolean) => Promise<void>;
+  /** Saves name/avatar through the server action; falls back to the local mirror offline. */
+  updateProfile: (input: ProfileUpdateInput) => Promise<boolean>;
 };
+
+/** Builds the next identity from the canonical profile the server persisted. */
+function withProfile(
+  user: AuthUser,
+  profile: { displayName: string; avatarUrl: string | null },
+): AuthUser {
+  return {
+    id: user.id,
+    email: user.email,
+    role: user.role,
+    name: profile.displayName,
+    ...(profile.avatarUrl ? { avatarUrl: profile.avatarUrl } : {}),
+  };
+}
 
 /**
  * Adopts a successful result. Preferring what actually persisted matters: the
@@ -63,6 +83,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       pending: false,
       expired: false,
       error: null,
+      profileWarning: null,
 
       async signIn(input) {
         set({ pending: true });
@@ -102,7 +123,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
         set({ pending: true });
         try {
           await authService.signOut();
-          set({ user: null, expired: false, error: null });
+          set({ user: null, expired: false, error: null, profileWarning: null });
         } finally {
           set({ pending: false });
         }
@@ -122,6 +143,52 @@ export const useAuthStore = create<AuthState & AuthActions>()(
           set({ user: authService.getCurrentUser() ?? state.user, expired: false, hydrated: true });
         } else {
           set({ user: null, expired: state.status === "expired", hydrated: true });
+        }
+      },
+
+      async updateProfile(input) {
+        const current = get().user;
+        if (!current) {
+          set({ error: "Your session expired. Sign in again to save." });
+          return false;
+        }
+        set({ pending: true, error: null, profileWarning: null });
+        try {
+          const result = await pushProfileUpdate(input);
+          if (get().user?.id !== current.id) return false;
+          if (result && !result.ok) {
+            set({ error: result.error });
+            return false;
+          }
+          if (result?.ok) {
+            const next = withProfile(current, result.profile);
+            // Keep the Supabase session cache in step: the next hydrate() prefers it.
+            setCachedUser(next);
+            set({ user: next, error: null, profileWarning: result.warning ?? null });
+            return true;
+          }
+
+          // Server unreachable (browser-local mode or offline): keep the edit local.
+          const local = authService.updateProfile
+            ? await authService.updateProfile(input)
+            : null;
+          if (!local || !local.ok) {
+            set({
+              error:
+                local && !local.ok
+                  ? local.error
+                  : "We couldn't reach the server. Check your connection and try again.",
+            });
+            return false;
+          }
+          const next = withProfile(current, local.profile);
+          set({ user: next, error: null, profileWarning: local.warning ?? null });
+          return true;
+        } catch {
+          set({ error: "We couldn't save your profile. Try again." });
+          return false;
+        } finally {
+          set({ pending: false });
         }
       },
     }),

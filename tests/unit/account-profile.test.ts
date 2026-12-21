@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { firstNameOf, initialsOf } from "@/lib/account/profile";
+import { firstNameOf, initialsOf, profileFormSchema } from "@/lib/account/profile";
 import { formatOrderDate } from "@/lib/checkout/order";
 
 /**
@@ -50,6 +50,20 @@ describe("initialsOf", () => {
 
   it("falls back to the brand mark when there is nothing to read", () => {
     expect(initialsOf("", "")).toBe("V3");
+  });
+});
+
+describe("profileFormSchema", () => {
+  it("trims a valid name", () => {
+    expect(profileFormSchema.parse({ displayName: "  Ada Lovelace  " })).toEqual({
+      displayName: "Ada Lovelace",
+    });
+  });
+
+  it("rejects names shorter than 2 or longer than 80 characters", () => {
+    expect(profileFormSchema.safeParse({ displayName: "A" }).success).toBe(false);
+    expect(profileFormSchema.safeParse({ displayName: "x".repeat(81) }).success).toBe(false);
+    expect(profileFormSchema.safeParse({ displayName: "   " }).success).toBe(false);
   });
 });
 

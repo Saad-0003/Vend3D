@@ -68,7 +68,7 @@ test.describe("forgot password", () => {
     await page.getByRole("main").getByRole("button", { name: "Preview reset" }).click();
     await expect(page).toHaveURL(/\/auth\/check-email\?preview=reset$/, SLOW);
 
-    await expect(page.getByRole("heading", { name: "Check your inbox" })).toBeVisible(SLOW);
+    await expect(page.getByRole("heading", { name: "Recovery preview" })).toBeVisible(SLOW);
     await expect(page.getByTestId("check-email-copy")).not.toContainText("not-an-email@example.com");
     await expect(page.getByTestId("check-email-copy")).toContainText("They do not send email");
 

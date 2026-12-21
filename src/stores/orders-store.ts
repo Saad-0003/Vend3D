@@ -99,8 +99,9 @@ export const useOrdersStore = create<OrdersState & OrdersActions>()(
       },
 
       async hydrateFromServer() {
+        const snapshot = get().orders;
         const rows = await pullOrders();
-        if (!rows) return;
+        if (!rows || snapshot !== get().orders) return;
         // A DB pull replaces the records; carry the checkout ids over by key so
         // a confirmation link opened before the pull still resolves.
         const aliases = new Map(

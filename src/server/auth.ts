@@ -17,7 +17,7 @@ export async function getSessionUser(): Promise<AuthUser | null> {
 
   const profile = await prisma.profile.findUnique({
     where: { id: user.id },
-    select: { role: true, displayName: true },
+    select: { role: true, displayName: true, avatarUrl: true },
   });
 
   return {
@@ -29,6 +29,7 @@ export async function getSessionUser(): Promise<AuthUser | null> {
       user.email?.split("@")[0] ||
       "there",
     role: profile?.role === "admin" ? "admin" : "user",
+    avatarUrl: profile?.avatarUrl ?? undefined,
   };
 }
 

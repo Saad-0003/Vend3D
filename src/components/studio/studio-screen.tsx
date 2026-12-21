@@ -293,7 +293,7 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
         <StudioSidebar
           product={product}
           configuration={configuration}
-          onChange={(next) => run(() => update(product, next))}
+          onChange={(next) => update(product, next)}
           decalUrl={decalUrl}
           onDecalChange={() => setDecalUrl(getDecalAsset(product.slug)?.url ?? null)}
           reduced={reduced}

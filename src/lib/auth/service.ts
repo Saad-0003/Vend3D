@@ -10,7 +10,15 @@ import {
   withDemoAdmin,
   type StoredAccount,
 } from "@/lib/auth/accounts";
-import type { AuthService, AuthUser, SignInInput, SignUpInput } from "@/lib/auth/schemas";
+import {
+  nameSchema,
+  type AuthService,
+  type AuthUser,
+  type ProfileUpdateInput,
+  type ProfileUpdateResult,
+  type SignInInput,
+  type SignUpInput,
+} from "@/lib/auth/schemas";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 
 /**
@@ -83,6 +91,9 @@ function readSession(storage: StorageLike): StoredSession | null {
         email: parsed.email,
         name: parsed.name ?? parsed.email,
         role: parsed.role === "admin" ? "admin" : "user",
+        ...(typeof parsed.avatarUrl === "string" && parsed.avatarUrl
+          ? { avatarUrl: parsed.avatarUrl }
+          : {}),
       },
       // Pre-U3 sessions never expire; absent timestamp is honoured as null.
       expiresAt: typeof parsed.expiresAt === "number" ? parsed.expiresAt : null,
@@ -126,6 +137,8 @@ export type MockAuthService = AuthService & {
   getSessionState: () => MockSessionState;
   /** Async session read for cookie-backed services; the mock resolves in place. */
   hydrateSession?: () => Promise<MockSessionState>;
+  /** Browser-local profile edit; the Supabase service uses the server action instead. */
+  updateProfile?: (input: ProfileUpdateInput) => Promise<ProfileUpdateResult>;
 };
 
 /**
@@ -200,6 +213,55 @@ export function createMockAuthService(storage: StorageLike): MockAuthService {
         ? ({ status: "expired", user: session.user } as const)
         : ({ status: "active", user: session.user } as const);
     },
+
+    async updateProfile(input: ProfileUpdateInput) {
+      const session = readSession(storage);
+      if (!session || hasExpired(session, Date.now())) {
+        return { ok: false, error: "Your session expired. Sign in again to save." } as const;
+      }
+      const name = nameSchema.safeParse(input.displayName);
+      if (!name.success) {
+        return {
+          ok: false,
+          error: "Enter a display name between 2 and 80 characters.",
+        } as const;
+      }
+
+      let nextAvatar: string | undefined;
+      if (input.avatarDataUrl !== undefined) {
+        if (!/^data:image\/(?:png|jpe?g|webp);base64,/.test(input.avatarDataUrl)) {
+          return { ok: false, error: "Upload failed: PNG, JPG or WebP images only." } as const;
+        }
+        nextAvatar = input.avatarDataUrl;
+      }
+
+      const nextUser: AuthUser = {
+        ...session.user,
+        name: name.data,
+        ...(nextAvatar !== undefined ? { avatarUrl: nextAvatar } : {}),
+      };
+      // Keep the registry in step so a later sign-in shows the edited profile.
+      const accounts = readAccountsWithDemoAdmin(storage).map((account) =>
+        account.id === session.user.id
+          ? {
+              ...account,
+              name: name.data,
+              ...(nextAvatar !== undefined ? { avatarUrl: nextAvatar } : {}),
+            }
+          : account,
+      );
+      storage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+      // Preserve the original expiry: editing a profile must not extend a session.
+      storage.setItem(USER_KEY, JSON.stringify({ ...nextUser, expiresAt: session.expiresAt }));
+
+      return {
+        ok: true,
+        profile: {
+          displayName: name.data,
+          avatarUrl: nextAvatar ?? session.user.avatarUrl ?? null,
+        },
+      } as const;
+    },
   };
 }
 
@@ -258,4 +320,11 @@ export const authService: MockAuthService = {
   getSessionState: () => activeAuthService.getSessionState(),
   hydrateSession: () =>
     activeAuthService.hydrateSession?.() ?? Promise.resolve(activeAuthService.getSessionState()),
+  updateProfile: (input) =>
+    activeAuthService.updateProfile
+      ? activeAuthService.updateProfile(input)
+      : Promise.resolve({
+          ok: false,
+          error: "We couldn't reach the server. Check your connection and try again.",
+        }),
 };

@@ -4,7 +4,6 @@ import { motion, useReducedMotion } from "framer-motion";
 
 import { AuthForm } from "@/components/auth/auth-form";
 import { AuthStage } from "@/components/auth/auth-stage";
-import { GoogleButton } from "@/components/auth/google-button";
 
 /** EASE from `components/home/motion.ts` — the system's single curve. */
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -77,12 +76,7 @@ export function AuthScreen({ mode, next }: { mode: Mode; next: string }) {
 
             <AuthForm mode={mode} next={next} />
 
-            <div className="flex items-center gap-3" role="separator" aria-label="Or continue with">
-              <span className="h-px flex-1 bg-[var(--hairline)]" aria-hidden />
-              <span className="text-[11px] uppercase tracking-[0.14em] text-[var(--muted)]">or</span>
-              <span className="h-px flex-1 bg-[var(--hairline)]" aria-hidden />
-            </div>
-            <GoogleButton />
+
 
             <p className="text-center text-[13px] text-[var(--muted)]">
               {copy.prompt}{" "}

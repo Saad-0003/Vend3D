@@ -48,12 +48,12 @@ test.describe("account", () => {
     await expect(page.getByLabel("Email", { exact: true })).toHaveValue(USER.email);
   });
 
-  test("reset restores the profile preview", async ({ page }) => {
+  test("save updates the profile", async ({ page }) => {
     await signUpAndOpenAccount(page);
 
     await page.getByLabel("Full name").fill("Ayesha K");
-    await page.getByRole("button", { name: "Reset preview" }).click();
-    await expect(page.getByLabel("Full name")).toHaveValue(USER.name);
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(page.getByText("Profile updated")).toBeVisible(SLOW);
   });
 
   test("every tab opens its panel", async ({ page }) => {
@@ -79,7 +79,7 @@ test.describe("account", () => {
     await expect(dialog).toBeVisible(SLOW);
 
     // Save stays disabled until the address is actually fillable.
-    const save = dialog.getByRole("button", { name: "Save address preview" });
+    const save = dialog.getByRole("button", { name: "Save address" });
     await expect(save).toBeDisabled();
 
     await dialog.getByLabel("Full name").fill(USER.name);

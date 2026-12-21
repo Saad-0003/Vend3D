@@ -49,11 +49,19 @@ model Profile {
   role        Role     @default(customer)
   createdAt   DateTime @default(now())
 
+  addressBook AddressBook?
   designs  Design[]
   cartItems CartItem[]
   orders   Order[]
 
   @@index([role])
+}
+
+model AddressBook {
+  userId String @id @db.Uuid
+  user Profile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  revision Int @default(1)
+  entries Json
 }
 
 model Product {
