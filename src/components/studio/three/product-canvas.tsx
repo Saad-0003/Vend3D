@@ -2,9 +2,9 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { useThree } from "@react-three/fiber";
-import { ContactShadows, Environment, OrbitControls } from "@react-three/drei";
+import { ContactShadows, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { StudioLighting } from "@/components/three/studio-lighting";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 
 import type { CameraPresetKey, ProductConfig } from "@/lib/products/config";
@@ -131,10 +131,7 @@ export default function ProductCanvas({
         gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}
         controls={false}
       >
-        <StudioEnvironment />
-        <ambientLight intensity={0.25} />
-        <directionalLight position={[3, 4, 2]} intensity={1.1} />
-        <directionalLight position={[-3, 2, -3]} intensity={0.85} color="#f5f5ff" />
+        <StudioLighting />
         <Suspense fallback={null}>
           <ProductModel
             key={retryCount}
@@ -156,19 +153,6 @@ export default function ProductCanvas({
       <ModelLoadOverlay url={product.model.glb} onRetry={handleRetry} />
     </div>
   );
-}
-
-/**
- * Soft studio light from the bundled RoomEnvironment. Local, so the viewer never
- * waits on a remote HDR. The scene is built once and disposed with the canvas.
- */
-function StudioEnvironment() {
-  const scene = useMemo(() => {
-    const pmrem = new THREE.PMREMGenerator(new THREE.WebGLRenderer());
-    return pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  }, []);
-  useEffect(() => () => scene.dispose(), [scene]);
-  return <Environment map={scene} environmentIntensity={0.6} />;
 }
 
 function CameraRig({
@@ -234,7 +218,7 @@ function CameraRig({
       motion.current = null;
     };
 
-    const glide = (to: THREE.Vector3, duration = 240) => {
+    const glide = (to: THREE.Vector3, duration = 380) => {
       const c = controls.current;
       if (!c) return;
       cancelMotion();
@@ -243,12 +227,19 @@ function CameraRig({
         c.update();
         return;
       }
-      const from = camera.position.clone();
+      const start = new THREE.Spherical().setFromVector3(camera.position.clone().sub(c.target));
+      const end = new THREE.Spherical().setFromVector3(to.clone().sub(c.target));
+      const angle = end.theta - start.theta;
+      const sweep = Math.atan2(Math.sin(angle), Math.cos(angle));
       const started = performance.now();
       const frame = () => {
         const t = Math.min(1, (performance.now() - started) / duration);
         const eased = 1 - Math.pow(1 - t, 3);
-        camera.position.lerpVectors(from, to, eased);
+        camera.position.setFromSphericalCoords(
+          THREE.MathUtils.lerp(start.radius, end.radius, eased),
+          THREE.MathUtils.lerp(start.phi, end.phi, eased),
+          start.theta + sweep * eased,
+        ).add(c.target);
         c.update();
         motion.current = t < 1 ? requestAnimationFrame(frame) : null;
       };

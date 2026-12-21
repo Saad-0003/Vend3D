@@ -10,9 +10,9 @@ import {
   type ReactNode,
 } from "react";
 import { useFrame } from "@react-three/fiber";
-import { ContactShadows, Environment, useGLTF } from "@react-three/drei";
+import { ContactShadows, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { StudioLighting } from "@/components/three/studio-lighting";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import ProductViewer3D from "@/components/three/product-viewer-3d";
 
@@ -24,8 +24,8 @@ import bottleGlb from "@/assets/models/bottle.glb";
 const SHIRT_URL = shirtGlb;
 // Hovering the hero preloads the other models so their first studio visit is instant.
 const OTHER_MODEL_URLS = [capGlb, mugGlb, bottleGlb];
-/** drei's autoRotateSpeed of 2 means one revolution per 30s; ~22s keeps it alive. */
-const AUTO_ROTATE_SPEED = 2 / (22 / 30);
+/** drei's autoRotateSpeed of 2 means one revolution per 30s; ~48s keeps it alive. */
+const AUTO_ROTATE_SPEED = 2 / (48 / 30);
 /** plan.md: colour updates tween over 300ms. */
 const COLOUR_TWEEN_S = 0.3;
 /** Pointer moves under this many px count as a click (colour cycle), not a drag. */
@@ -69,7 +69,7 @@ export function HeroModel({
 
   useEffect(() => {
     const controls = controlsRef.current;
-    if (turn && controls) controls.setAzimuthalAngle(controls.getAzimuthalAngle() + Math.PI / 2);
+    if (turn && controls) controls.setAzimuthalAngle(controls.getAzimuthalAngle() + Math.PI / 3);
   }, [turn]);
 
   const onCycleRef = useRef(onCycleColor);
@@ -109,7 +109,7 @@ export function HeroModel({
           },
           onDoubleClick: () => controlsRef.current?.reset(),
         }}
-        camera={{ fov: 30, position: [0, 0.35, 2.3] }}
+        camera={{ fov: 30, position: [0.45, 0.22, 2.55] }}
         gl={{ alpha: true, antialias: true }}
         fallback={<NotifyUnavailable onUnavailable={() => onFailedRef.current?.()} />}
         autoRotate={!interacting}
@@ -126,7 +126,7 @@ export function HeroModel({
           onEnd: () => setInteracting(false),
         }}
       >
-        <HeroLights />
+        <StudioLighting />
         <ShirtRig
           color={color}
           onLoaded={() => {
@@ -170,26 +170,6 @@ function NotifyUnavailable({ onUnavailable }: { onUnavailable: () => void }) {
   return null;
 }
 
-function HeroLights() {
-  const scene = useMemo(() => {
-    const pmrem = new THREE.PMREMGenerator(new THREE.WebGLRenderer());
-    const map = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    pmrem.dispose();
-    return map;
-  }, []);
-  useEffect(() => () => scene.dispose(), [scene]);
-
-  return (
-    <>
-      <Environment map={scene} environmentIntensity={0.85} />
-      <ambientLight intensity={0.3} />
-      <directionalLight position={[2.5, 4, 3]} intensity={1.3} />
-      <directionalLight position={[-3, 1.5, -2.5]} intensity={0.5} color="#d7e7ff" />
-      <directionalLight position={[-2, -1, 1.5]} intensity={0.35} color="#c6f135" />
-    </>
-  );
-}
-
 function ShirtRig({
   color,
   onLoaded,
@@ -228,8 +208,8 @@ function ShirtRig({
     () =>
       new THREE.MeshStandardMaterial({
         color: latestColor.current,
-        roughness: 0.5,
-        metalness: 0.35,
+        roughness: 0.84,
+        metalness: 0,
       }),
     [],
   );
