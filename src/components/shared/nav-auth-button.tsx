@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 
 import { AccountMenu } from "@/components/auth/account-menu";
-import { AuthDialog } from "@/components/auth/auth-dialog";
+import dynamic from "next/dynamic";
 import { Button } from "@/components/ui/button";
 import { User } from "lucide-react";
 import { useAuthStore } from "@/stores/auth-store";
@@ -26,6 +26,8 @@ import { useAuthStore } from "@/stores/auth-store";
  * `/signup`), which read `next` server-side and pass it to the form; the navbar
  * dialog always lands on `/account`, which is that default anyway.
  */
+const AuthDialog = dynamic(() => import("@/components/auth/auth-dialog").then((m) => m.AuthDialog));
+
 export function NavAuthButton() {
   const user = useAuthStore((s) => s.user);
   const hydrate = useAuthStore((s) => s.hydrate);
@@ -40,7 +42,7 @@ export function NavAuthButton() {
       variant="ghost"
       size="icon"
       aria-label={user ? "Account menu" : "Sign in"}
-      className="bg-primary text-primary-foreground hover:bg-primary/85 size-8 rounded-full"
+      className="bg-primary text-primary-foreground hover:bg-primary/85 size-11 rounded-full"
     >
       <User className="size-4" strokeWidth={1.5} aria-hidden />
     </Button>
@@ -56,16 +58,16 @@ export function NavAuthButton() {
           size="icon"
           aria-label="Sign in"
           onClick={() => setDialogOpen(true)}
-          className="bg-primary text-primary-foreground hover:bg-primary/85 size-8 rounded-full"
+          className="bg-primary text-primary-foreground hover:bg-primary/85 size-11 rounded-full"
         >
           <User className="size-4" strokeWidth={1.5} aria-hidden />
         </Button>
       )}
 
-      <AuthDialog open={dialogOpen} onOpenChange={setDialogOpen} />
+      {dialogOpen && <AuthDialog open onOpenChange={setDialogOpen} />}
 
       {/* Keeps the avatar reachable without JS: the dialog needs it, this does not. */}
-      <Link href="/login" className="sr-only" tabIndex={user ? -1 : 0}>
+      <Link href="/login" className="sr-only focus:not-sr-only" tabIndex={-1}>
         Sign in
       </Link>
     </>

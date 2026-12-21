@@ -24,15 +24,15 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center gap-4 rounded-2xl border border-dashed border-[color-mix(in_srgb,var(--lime)_35%,transparent)] bg-[var(--surface-1)] px-6 py-16 text-center",
+        "flex flex-col items-center gap-4 rounded-2xl border border-dashed border-[color-mix(in_srgb,var(--lime)_35%,transparent)] bg-[var(--surface-1)] px-6 py-10 md:py-16 text-center",
         className,
       )}
       style={{ borderColor: "color-mix(in srgb, var(--lime) 35%, transparent)" }}
     >
       {icon ? <span className="text-[var(--lime)]">{icon}</span> : null}
       <span className="lux-eyebrow text-[var(--muted)]">{eyebrow}</span>
-      <h3 className="lux-display text-[20px] text-[var(--ivory)]">{title}</h3>
-      {body ? <p className="max-w-md text-[15px] leading-[1.6] text-[var(--muted)]">{body}</p> : null}
+      <h3 className="lux-display text-[26px] text-[var(--ivory)]">{title}</h3>
+      {body ? <p className="max-w-md text-base leading-[1.6] text-[var(--muted)]">{body}</p> : null}
       {action ? <div className="mt-2">{action}</div> : null}
     </div>
   );

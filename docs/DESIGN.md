@@ -19,7 +19,7 @@ styling mistake in this codebase.
 | Layer | Where | Consumed as | Who uses it |
 | --- | --- | --- | --- |
 | **shadcn / storefront** | `:root` in `globals.css` (`--stage`, `--deck`, `--glass`, `--signal`, `--on-signal`, `--primary`, …) | Tailwind utilities `bg-background`, `text-muted-foreground`, `bg-signal`, `type-*` scale | Navbar, Footer, Testimonials (`launch-banner`), every `/products`, `/cart`, `/checkout`, `/orders`, `/login` route, all `components/ui/*` |
-| **"Midnight atelier" (`.home-lux`)** | `.home-lux { … }` in `globals.css` | arbitrary values `bg-[var(--surface-1)]`, `text-[var(--ivory)]`, plus `lux-*` utility classes | Home page only, wrapped once in `src/app/page.tsx` |
+| **"Midnight atelier" (`.home-lux`)** | `.home-lux { … }` in `globals.css` | arbitrary values `bg-[var(--surface-1)]`, `text-[var(--ivory)]`, plus `lux-*` utility classes | Home and screens opting into `.lux`, including portals |
 
 `.home-lux` exists so the redesign could not repaint the protected Navbar / Testimonials /
 Footer (`DECISIONS.md` D-030). **Never move these tokens into a global `@theme` block.**
@@ -38,10 +38,10 @@ layer** and use the `.home-lux` tokens only where a primitive explicitly documen
 | `--on-signal` | `#0a0a0b` | text on lime |
 | `--primary` / `--primary-foreground` | `#f2f0eb` / `#0a0a0b` | ivory primary button |
 | `--foreground` | `#ededed` | text primary |
-| `--muted-foreground` | `#7c7c82` | text muted |
+| `--muted-foreground` | `#aaaab2` | text muted |
 | `--secondary` | `rgba(255,255,255,0.06)` | glass pill fill |
 | `--border` / `--input` | `rgba(255,255,255,0.08)` | hairline borders |
-| `--ring` | `rgba(237,237,237,0.28)` | focus ring |
+| `--ring` | `#c6f135` | focus ring |
 | `--destructive` | `#ffb4ab` | error text |
 | `--radius` | `1rem` | base radius (`--radius-sm 0.6×`, `md 0.8×`, `lg 1×`, `xl 1.4×`, `2xl 1.75×`, `3xl 2×`, `4xl 2.6×`) |
 
@@ -60,8 +60,8 @@ the app ships `class="dark"` on `<html>`.
 | `--hairline` | `rgba(255,255,255,0.08)` | 1px border |
 | `--hairline-strong` | `rgba(255,255,255,0.14)` | hover border |
 | `--ivory` | `#f3f0e8` | text primary / primary button fill |
-| `--muted` | `#8c8c93` | text muted |
-| `--faint` | `#5a5a61` | slider end labels |
+| `--muted` | `#b5b5bc` | text muted |
+| `--faint` | `#9999a3` | slider end labels |
 | `--lime` | `#c6f135` | identical to `--signal` (deliberate, see globals.css comment) |
 | `--lime-glow` | `rgba(198,241,53,0.18)` | spotlight / dropzone hover / hero orb |
 | `--brass` | `#b9a877` | PMS readout only |

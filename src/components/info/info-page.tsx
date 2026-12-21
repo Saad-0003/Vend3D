@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/accordion";
 import { InfoLink, InfoNote, InfoProse, InfoTable, type InfoBlock } from "@/components/info/info-blocks";
 import { cn } from "@/lib/utils";
-import { scrollToSection } from "@/lib/lenis";
+import { scrollToSection } from "@/lib/scroll";
 
 /**
  * The one template every informational page uses.

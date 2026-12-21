@@ -1,6 +1,6 @@
 # Vend3D · Mega UI Enhancement
 
-**Status — proposed for review.** This commit contains the plan only. Implementation begins after approval.
+**Status — approved for implementation.** Track verification and remaining checks in docs/sqa.
 
 ## Scope and working agreement
 

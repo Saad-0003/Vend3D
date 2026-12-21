@@ -2,7 +2,7 @@
 
 import { useLayoutEffect } from "react";
 
-import { scrollToTop } from "@/lib/lenis";
+import { scrollToTop } from "@/lib/scroll";
 
 export function ReviewsScrollReset() {
   useLayoutEffect(() => {

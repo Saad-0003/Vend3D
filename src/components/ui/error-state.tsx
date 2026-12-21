@@ -24,14 +24,14 @@ export function ErrorState({
     <div
       role="alert"
       className={cn(
-        "flex flex-col items-center gap-4 rounded-2xl border border-[color-mix(in_srgb,#ffb4ab_35%,transparent)] bg-[var(--surface-1)] px-6 py-16 text-center",
+        "flex flex-col items-center gap-4 rounded-2xl border border-[color-mix(in_srgb,#ffb4ab_35%,transparent)] bg-[var(--surface-1)] px-6 py-10 md:py-16 text-center",
         className,
       )}
     >
       <AlertTriangle className="size-6 text-[#ffb4ab]" strokeWidth={1.5} aria-hidden />
       <span className="lux-eyebrow text-[#ffb4ab]">Error</span>
-      <h3 className="lux-display text-[20px] text-[var(--ivory)]">{title}</h3>
-      <p className="max-w-md text-[15px] leading-[1.6] text-[var(--muted)]">{body}</p>
+      <h3 className="lux-display text-[26px] text-[var(--ivory)]">{title}</h3>
+      <p className="max-w-md text-base leading-[1.6] text-[var(--muted)]">{body}</p>
       {onRetry ? (
         <Button variant="outline" className="h-11 rounded-full px-6" onClick={onRetry}>
           <RotateCcw className="size-4" strokeWidth={1.5} aria-hidden />

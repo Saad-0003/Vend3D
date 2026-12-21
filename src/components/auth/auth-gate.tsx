@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
-import { AuthForm } from "@/components/auth/auth-form";
+import dynamic from "next/dynamic";
 import { GoogleButton } from "@/components/auth/google-button";
 import {
   Dialog,
@@ -24,6 +24,10 @@ import { useAuthStore } from "@/stores/auth-store";
  * Radix's Dialog already provides the focus trap, focus restore, Esc/backdrop
  * dismissal and body scroll lock, so the modal adds no hand-rolled versions.
  */
+
+const AuthForm = dynamic(() => import("@/components/auth/auth-form").then((m) => m.AuthForm), {
+  loading: () => <p role="status">Loading sign-in form…</p>,
+});
 
 type Pending = { action?: () => void; onCancel?: () => void };
 type Gate = {

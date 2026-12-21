@@ -26,7 +26,7 @@ export function CartButton() {
         setDrawerOpen(true);
       }}
       aria-label={count > 0 ? `Cart, ${count} items` : "Cart"}
-      className="text-muted-foreground hover:text-foreground hover:bg-glass relative flex size-9 items-center justify-center rounded-full transition-colors"
+      className="text-muted-foreground hover:text-foreground hover:bg-glass relative flex size-11 items-center justify-center rounded-full transition-colors"
     >
       <ShoppingBag className="size-[18px]" strokeWidth={1.5} />
       <AnimatePresence>

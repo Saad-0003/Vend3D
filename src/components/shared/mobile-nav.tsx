@@ -30,7 +30,7 @@ export function MobileNav() {
           variant="ghost"
           size="icon"
           aria-label="Open navigation"
-          className="text-muted-foreground hover:text-foreground size-9 rounded-full"
+          className="text-muted-foreground hover:text-foreground size-11 rounded-full"
         >
           <Menu className="size-[18px]" strokeWidth={1.5} />
         </Button>

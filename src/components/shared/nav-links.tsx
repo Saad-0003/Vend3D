@@ -46,9 +46,9 @@ export function NavLinks() {
             <Link
               href={link.href}
               aria-current={active ? "page" : undefined}
-              className={`type-label-md block rounded-full px-4 py-1.5 transition-colors ${
+              className={`type-label-md flex min-h-11 items-center rounded-full px-5 transition-colors duration-150 ${
                 active
-                  ? "bg-foreground/[0.08] text-foreground"
+                  ? "bg-foreground/[0.09] text-signal"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >

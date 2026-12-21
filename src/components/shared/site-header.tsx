@@ -13,7 +13,7 @@ import { NavAuthButton } from "@/components/shared/nav-auth-button";
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 w-full px-4 pt-1 sm:px-6">
-      <div className="bg-background/80 ring-foreground/10 mx-auto flex h-14 w-full max-w-[1400px] items-center justify-between gap-6 rounded-full px-4 ring-1 backdrop-blur-xl sm:px-5">
+      <div className="bg-background/95 ring-foreground/10 mx-auto flex h-14 w-full max-w-[1400px] items-center justify-between gap-2 rounded-full pl-4 pr-2 ring-1 backdrop-blur-xl sm:px-5">
         <Logo />
 
         <nav aria-label="Main">

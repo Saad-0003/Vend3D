@@ -2023,3 +2023,7 @@ route protection — fail closed is correct at the edge).
 **Why:** a fresh load with healthy internet showed the banner because the browser reported a stale/false `navigator.onLine`, leaving the popup stuck on the page. The requirement is a transient notification of a connection lost *during* the session, not a permanent status strip.
 
 **Alternatives rejected:** keeping `navigator.onLine` as the initial value (causes the stuck banner); polling on mount to "confirm" offline before showing (adds a request to every healthy page load); a CSS-only exit animation with manual mount timers (two popups overlap during state changes); adding a toast library (sonner is already present but its default theme would change the approved look).
+
+### D-131 · Shared storefront interaction and contrast
+
+Use the browser's native scrolling with explicit smooth anchor jumps and reduced-motion support. The previous global Lenis instance intercepted nested panels and added work on every route. Defer the sign-in form until the dialog opens. Use shared focus, input-border and readable secondary text tokens across both palettes. Keep the existing font families and brand accent.

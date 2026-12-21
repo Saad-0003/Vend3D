@@ -4,7 +4,6 @@ import { Toaster } from "@/components/ui/sonner";
 import { CartDrawer } from "@/components/shared/cart-drawer";
 import { OfflineNotice } from "@/components/system/offline-notice";
 import { ThemeProvider } from "@/components/theme-provider";
-import { SmoothScroll } from "@/components/smooth-scroll";
 import { SiteChrome } from "@/components/shared/site-chrome";
 import { ScrollToTop } from "@/components/shared/scroll-to-top";
 import { AuthGateProvider } from "@/components/auth/auth-gate";
@@ -64,7 +63,6 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} flex min-h-screen flex-col antialiased`}
       >
         <ThemeProvider>
-          <SmoothScroll>
             <AuthGateProvider>
               <SupabaseAuthBootstrap />
               <ScrollToTop />
@@ -85,7 +83,6 @@ export default function RootLayout({
             <CartDrawer />
             <OfflineNotice />
             </AuthGateProvider>
-          </SmoothScroll>
         </ThemeProvider>
       </body>
     </html>

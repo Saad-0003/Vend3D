@@ -11,7 +11,7 @@ import { NumberTicker } from "@/components/ui/number-ticker";
 import { CategoryStrip } from "@/components/home/category-strip";
 import { ShirtLoader } from "@/components/home/shirt-loader";
 import { EASE } from "@/components/home/motion";
-import { scrollToSection } from "@/lib/lenis";
+import { scrollToSection } from "@/lib/scroll";
 
 // three.js lives in its own chunk (AGENTS §6.5): loaded client-side only, over
 // the poster PNG, which stays server-rendered so the LCP image never waits.
