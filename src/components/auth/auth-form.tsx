@@ -211,7 +211,7 @@ export function AuthForm({
           <div className="-mt-1 flex justify-end">
             <a
               href="/forgot-password"
-              className="text-[12px] text-[var(--muted)] underline underline-offset-2 transition-colors hover:text-[var(--lime)]"
+              className="inline-flex min-h-11 items-center text-[14px] text-[var(--muted)] underline underline-offset-2 transition-colors hover:text-[var(--lime)]"
             >
               Forgot password?
             </a>

@@ -135,32 +135,6 @@ const sections: InfoSection[] = [
       },
     ],
   },
-  {
-    id: "sourcing",
-    title: "Sourcing",
-    blocks: [
-      {
-        kind: "prose",
-        body: (
-          <p>
-            Blanks are described as ethically milled heavy cottons, custom dyed caps and precision
-            ceramics. Manufacture happens in automated fulfilment centres powered 100% by renewable
-            energy.
-          </p>
-        ),
-      },
-      {
-        kind: "note",
-        body: (
-          <>
-            TODO: confirm with owner — factory locations, cotton origin and any material
-            certifications (organic, OEKO-TEX and similar) are not published on the site. Add them
-            here before a customer asks.
-          </>
-        ),
-      },
-    ],
-  },
 ];
 
 export default function MaterialsPage() {

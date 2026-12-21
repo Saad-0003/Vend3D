@@ -5,7 +5,13 @@ import { cn } from "cn";
 
 function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
-    <div data-slot="table-container" className="relative w-full overflow-x-auto">
+    <div
+      data-slot="table-container"
+      role="region"
+      aria-label={props["aria-label"] ?? "Scrollable table"}
+      tabIndex={0}
+      className="relative w-full overflow-x-auto overscroll-x-contain focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+    >
       <table
         data-slot="table"
         className={cn("w-full caption-bottom text-sm", className)}

@@ -288,7 +288,7 @@ lg:grid-cols-12`, two link columns with `text-[11px] tracking-[0.14em] uppercase
 | Hover | card `y: -4` (disabled under reduced motion); image `scale-[1.04]` over `duration-700`; "Customize" bar `translate-y-full → 0` `duration-500`; border colour `duration-500`; arrow `translate-x-1` `duration-300` | collection, bento |
 | Idle loops | hero product float `y: [-6,6,-6]` 9s `easeInOut`; decal icon `y: [0,6,0]` 5s; `lux-pulse-dot` 3s — all paused under reduced motion | hero, demos, globals.css |
 | Marquee | 38s; 4× slower (160s) on hover; paused under reduced motion | category-strip |
-| Page-level | Lenis smooth scroll (`autoRaf`), skipped when `prefers-reduced-motion: reduce` | `components/smooth-scroll.tsx` |
+| Page-level | Native scrolling with reduced-motion-aware section links | `src/lib/scroll.ts` |
 | Cursor effects | spotlight + slider-hover gated by `useIsTouch()` (`(pointer: coarse)`) and `useReducedMotion()` | bento, demos |
 
 **Libraries installed:** `framer-motion` 14, `lenis` 1.3, `shadcn` 4 (Radix via the
@@ -301,8 +301,7 @@ Magic-UI-style pieces were hand-copied into `components/ui/` (`shimmer-button`,
 
 **Only `transform`, `opacity` and `blur` are animated.** Nothing else.
 
-**Page transition (new screens):** fade + 8px rise, 600–800ms, `EASE` — implemented in
-`PageShell` (§8).
+**Page transition** uses a 6px rise and subtle fade over 220ms on the named section in `PageShell`. The root layout owns the main landmark. Reduced motion keeps the content still.
 
 
 ---
@@ -347,7 +346,7 @@ All under `src/components/` and reusable from any route.
 
 | Primitive | Path | Purpose |
 | --- | --- | --- |
-| `PageShell` | `src/components/ui/page-shell.tsx` | page transition (fade + 8px rise, 800ms, `EASE`) + 1280px content width + 24/48px gutters + 80/128px section rhythm. Lenis is already global in the root layout, so no second provider is needed. |
+| `PageShell` | `src/components/ui/page-shell.tsx` | page transition (6px rise over 220ms when motion is enabled) + 1280px content width + 24/48px gutters + 80/128px section rhythm. Keep scrolling native. |
 | `PageHeader` | `src/components/ui/page-header.tsx` | mono eyebrow (`.lux-eyebrow`, lime), serif H1 (`lux-display`), optional muted intro, optional right-side action. |
 | `ProductCard` | `src/components/ui/product-card.tsx` | the landing-page collection card, now the single source. `home/collection.tsx` imports it; every screen must use it rather than a copy. |
 | `EmptyState` | `src/components/ui/empty-state.tsx` | dashed-lime hairline panel, mono eyebrow, serif title, muted body, optional CTA. |
@@ -363,20 +362,8 @@ All four controls are exported from `src/components/studio/controls/index.ts`. T
 `home/precision-demos.tsx` no longer exists and nothing imports it. Its demos were removed
 with the home precision section in `7f3177f`.
 
-## 9. Verified status (audit against code)
+## 9. UI enhancement conventions
 
-Checked in this pass. Typecheck and lint are clean for `src/components/ui` and
-`src/components/studio/controls`.
+Use the shared focus treatment and maintain a visible selected state for color and keyboard controls. Preserve a 44px touch target for primary actions. Keep model controls secondary to the product and price. Reserve space for the mobile preview while assets load and respect reduced motion. Only process drawing shortcuts when the canvas has focus.
 
-- **Present:** `PageShell`, `PageHeader`, `ProductCard`, `EmptyState`, `ErrorState`,
-  `SectionSkeletons`, and all four studio controls. `SmoothScroll` (Lenis) is mounted in
-  `layout.tsx`.
-- **Wiring gaps, not yet fixed (later prompts own these):**
-  - Testimonials: "Launch Your Canvas" and "See all reviews" both link to `/products`.
-    The spec says `/studio` and `/reviews`. No `/reviews` route exists yet.
-  - Navbar and Footer contain no `/studio` or `/designs` hrefs yet.
-- **Spacing mismatch:** global rule 8 says 128px desktop. `Section` uses `lg:py-36` (144px).
-  `PageShell` uses `md:py-32` (128px). Content screens should use `PageShell`. The rule text
-  is kept verbatim; the code value is what is shipped.
-- **Card radius:** `--card-radius` is 28px, not the 40px in the brief. See §1.2.
-
+Use the shared InfoPage and DemoGuide components for support copy. Keep reviews labeled as examples and show the limits of demo actions before collecting input. Refer to [verification and remaining checks](sqa/mega-ui.md) for browser evidence.

@@ -136,14 +136,14 @@ function DashboardContent({ overview }: { overview: AdminOverview }) {
           />
         ) : (
           <div className="overflow-hidden rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] [box-shadow:var(--inner-highlight)]">
-            <Table>
+            <Table aria-label="Recent orders" className="min-w-[42rem]">
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  <TableHead className="lux-mono pl-5 text-[10px] tracking-[0.14em] text-[var(--muted)] uppercase">Order</TableHead>
-                  <TableHead className="lux-mono text-[10px] tracking-[0.14em] text-[var(--muted)] uppercase">Customer</TableHead>
-                  <TableHead className="lux-mono text-[10px] tracking-[0.14em] text-[var(--muted)] uppercase">Date</TableHead>
-                  <TableHead className="lux-mono text-[10px] tracking-[0.14em] text-[var(--muted)] uppercase">Total</TableHead>
-                  <TableHead className="lux-mono pr-5 text-[10px] tracking-[0.14em] text-[var(--muted)] uppercase">Status</TableHead>
+                  <TableHead className="lux-mono pl-5 text-[12px] tracking-[0.14em] text-[var(--muted)] uppercase">Order</TableHead>
+                  <TableHead className="lux-mono text-[12px] tracking-[0.14em] text-[var(--muted)] uppercase">Customer</TableHead>
+                  <TableHead className="lux-mono text-[12px] tracking-[0.14em] text-[var(--muted)] uppercase">Date</TableHead>
+                  <TableHead className="lux-mono text-[12px] tracking-[0.14em] text-[var(--muted)] uppercase">Total</TableHead>
+                  <TableHead className="lux-mono pr-5 text-[12px] tracking-[0.14em] text-[var(--muted)] uppercase">Status</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -172,7 +172,7 @@ function StatCard({
 }) {
   return (
     <div className="flex flex-col gap-2 rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] p-5 [box-shadow:var(--inner-highlight)]">
-      <span className="lux-mono flex items-center gap-2 text-[10px] tracking-[0.14em] text-[var(--muted)] uppercase">
+      <span className="lux-mono flex items-center gap-2 text-[12px] tracking-[0.14em] text-[var(--muted)] uppercase">
         {icon}
         {label}
       </span>
@@ -189,7 +189,7 @@ function StatCard({
 }
 
 const statusChipClass =
-  "lux-mono rounded-full border-[color-mix(in_srgb,var(--lime)_35%,transparent)] bg-[var(--lime-glow)] px-2.5 py-1 text-[10px] tracking-[0.14em] text-[var(--lime)] uppercase";
+  "lux-mono rounded-full border-[color-mix(in_srgb,var(--lime)_35%,transparent)] bg-[var(--lime-glow)] px-2.5 py-1 text-[12px] tracking-[0.14em] text-[var(--lime)] uppercase";
 
 function AdminOrderTableRow({ order }: { order: AdminOrderRow }) {
   return (

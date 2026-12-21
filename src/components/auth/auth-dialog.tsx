@@ -45,8 +45,7 @@ export function AuthDialog({
             Welcome to Vend3D
           </DialogTitle>
           <DialogDescription className="text-[13px] text-[var(--muted)]">
-            Sign in to keep your designs and orders. This demo stores your session in this browser
-            only.
+            Sign in to keep your designs and orders. Use your Vend3D account to continue.
           </DialogDescription>
         </DialogHeader>
 

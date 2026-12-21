@@ -37,7 +37,7 @@ test.describe("demo checkout", () => {
     await expect(page.getByText("Heavyweight Boxy Tee").first()).toBeVisible(SLOW);
     await page.getByRole("link", { name: "Checkout" }).last().click();
 
-    const checkout = page.getByRole("main", { name: "Checkout" });
+    const checkout = page.getByRole("region", { name: "Checkout" });
     await expect(page).toHaveURL(/\/checkout/, SLOW);
 
     // Step 1 — Details.
@@ -67,15 +67,15 @@ test.describe("demo checkout", () => {
     await checkout.getByRole("button", { name: "Place order" }).click();
 
     // Confirmation.
-    const confirmation = page.getByRole("main", { name: "Order confirmation" });
+    const confirmation = page.getByRole("region", { name: "Order confirmation" });
     await expect(page).toHaveURL(/\/order\/ord-/, SLOW);
-    await expect(confirmation.getByRole("heading", { name: "Your order is in production." })).toBeVisible(SLOW);
-    await expect(confirmation.getByText("A demo confirmation, no real charge was made.")).toBeVisible();
+    await expect(confirmation.getByRole("heading", { name: "Demo order confirmed." })).toBeVisible(SLOW);
+    await expect(confirmation.getByText("No payment was taken and no parcel will be sent.")).toBeVisible();
     await expect(confirmation.getByText("Ayesha Khan").first()).toBeVisible();
 
-    // The fulfilment timeline and the dispatch promise.
+    // The fulfilment timeline and the demo timeline.
     await expect(confirmation.getByRole("list", { name: "Order progress" })).toContainText("Placed");
-    await expect(confirmation.getByText("Dispatch within 48 hours")).toBeVisible();
+    await expect(confirmation.getByText("Simulated timeline")).toBeVisible();
 
     // Both CTAs are present and wired to real routes.
     await expect(confirmation.getByRole("link", { name: "Back to shop" })).toHaveAttribute("href", "/shop");
@@ -97,7 +97,7 @@ test.describe("demo checkout", () => {
   test("an invalid card never reaches the review step", async ({ page }) => {
     await seedCart(page);
     await page.goto("/checkout");
-    const checkout = page.getByRole("main", { name: "Checkout" });
+    const checkout = page.getByRole("region", { name: "Checkout" });
 
     await checkout.getByLabel("Email").fill("ayesha@example.com");
     await checkout.getByLabel("Full name").fill("Ayesha Khan");

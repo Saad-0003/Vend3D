@@ -13,7 +13,7 @@ for (const width of [1440, 375]) {
     await page.goto("/cart");
     await page.getByRole("link", { name: "Checkout" }).last().click();
 
-    const checkout = page.getByRole("main", { name: "Checkout" });
+    const checkout = page.getByRole("region", { name: "Checkout" });
     await expect(checkout.getByRole("button", { name: "Continue to payment" })).toBeVisible(SLOW);
 
     async function expectTop() {

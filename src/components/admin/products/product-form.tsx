@@ -502,9 +502,9 @@ export function ProductForm({ mode, productId }: { mode: "create" | "edit"; prod
 
       <p
         data-testid="admin-products-banner"
-        className="lux-mono rounded-full border border-[var(--hairline)] bg-[var(--surface-1)] px-4 py-2.5 text-[11px] tracking-[0.08em] text-[var(--muted)]"
+        className="rounded-lg border border-[var(--hairline)] bg-[var(--surface-1)] px-4 py-3 text-sm leading-relaxed text-[var(--muted)]"
       >
-        Changes are saved in this browser only and will publish to the database in Phase&nbsp;4.
+        Changes save in this browser first. Product creation and edits also attempt to sync in the background.
       </p>
 
       {/* -------------------------------------------------------- basics */}

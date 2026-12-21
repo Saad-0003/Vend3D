@@ -48,12 +48,12 @@ test.describe("account", () => {
     await expect(page.getByLabel("Email", { exact: true })).toHaveValue(USER.email);
   });
 
-  test("saving the profile confirms with a toast", async ({ page }) => {
+  test("reset restores the profile preview", async ({ page }) => {
     await signUpAndOpenAccount(page);
 
     await page.getByLabel("Full name").fill("Ayesha K");
-    await page.getByRole("button", { name: "Save changes" }).click();
-    await expect(page.getByText("Profile updated")).toBeVisible(SLOW);
+    await page.getByRole("button", { name: "Reset preview" }).click();
+    await expect(page.getByLabel("Full name")).toHaveValue(USER.name);
   });
 
   test("every tab opens its panel", async ({ page }) => {
@@ -63,7 +63,7 @@ test.describe("account", () => {
       ["Orders", "No orders yet."],
       ["Saved designs", "Nothing shaped yet."],
       ["Addresses", "No addresses yet."],
-      ["Settings", "Delete account"],
+      ["Settings", "Clear local copies"],
     ] as const) {
       await page.getByRole("tab", { name: new RegExp(`^${tab}`) }).click();
       await expect(page.getByText(panel).first()).toBeVisible(SLOW);
@@ -79,7 +79,7 @@ test.describe("account", () => {
     await expect(dialog).toBeVisible(SLOW);
 
     // Save stays disabled until the address is actually fillable.
-    const save = dialog.getByRole("button", { name: "Save address" });
+    const save = dialog.getByRole("button", { name: "Save address preview" });
     await expect(save).toBeDisabled();
 
     await dialog.getByLabel("Full name").fill(USER.name);
@@ -98,18 +98,13 @@ test.describe("account", () => {
     await signUpAndOpenAccount(page);
     await page.getByRole("tab", { name: /^Settings/ }).click();
 
-    const marketing = page.getByRole("switch").first();
-    await expect(marketing).not.toBeChecked();
-    await marketing.click();
-    await expect(marketing).toBeChecked();
-
-    await page.getByRole("button", { name: "Delete account" }).click();
+    await page.getByRole("button", { name: "Clear local copies" }).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible(SLOW);
-    await expect(dialog.getByText("Delete your account?")).toBeVisible();
+    await expect(dialog.getByText("Clear local copies and sign out?")).toBeVisible();
 
     // Backing out leaves the session alone.
-    await dialog.getByRole("button", { name: "Keep account" }).click();
+    await dialog.getByRole("button", { name: "Cancel" }).click();
     await expect(dialog).toBeHidden();
     await expect(page.getByRole("button", { name: "Account menu" })).toBeVisible();
   });

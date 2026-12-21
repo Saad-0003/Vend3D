@@ -67,6 +67,6 @@ test("existing upload, cart and checkout still work (regression)", async ({ page
   await page.getByRole("link", { name: /^Cart,/ }).click();
   await page.getByRole("link", { name: "View cart" }).click();
   await expect(page).toHaveURL(/\/cart/, SLOW);
-  await expect(page.getByRole("main", { name: /cart/i })).toBeVisible(SLOW);
+  await expect(page.getByRole("region", { name: /cart/i })).toBeVisible(SLOW);
   await expect(page.getByRole("link", { name: /Checkout/i }).first()).toBeVisible(SLOW);
 });

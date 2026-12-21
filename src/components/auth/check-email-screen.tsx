@@ -24,9 +24,10 @@ export function CheckEmailScreen({ email, next }: { email: string; next: string 
   return (
     <div className="flex flex-col gap-5" aria-live="polite">
       <p data-testid="check-email-copy" className="text-[14px] leading-[1.6] text-[var(--muted)]">
-        We sent a demo verification link to{" "}
-        <span className="text-[var(--ivory)]">{email || "your email address"}</span>. No mail is
-        actually sent in this demo — nothing to open, nothing came.
+        {email ? (
+          <>If verification is required, check <span className="text-[var(--ivory)]">{email}</span> for an account email. </>
+        ) : null}
+        The reset and resend controls are previews. They do not send email.
       </p>
 
       <Button
@@ -37,7 +38,7 @@ export function CheckEmailScreen({ email, next }: { email: string; next: string 
         aria-label={cooling ? `Resend available in ${remaining} seconds` : undefined}
         className="h-11 w-full rounded-full border-[var(--hairline)] bg-transparent px-6 text-[15px] font-medium text-[var(--ivory)] hover:bg-[var(--surface-2)] disabled:opacity-60"
       >
-        {cooling ? `Resend in ${remaining}s` : "Resend"}
+        {cooling ? `Resend in ${remaining}s` : "Resend preview"}
       </Button>
 
       <p className="text-center text-[13px] text-[var(--muted)]">

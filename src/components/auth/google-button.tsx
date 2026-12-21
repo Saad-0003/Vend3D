@@ -25,7 +25,7 @@ export function GoogleButton() {
             <Button
               type="button"
               disabled
-              aria-label="Continue with Google (available after launch)"
+              aria-label="Continue with Google (unavailable in this demo)"
               className="h-11 w-full rounded-full border border-[var(--hairline)] bg-transparent px-6 text-[15px] font-medium text-[var(--ivory)] hover:bg-[var(--surface-2)] disabled:opacity-60"
             >
               <GoogleGlyph />
@@ -33,7 +33,7 @@ export function GoogleButton() {
             </Button>
           </span>
         </TooltipTrigger>
-        <TooltipContent>Available after launch</TooltipContent>
+        <TooltipContent>Unavailable in this demo</TooltipContent>
       </Tooltip>
     </TooltipProvider>
   );

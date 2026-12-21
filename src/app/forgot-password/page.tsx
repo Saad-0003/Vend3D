@@ -6,7 +6,7 @@ import { PageShell } from "@/components/ui/page-shell";
 
 export const metadata: Metadata = {
   title: "Forgot password",
-  description: "Request a Vend3D password reset link.",
+  description: "Preview password recovery in the Vend3D demo.",
   robots: { index: false, follow: false },
 };
 
@@ -30,15 +30,15 @@ export default function ForgotPasswordPage() {
               <span className="lux-eyebrow text-[var(--lime)]">Account</span>
               <h1 className="lux-h2 lux-display text-[28px] text-[var(--ivory)]">Forgot password</h1>
               <p className="text-[14px] leading-[1.6] text-[var(--muted)]">
-                Enter your email and we&apos;ll send a reset link.
+                Try the recovery steps with a sample address.
               </p>
             </header>
 
             <p
               data-testid="forgot-demo-notice"
-              className="rounded-[var(--inner-radius)] border border-[var(--hairline)] bg-[var(--surface-2)] px-4 py-3 text-[12px] leading-[1.5] text-[var(--muted)]"
+              className="rounded-[var(--inner-radius)] border border-[var(--hairline)] bg-[var(--surface-2)] px-4 py-3 text-[14px] leading-[1.5] text-[var(--muted)]"
             >
-              Demo notice: this mock never sends email — nothing will actually be delivered.
+              Preview only. No email will be sent and your password will stay the same.
             </p>
 
             <ForgotPasswordForm />

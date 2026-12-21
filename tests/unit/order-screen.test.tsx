@@ -67,18 +67,18 @@ describe("OrderScreen", () => {
     render(<OrderScreen id="ord-does-not-exist" />);
 
     expect(screen.getByRole("heading", { name: "Order not found." })).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Your order is in production." })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Demo order confirmed." })).not.toBeInTheDocument();
   });
 
-  it("renders the confirmation copy, order number and dispatch promise", () => {
+  it("renders the confirmation copy, order number and demo timeline", () => {
     render(<OrderScreen id={ORDER_ID} />);
 
-    expect(screen.getByRole("heading", { name: "Your order is in production." })).toBeInTheDocument();
-    expect(screen.getByText("A demo confirmation, no real charge was made.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Demo order confirmed." })).toBeInTheDocument();
+    expect(screen.getByText("No payment was taken and no parcel will be sent.")).toBeInTheDocument();
     // Order number in mono.
     // The print-only receipt repeats the order number in its barcode caption.
     expect(screen.getAllByText(ORDER_ID)[0]).toBeInTheDocument();
-    expect(screen.getByText("Dispatch within 48 hours")).toBeInTheDocument();
+    expect(screen.getByText("Simulated timeline")).toBeInTheDocument();
   });
 
   it("still finds the order at the checkout id after the DB assigns a new id", () => {
@@ -89,7 +89,7 @@ describe("OrderScreen", () => {
 
     render(<OrderScreen id={ORDER_ID} />);
 
-    expect(screen.getByRole("heading", { name: "Your order is in production." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Demo order confirmed." })).toBeInTheDocument();
     expect(screen.getAllByText("uuid-from-db")[0]).toBeInTheDocument();
   });
 

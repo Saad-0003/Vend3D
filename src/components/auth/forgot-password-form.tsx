@@ -37,8 +37,8 @@ export function ForgotPasswordForm() {
     defaultValues: { email: "" },
   });
 
-  function onSubmit(values: ForgotPasswordValues) {
-    router.push(`/auth/check-email?email=${encodeURIComponent(values.email)}`);
+  function onSubmit() {
+    router.push("/auth/check-email?preview=reset");
   }
 
   const { errors } = form.formState;
@@ -48,7 +48,7 @@ export function ForgotPasswordForm() {
   const announcement = errorList[0] ?? null;
 
   return (
-    <form noValidate aria-live="polite" className="flex flex-col gap-5">
+    <form onSubmit={form.handleSubmit(onSubmit)} noValidate aria-live="polite" className="flex flex-col gap-5">
       <p className="sr-only" role="status" data-testid="forgot-live">
         {announcement ?? ""}
       </p>
@@ -64,12 +64,11 @@ export function ForgotPasswordForm() {
       />
 
       <Button
-        type="button"
-        onClick={form.handleSubmit(onSubmit)}
+        type="submit"
         disabled={!interactive}
         className="h-11 w-full rounded-full bg-[var(--lime)] px-6 text-[15px] font-medium text-[var(--ink)] hover:bg-[var(--lime)]/90"
       >
-        Send reset link
+        Preview reset
       </Button>
     </form>
   );

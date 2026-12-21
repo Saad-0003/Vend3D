@@ -74,34 +74,6 @@ export function InfoProse({ body }: { body: ReactNode }) {
   );
 }
 
-/**
- * The draft banner every legal page must carry at the top. The wording is fixed
- * so the three pages cannot drift.
- */
-export function LegalDraftNotice() {
-  return (
-    <p className="border-[var(--hairline-strong)] bg-foreground/[0.03] text-[var(--muted)] flex items-start gap-3 rounded-lg border border-l-2 border-l-[var(--lime)]/70 px-4 py-3 text-[13px] leading-[1.6]">
-      <span className="lux-mono mt-px shrink-0 text-[10px] tracking-[0.16em] text-[var(--faint)] uppercase">
-        Draft
-      </span>
-      <span>
-        Draft template. Have a lawyer review before launch. Nothing on this page should be treated
-        as final legal wording.
-      </span>
-    </p>
-  );
-}
-
-/**
- * Mono "Last updated" line. The date stays a placeholder until the owner sets
- * one — these pages are templates, not published policy.
- */
-export function LegalUpdatedLine() {
-  return (
-    <p className="lux-mono lux-tabular text-[12px] text-[var(--faint)]">Last updated: [date]</p>
-  );
-}
-
 /** Plain document table: full 1px grid, no fills, bold header, mono numerals. */
 export function InfoTable({
   columns,

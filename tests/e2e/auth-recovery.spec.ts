@@ -59,18 +59,18 @@ test.describe("forgot password", () => {
     // Submitting an invalid address stays on the page and says why (twice:
     // inline and in the live region).
     await page.getByRole("main").getByLabel("Email", { exact: true }).pressSequentially("not-an-email", { delay: 0 });
-    await page.getByRole("main").getByRole("button", { name: "Send reset link" }).click();
+    await page.getByRole("main").getByRole("button", { name: "Preview reset" }).click();
     await expect(page.getByText("Enter a valid email address").first()).toBeVisible(SLOW);
     await expect(page).toHaveURL(/\/forgot-password/, SLOW);
 
-    // A valid address moves on to the check-email stop, echoing the address.
+    // A valid address moves on to the check-email stop, without putting the address in the URL.
     await page.getByRole("main").getByLabel("Email", { exact: true }).pressSequentially("@example.com", { delay: 0 });
-    await page.getByRole("main").getByRole("button", { name: "Send reset link" }).click();
-    await expect(page).toHaveURL(/\/auth\/check-email\?email=/, SLOW);
+    await page.getByRole("main").getByRole("button", { name: "Preview reset" }).click();
+    await expect(page).toHaveURL(/\/auth\/check-email\?preview=reset$/, SLOW);
 
     await expect(page.getByRole("heading", { name: "Check your inbox" })).toBeVisible(SLOW);
-    await expect(page.getByTestId("check-email-copy")).toContainText("not-an-email@example.com");
-    await expect(page.getByTestId("check-email-copy")).toContainText("No mail is actually sent");
+    await expect(page.getByTestId("check-email-copy")).not.toContainText("not-an-email@example.com");
+    await expect(page.getByTestId("check-email-copy")).toContainText("They do not send email");
 
     // The one way back.
     await expect(page.getByRole("link", { name: "Back to sign in" })).toHaveAttribute("href", "/login");
@@ -92,7 +92,7 @@ test.describe("forgot password", () => {
     // The window elapses and the button re-arms itself. This is the one
     // wall-clock wait in the suite; it is the actual behaviour under test.
     await expect(resend).toBeEnabled({ timeout: 45_000 });
-    await expect(resend).toHaveText("Resend");
+    await expect(resend).toHaveText("Resend preview");
   });
 
   test("check-email keeps a ?next= hand-off from a signup hop", async ({ page }) => {

@@ -158,7 +158,7 @@ function OrdersContent({
         data-testid="admin-orders-banner"
         className="lux-mono rounded-full border border-[var(--hairline)] bg-[var(--surface-1)] px-4 py-2.5 text-[11px] tracking-[0.08em] text-[var(--muted)]"
       >
-        Live database — every order placed on any browser appears here.
+        Only orders that have synced to the server appear here.
       </p>
 
       <div className="flex w-full flex-wrap items-center gap-3">
@@ -249,25 +249,25 @@ function OrdersContent({
         )
       ) : (
         <div className="overflow-hidden rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] [box-shadow:var(--inner-highlight)]">
-          <Table>
+          <Table aria-label="Orders" className="min-w-[42rem]">
             <TableHeader>
               <TableRow className="hover:bg-transparent">
-                <TableHead className="lux-mono pl-5 text-[10px] tracking-[0.14em] text-[var(--muted)] uppercase">
+                <TableHead className="lux-mono pl-5 text-[12px] tracking-[0.14em] text-[var(--muted)] uppercase">
                   Order
                 </TableHead>
-                <TableHead className="lux-mono text-[10px] tracking-[0.14em] text-[var(--muted)] uppercase">
+                <TableHead className="lux-mono text-[12px] tracking-[0.14em] text-[var(--muted)] uppercase">
                   Customer
                 </TableHead>
-                <TableHead className="lux-mono text-[10px] tracking-[0.14em] text-[var(--muted)] uppercase">
+                <TableHead className="lux-mono text-[12px] tracking-[0.14em] text-[var(--muted)] uppercase">
                   Placed
                 </TableHead>
-                <TableHead className="lux-mono text-[10px] tracking-[0.14em] text-[var(--muted)] uppercase">
+                <TableHead className="lux-mono text-[12px] tracking-[0.14em] text-[var(--muted)] uppercase">
                   Items
                 </TableHead>
-                <TableHead className="lux-mono text-[10px] tracking-[0.14em] text-[var(--muted)] uppercase">
+                <TableHead className="lux-mono text-[12px] tracking-[0.14em] text-[var(--muted)] uppercase">
                   Total
                 </TableHead>
-                <TableHead className="lux-mono pr-5 text-[10px] tracking-[0.14em] text-[var(--muted)] uppercase">
+                <TableHead className="lux-mono pr-5 text-[12px] tracking-[0.14em] text-[var(--muted)] uppercase">
                   Status
                 </TableHead>
               </TableRow>
@@ -365,7 +365,7 @@ function OrderRow({
                     ? `A ${order.status.toLowerCase()} order is final in the demo`
                     : "Change status"
                 }
-                className="size-7 rounded-full text-[var(--muted)] hover:text-[var(--ivory)]"
+                className="size-11 rounded-full text-[var(--muted)] hover:text-[var(--ivory)]"
               >
                 <ChevronDown className="size-4" strokeWidth={1.5} aria-hidden />
               </Button>
@@ -425,7 +425,7 @@ function StatusConfirm({
           </AlertDialogTitle>
           <AlertDialogDescription className="text-[14px] text-[var(--muted)]">
             {pending === "Cancelled"
-              ? "The customer's order page will show it as cancelled. A cancelled order is final in the demo — cancelling is the only irreversible-looking step, and no money was ever charged."
+              ? "The customer's order page will show it as cancelled. You cannot undo this action. No money was charged."
               : `The customer's order page will reflect ${pending?.toLowerCase()} on their timeline.`}
           </AlertDialogDescription>
         </AlertDialogHeader>

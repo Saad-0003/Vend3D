@@ -1,6 +1,6 @@
 # Vend3D · Mega UI Enhancement
 
-**Status — approved for implementation.** Track verification and remaining checks in docs/sqa.
+**Status — five local implementation phases.** See the [verification record](sqa/mega-ui.md) for browser results and acceptance checks that still require an isolated test project.
 
 ## Scope and working agreement
 

@@ -83,7 +83,7 @@ test("all screens and checkout steps render without console errors", async ({ pa
 
   // Every checkout step, then the confirmation route.
   await page.goto("/checkout");
-  const checkout = page.getByRole("main", { name: "Checkout" });
+  const checkout = page.getByRole("region", { name: "Checkout" });
   await checkout.getByLabel("Email").fill("ayesha@example.com");
   await checkout.getByLabel("Full name").fill("Ayesha Khan");
   await checkout.getByLabel("Phone").fill("+92 300 1234567");

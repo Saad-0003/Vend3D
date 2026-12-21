@@ -84,7 +84,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 variant="ghost"
                 size="icon"
                 aria-label="Account menu"
-                className="bg-primary text-primary-foreground hover:bg-primary/85 size-8 rounded-full"
+                className="bg-primary text-primary-foreground hover:bg-primary/85 size-11 rounded-full"
               >
                 <span className="text-[12px] font-medium">
                   {user?.name?.trim()?.[0]?.toUpperCase() ?? "A"}

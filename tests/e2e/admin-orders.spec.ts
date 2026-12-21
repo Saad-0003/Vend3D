@@ -149,7 +149,7 @@ async function placeDemoOrder(page: import("@playwright/test").Page) {
   await expect(page.getByRole("list", { name: "Cart items" })).toBeVisible(SLOW);
   await page.getByRole("link", { name: "Checkout" }).last().click();
 
-  const checkout = page.getByRole("main", { name: "Checkout" });
+  const checkout = page.getByRole("region", { name: "Checkout" });
   await expect(page).toHaveURL(/\/checkout/, SLOW);
 
   await checkout.getByLabel("Email").fill(USER.email);

@@ -6,37 +6,11 @@
 
 ---
 
-## Implementation Style (revised Oct 2026)
+## Current build status
 
-The project is built **UI-first, as vertical slices**: each prompt ships complete shopper-facing surfaces, and all data currently lives in **static files or localStorage** behind swap-ready seams — `AuthService` (`src/lib/auth/service.ts`, browser-local mock, D-051), `catalog` (`src/lib/catalog.ts`, D-019), and the cart / designs / orders / configurator zustand stores (D-040, D-041, D-048). New data goes behind an interface in the same pattern, with a localStorage implementation first.
+The storefront uses Supabase Auth, server actions and browser stores. See ARCHITECTURE.md §13 for synchronization and fallback behavior. Checkout is a simulation. The original phase tables below preserve historical milestones and acceptance criteria. A working screen alone does not establish its server-side acceptance criteria.
 
-The server half (Prisma, Supabase, server actions, `middleware.ts`) is built **afterwards by replacing each seam's implementation, not the components**; component callers never import Prisma or Supabase directly. Every screen ships skeleton / empty / error / populated states, is responsive at 360 / 768 / 1280 px, and respects keyboard, aria and `prefers-reduced-motion` (D-050, D-057, D-058).
-
-Route and schema decisions already locked by earlier prompts are recorded in D-045 (`/customize` → `/products/[id]`), D-048 (client checkout island, `/order/[id]`), D-051 (mock auth), D-055–D-061 (info/legal templates, demo reviews, GLB sourcing and loading) and D-072 (GLBs bundled from `src/assets/models`). Checkbox totals after applying this revision: **39/191 ticked** (29/185 before it; 4 Phase 5 lines re-ticked and 6 new Phase 1B boxes added, U1–U6 now ticked — Phase 2 is unblocked); phases 3–9 subsections below carry status tags — "(UI done, server pending)" or "(client-only)" — on lines whose work exists on the client seam, and the new Phase 1B (added between Phase 1 and Phase 2, unrenumbered) gates Phase 2.
-
-## Current build status (finishing pass, Nov 2026)
-
-The UI-first build is complete and frozen: all screens, the interactive 3D
-hero, the four-product studio, cart, demo checkout, orders, admin and the
-info/legal pages are shipped and visually approved. The runtime data layer is
-**local** (static catalog + localStorage behind `src/lib/data/repository.ts`),
-by design — see D-098. What follows in the phase tables is therefore either
-(a) done on the client seam, or (b) deliberately deferred to a Supabase/Prisma
-repository swap that requires no UI changes (ARCHITECTURE.md §13).
-
-| Area | Shipped in this pass |
-| --- | --- |
-| 3D viewer / models | Shared `ProductViewer3D`, shirt hero, four live GLBs, metal response, meshopt pipeline, `docs/CREDITS.md` |
-| Customization / cart | Typed `ProductCustomization`, decal persistence, duplicate-line merge |
-| Checkout / orders | Repository-mediated order write; hashed demo auth; env-backed demo admin |
-| Data layer | Single repository + applied Supabase schema/migration/RLS/storage SQL + idempotent seed |
-| Quality / docs | Lighthouse + responsive checks, README and plan reconciliation (this section) |
-
-Remaining boxes in Phases 3–14 describe **server-backed runtime behaviour**
-(middleware, RSC caching, server actions, rate limiting, real deployment). They
-are intentionally not ticked: implementing them would change the approved UI
-and its sync behaviour, which the finishing brief forbids. The schema and seed
-boxes of Phase 2 are ticked because those artifacts are complete and applied.
+The approved [UI enhancement plan](docs/mega-ui-enhancement.md) has its own five phases. See the [verification record](docs/sqa/mega-ui.md) for passing checks, integration gaps and remaining release decisions. Original MVP boxes stay open wherever their acceptance criteria remain unverified.
 
 ---
 

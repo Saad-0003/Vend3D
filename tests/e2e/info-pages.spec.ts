@@ -10,20 +10,17 @@ import { expect, test } from "@playwright/test";
  * scroll-spy table of contents, the plain-grid table style, the closing band,
  * and the fact that every footer word actually navigates.
  *
- * Locators are scoped and `exact` where a label repeats, for the same reason as
- * the auth spec: the footer newsletter field shares an "Email address" label
- * with other forms.
  */
 
 const SLOW = { timeout: 20_000 };
 
 const PAGES = [
-  { path: "/how-it-works", heading: /From a browser tab to a parcel in 48 hours\./ },
+  { path: "/how-it-works", heading: /From a blank to your own design\./ },
   { path: "/materials", heading: /Four blanks, chosen because they take decoration well\./ },
-  { path: "/cad-specs", heading: /Everything a printer needs to know\./ },
-  { path: "/production-times", heading: /48 hours from order to dispatch\./ },
-  { path: "/warranty", heading: /Checked before it ships\. Backed by a person if it isn't\./ },
-  { path: "/contact", heading: /Talk to the people who print it\./ },
+  { path: "/cad-specs", heading: /Decoration zones and finishes\./ },
+  { path: "/production-times", heading: /What happens after checkout\./ },
+  { path: "/warranty", heading: /Check your design before checkout\./ },
+  { path: "/contact", heading: /Help with the studio\./ },
 ];
 
 test.describe("informational pages", () => {
@@ -61,7 +58,7 @@ test.describe("informational pages", () => {
     expect(page.url()).toContain("#faq");
 
     const section = page.locator("#faq");
-    // Lenis smooth-scrolls, so poll for the settle rather than snapshotting
+    // The browser scrolls, so poll for the settle rather than snapshotting
     // mid-animation.
     await expect
       .poll(async () => (await section.boundingBox())?.y ?? Number.NaN, { timeout: 10_000 })
@@ -107,31 +104,25 @@ test.describe("informational pages", () => {
     await expect(sphere).toContainText("Gloss");
   });
 
-  test("the contact form confirms with a toast and clears itself", async ({ page }) => {
+  test("contact keeps the studio link in view at 200% CSS zoom", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/contact");
-
-    const submit = page.getByRole("button", { name: "Send message" });
-    await expect(submit).toBeDisabled(SLOW);
-
-    // `pressSequentially`, not `fill`: these are controlled React inputs, and
-    // `fill` writes the DOM value directly without going through React's value
-    // tracker — which is what makes React skip the later reset (the same reason
-    // the auth spec's helper types this way).
-    await page.getByLabel("Name").pressSequentially("Ayesha Khan", { delay: 0 });
-    await page.getByLabel("Email", { exact: true }).pressSequentially("ayesha@example.com", { delay: 0 });
-    await page.getByLabel("Message").pressSequentially("Do you print on the cap crown?", { delay: 0 });
-    await expect(submit).toBeEnabled(SLOW);
-
-    await submit.click();
-    await expect(page.getByText("Message ready to send")).toBeVisible(SLOW);
-    // Nothing is sent, and the form resets.
-    await expect(page.getByLabel("Name")).toHaveValue("");
-    await expect(submit).toBeDisabled();
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      document.documentElement.style.zoom = "2";
+    });
+    const link = page.getByRole("main").getByRole("link", { name: "Start designing" });
+    await expect(link).toBeVisible();
+    await link.scrollIntoViewIfNeeded();
+    await expect(link).toBeInViewport({ ratio: 0.99 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
   });
 
-  test("an unconfirmed fact ships as a note, never as copy", async ({ page }) => {
-    await page.goto("/production-times");
-    await expect(page.getByText(/TODO: confirm with owner/).first()).toBeVisible(SLOW);
+  test("help explains the limits before collecting any data", async ({ page }) => {
+    await page.goto("/contact");
+    await expect(page.getByText(/no staffed inbox/)).toBeVisible(SLOW);
+    await expect(page.getByRole("main").locator("form")).toHaveCount(0);
+    await expect(page.getByRole("main")).not.toContainText("TODO");
   });
 });
 
@@ -167,7 +158,7 @@ test.describe("footer wiring", () => {
     { label: "CAD Specs", href: "/cad-specs" },
     { label: "Production Times", href: "/production-times" },
     { label: "Warranty", href: "/warranty" },
-    { label: "Direct Line", href: "/contact" },
+    { label: "Help & contact", href: "/contact" },
   ];
 
   for (const word of FOOTER_WORDS) {
@@ -196,13 +187,10 @@ test.describe("footer wiring", () => {
       .toBe(0);
   });
 
-  test('the newsletter "Join" confirms and clears the field', async ({ page }) => {
+  test("footer offers working links instead of an inactive signup", async ({ page }) => {
     await page.goto("/");
-    const field = page.getByRole("contentinfo").getByLabel("Email address");
-    await field.pressSequentially("engineer@example.com", { delay: 0 });
-    await page.getByRole("contentinfo").getByRole("button", { name: "Join" }).click();
-
-    await expect(page.getByText("You're on the list")).toBeVisible(SLOW);
-    await expect(field).toHaveValue("", { timeout: 10_000 });
+    const footer = page.getByRole("contentinfo");
+    await expect(footer.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute("href", "/privacy");
+    await expect(footer.locator('input, a[href="#"]')).toHaveCount(0);
   });
 });

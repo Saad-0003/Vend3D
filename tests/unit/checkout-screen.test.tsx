@@ -49,7 +49,7 @@ function setupUser() {
 
 /** Sets a field's value in one shot, through the form's own onChange. */
 function setField(label: string, value: string) {
-  const main = screen.getByRole("main", { name: "Checkout" });
+  const main = screen.getByRole("region", { name: "Checkout" });
   fireEvent.change(within(main).getByLabelText(label), { target: { value } });
 }
 

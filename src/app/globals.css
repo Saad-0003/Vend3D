@@ -782,3 +782,16 @@ main:has(.home-lux) + footer {
 }
 
 
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-enter {
+    animation: page-enter 220ms ease-out;
+  }
+
+  @keyframes page-enter {
+    from {
+      opacity: 0.85;
+      transform: translateY(6px);
+    }
+  }
+}

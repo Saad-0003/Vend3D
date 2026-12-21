@@ -73,7 +73,7 @@ async function placeDemoOrder(page: import("@playwright/test").Page) {
   await expect(page.getByRole("list", { name: "Cart items" })).toBeVisible(SLOW);
   await page.getByRole("link", { name: "Checkout" }).last().click();
 
-  const checkout = page.getByRole("main", { name: "Checkout" });
+  const checkout = page.getByRole("region", { name: "Checkout" });
   await expect(page).toHaveURL(/\/checkout/, SLOW);
 
   await checkout.getByLabel("Email").fill("ayesha@example.com");
@@ -129,7 +129,7 @@ test.describe("order history", () => {
     // ── View order → /order/[id] → All orders ─────────────────────────────
     await card.getByRole("link", { name: "View order" }).click();
     await expect(page).toHaveURL(new RegExp(`/order/${orderId}$`), SLOW);
-    await expect(page.getByRole("heading", { name: "Your order is in production." })).toBeVisible(
+    await expect(page.getByRole("heading", { name: "Demo order confirmed." })).toBeVisible(
       SLOW,
     );
 

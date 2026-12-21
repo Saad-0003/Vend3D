@@ -6,7 +6,7 @@ import { PageShell } from "@/components/ui/page-shell";
 
 export const metadata: Metadata = {
   title: "Check your inbox",
-  description: "Finish signing in to Vend3D from the link we sent.",
+  description: "Review your account sign-in options.",
   robots: { index: false, follow: false },
 };
 
@@ -38,7 +38,7 @@ export default async function CheckEmailPage({ searchParams }: { searchParams: S
               <span className="lux-eyebrow text-[var(--lime)]">Account</span>
               <h1 className="lux-h2 lux-display text-[28px] text-[var(--ivory)]">Check your inbox</h1>
               <p className="text-[14px] leading-[1.6] text-[var(--muted)]">
-                One click left — follow the link we sent.
+                Email verification and recovery
               </p>
             </header>
 

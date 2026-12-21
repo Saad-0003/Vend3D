@@ -87,12 +87,12 @@ function OrderConfirmation({ order }: { order: OrderRecord }) {
 
       <div className="flex flex-col gap-3">
         <h1 id="order-confirmed" className="lux-h2 lux-display text-[var(--ivory)]">
-          {order.status === "Cancelled" ? "This order was cancelled." : "Your order is in production."}
+          {order.status === "Cancelled" ? "This order was cancelled." : "Demo order confirmed."}
         </h1>
         <p className="text-[15px] leading-[1.6] text-[var(--muted)] sm:text-[17px]">
           {order.status === "Cancelled"
             ? "As agreed in the demo, nothing was charged and nothing will ship."
-            : "A demo confirmation, no real charge was made."}
+            : "No payment was taken and no parcel will be sent."}
         </p>
       </div>
 
@@ -116,7 +116,7 @@ function OrderConfirmation({ order }: { order: OrderRecord }) {
   );
 }
 
-/** Fulfilment stages plus the dispatch promise. */
+/** Fulfilment stages plus the demo timeline. */
 function OrderProgress({ status }: { status: OrderRecord["status"] }) {
   return (
     <section
@@ -129,7 +129,7 @@ function OrderProgress({ status }: { status: OrderRecord["status"] }) {
           Progress
         </h2>
         {status === "Cancelled" ? null : (
-          <span className="text-[13px] text-[var(--muted)]">Dispatch within 48 hours</span>
+          <span className="text-[13px] text-[var(--muted)]">Simulated timeline</span>
         )}
       </div>
 

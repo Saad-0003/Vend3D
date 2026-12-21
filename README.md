@@ -1,5 +1,7 @@
 # Vend3D
 
+[UI verification and outstanding checks](docs/sqa/mega-ui.md)
+
 **A 3D print-on-demand storefront** — browse blank products, customise them in a live in-browser 3D studio, save designs, cart & check out. All demo, no real charges.
 
 [![Live Demo](https://img.shields.io/badge/Live_Demo-vend3d.netlify.app-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)](https://vend3d.netlify.app/)
@@ -30,7 +32,7 @@
 | 💾 | Save designs, cart merge across sessions (optimistic UI, DB as source of truth) |
 | 🛍️ | Shop → cart → checkout → order history, all backed by Postgres |
 | 👑 | Admin panel — create/edit/archive products, no redeploy needed |
-| 🃏 | Demo checkout — test card `4242 4242 4242 4242`, nothing ever leaves the browser |
+| 🃏 | Demo checkout — test card `4242 4242 4242 4242`, card number, expiry and CVC stay in the browser. Account and order data can sync to the server |
 | 📴 | Offline-aware UI with verified reconnect & cart re-sync |
 
 ## 🛠️ Tech Stack

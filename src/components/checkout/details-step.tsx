@@ -87,7 +87,7 @@ export function DetailsStep({
                     />
                   </FormControl>
                   <FormDescription className="text-[12px]">
-                    Order updates go here — no newsletter, no marketing.
+                    Use a sample address. The demo sends no order emails.
                   </FormDescription>
                   <FormMessage />
                 </FormItem>

@@ -146,9 +146,9 @@ function ProductsContent({
 
       <p
         data-testid="admin-products-banner"
-        className="lux-mono rounded-full border border-[var(--hairline)] bg-[var(--surface-1)] px-4 py-2.5 text-[11px] tracking-[0.08em] text-[var(--muted)]"
+        className="rounded-lg border border-[var(--hairline)] bg-[var(--surface-1)] px-4 py-3 text-sm leading-relaxed text-[var(--muted)]"
       >
-        Changes are saved in this browser only and will publish to the database in Phase&nbsp;4.
+        Changes save in this browser first. Product creation and edits also attempt to sync in the background.
       </p>
 
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -246,25 +246,25 @@ function ProductsContent({
         )
       ) : (
         <div className="overflow-hidden rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] [box-shadow:var(--inner-highlight)]">
-          <Table>
+          <Table aria-label="Products" className="min-w-[42rem]">
             <TableHeader>
               <TableRow className="hover:bg-transparent">
-                <TableHead className="lux-mono pl-5 text-[10px] tracking-[0.14em] text-[var(--muted)] uppercase">
+                <TableHead className="lux-mono pl-5 text-[12px] tracking-[0.14em] text-[var(--muted)] uppercase">
                   Product
                 </TableHead>
-                <TableHead className="lux-mono text-[10px] tracking-[0.14em] text-[var(--muted)] uppercase">
+                <TableHead className="lux-mono text-[12px] tracking-[0.14em] text-[var(--muted)] uppercase">
                   Category
                 </TableHead>
-                <TableHead className="lux-mono text-[10px] tracking-[0.14em] text-[var(--muted)] uppercase">
+                <TableHead className="lux-mono text-[12px] tracking-[0.14em] text-[var(--muted)] uppercase">
                   Price
                 </TableHead>
-                <TableHead className="lux-mono text-[10px] tracking-[0.14em] text-[var(--muted)] uppercase">
+                <TableHead className="lux-mono text-[12px] tracking-[0.14em] text-[var(--muted)] uppercase">
                   Status
                 </TableHead>
-                <TableHead className="lux-mono text-[10px] tracking-[0.14em] text-[var(--muted)] uppercase">
+                <TableHead className="lux-mono text-[12px] tracking-[0.14em] text-[var(--muted)] uppercase">
                   Updated
                 </TableHead>
-                <TableHead className="lux-mono pr-5 text-right text-[10px] tracking-[0.14em] text-[var(--muted)] uppercase">
+                <TableHead className="lux-mono pr-5 text-right text-[12px] tracking-[0.14em] text-[var(--muted)] uppercase">
                   Actions
                 </TableHead>
               </TableRow>
@@ -362,7 +362,7 @@ function ProductRow({ product, reload }: { product: AdminProduct; reload: () => 
         <Badge
           variant="outline"
           data-testid="admin-product-status"
-          className={`lux-mono rounded-full px-2.5 py-1 text-[10px] tracking-[0.14em] uppercase ${STATUS_CHIP_CLASSES[product.status]}`}
+          className={`lux-mono rounded-full px-2.5 py-1 text-[12px] tracking-[0.14em] uppercase ${STATUS_CHIP_CLASSES[product.status]}`}
         >
           {STATUS_LABELS[product.status]}
         </Badge>

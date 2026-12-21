@@ -52,7 +52,7 @@ test.describe("system states", () => {
     await page.getByRole("button", { name: "Search" }).click();
 
     await expect(page).toHaveURL(/\/shop\?q=bottle$/, SLOW);
-    await expect(page.getByRole("main", { name: "Shop" })).toBeVisible(SLOW);
+    await expect(page.getByRole("region", { name: "Shop" })).toBeVisible(SLOW);
   });
 
   test("the 404 search with no term goes to the archive", async ({ page }) => {

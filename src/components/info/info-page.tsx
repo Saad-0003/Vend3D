@@ -5,7 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
-import { BlurFade } from "@/components/ui/blur-fade";
 import { PageHeader } from "@/components/ui/page-header";
 import { PageShell } from "@/components/ui/page-shell";
 import { Button } from "@/components/ui/button";
@@ -22,11 +21,8 @@ import { scrollToSection } from "@/lib/scroll";
 /**
  * The one template every informational page uses.
  *
- * Shape: `PageHeader`, then a two-column body on desktop — a sticky table of
- * contents with scroll-spy on the left, the content sections with blur-fade
- * reveals on the right — collapsing to a single column with a compact TOC chip
- * row below `lg`. A closing band with one primary pill ends every page.
- *
+ * Keep the table of contents sticky on desktop and wrap links on mobile.
+ * Show all sections immediately so deep links work before hydration.
  * Pages pass a `sections` array of blocks, so adding an information page is a
  * data file rather than a new layout (DESIGN.md rule 3).
  */
@@ -70,26 +66,15 @@ export function InfoPage({
           <InfoToc sections={sections} />
 
           <div className="flex min-w-0 flex-1 flex-col gap-14">
-            {sections.map((section, index) => (
-              <BlurFade
-                key={section.id}
-                inView
-                direction="up"
-                offset={10}
-                duration={0.6}
-                blur="8px"
-                delay={index * 0.04}
-                className="flex flex-col gap-6"
-              >
-                <section id={section.id} className="flex scroll-mt-24 flex-col gap-6">
-                  <h2 className="lux-display text-[26px] leading-[1.2] text-[var(--ivory)] md:text-[30px]">
-                    {section.title}
-                  </h2>
-                  {section.blocks.map((block, blockIndex) => (
-                    <Block key={blockIndex} block={block} />
-                  ))}
-                </section>
-              </BlurFade>
+            {sections.map((section) => (
+              <section key={section.id} id={section.id} className="flex scroll-mt-24 flex-col gap-6">
+                <h2 className="lux-display text-[26px] leading-[1.2] text-[var(--ivory)] md:text-[30px]">
+                  {section.title}
+                </h2>
+                {section.blocks.map((block, blockIndex) => (
+                  <Block key={blockIndex} block={block} />
+                ))}
+              </section>
             ))}
 
             {closing ? <ClosingBand {...closing} /> : null}
@@ -134,11 +119,11 @@ function InfoToc({ sections }: { sections: InfoSection[] }) {
 
   return (
     <nav aria-label="On this page" className="lg:sticky lg:top-28 lg:self-start">
-      <ul className="flex max-w-full gap-1 overflow-x-auto pb-1 lg:w-56 lg:flex-col lg:overflow-visible lg:pb-0">
+      <ul className="flex max-w-full flex-wrap gap-x-3 border-y border-[var(--hairline)] py-2 lg:w-56 lg:flex-col lg:border-0 lg:py-0">
         {sections.map((section) => {
           const current = section.id === active;
           return (
-            <li key={section.id} className="shrink-0 lg:shrink">
+            <li key={section.id} className="max-w-full">
               <a
                 href={`#${section.id}`}
                 aria-current={current ? "true" : undefined}
@@ -149,7 +134,7 @@ function InfoToc({ sections }: { sections: InfoSection[] }) {
                   window.history.replaceState(null, "", `#${section.id}`);
                 }}
                 className={cn(
-                  "flex items-center gap-3 rounded-full px-3 py-2 text-[13px] whitespace-nowrap transition-colors lg:w-full",
+                  "flex min-h-11 items-center gap-2 px-1 py-2 text-[14px] transition-colors lg:w-full",
                   current
                     ? "text-[var(--ivory)]"
                     : "text-[var(--muted)] hover:text-[var(--ivory)]",
@@ -185,14 +170,14 @@ function ClosingBand({
   href: string;
 }) {
   return (
-    <div className="flex flex-col items-start gap-6 rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] p-8 [box-shadow:var(--inner-highlight)] md:flex-row md:items-center md:justify-between md:p-10">
-      <div className="flex flex-col gap-2">
+    <div className="flex flex-col items-start gap-6 rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] p-8 [box-shadow:var(--inner-highlight)] md:flex-row md:flex-wrap md:items-center md:justify-between md:p-8">
+      <div className="flex min-w-0 flex-col gap-2 md:flex-[1_1_18rem]">
         <h2 className="lux-display text-[24px] leading-[1.2] text-[var(--ivory)]">{title}</h2>
         <p className="max-w-[52ch] text-[15px] leading-[1.6] text-[var(--muted)]">{body}</p>
       </div>
       <Button
         asChild
-        className="h-12 shrink-0 rounded-full bg-[var(--lime)] px-7 text-[15px] font-medium text-[var(--ink)] hover:bg-[var(--lime)]/90"
+        className="min-h-12 max-w-full rounded-full bg-[var(--lime)] px-5 whitespace-normal text-[15px] font-medium text-[var(--ink)] hover:bg-[var(--lime)]/90"
       >
         <Link href={href}>
           {label}

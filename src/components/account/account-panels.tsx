@@ -23,7 +23,6 @@ import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import {
   Accordion,
   AccordionContent,
@@ -109,7 +108,7 @@ export function ProfilePanel({ user }: { user: AuthUser }) {
   /** Local preview only — the file never leaves the browser (AGENTS.md §Security). */
   function pick(file: File | undefined) {
     if (!file) return;
-    if (!file.type.startsWith("image/")) {
+    if (!["image/png", "image/jpeg", "image/svg+xml"].includes(file.type) || file.size >= 2 * 1024 * 1024) {
       toast.error("Upload failed: PNG, JPG or SVG under 2 MB only");
       return;
     }
@@ -120,7 +119,7 @@ export function ProfilePanel({ user }: { user: AuthUser }) {
 
   return (
     <Panel>
-      <PanelTitle description="How you appear across the studio. A demo shell — nothing is sent anywhere yet.">
+      <PanelTitle description="Preview a photo and initials here. Changes disappear when you leave this tab.">
         Profile
       </PanelTitle>
 
@@ -143,7 +142,7 @@ export function ProfilePanel({ user }: { user: AuthUser }) {
             className="h-11 rounded-full px-5 text-[var(--ivory)] ring-1 ring-[var(--hairline-strong)] hover:bg-[var(--surface-2)]"
           >
             <Upload className="size-4" strokeWidth={1.5} aria-hidden />
-            Upload photo
+            Preview photo
           </Button>
           <input
             ref={fileRef}
@@ -153,7 +152,7 @@ export function ProfilePanel({ user }: { user: AuthUser }) {
             className="sr-only"
             aria-label="Upload a profile photo"
           />
-          <p className="text-[12px] text-[var(--muted)]">PNG or JPG under 2 MB. Preview only.</p>
+          <p className="text-[12px] text-[var(--muted)]">PNG, JPG or SVG under 2 MB. Preview only.</p>
         </div>
       </div>
 
@@ -174,17 +173,22 @@ export function ProfilePanel({ user }: { user: AuthUser }) {
             className="h-11 rounded-full bg-[var(--surface-2)] px-4 text-[var(--muted)]"
           />
           <p className="text-[12px] text-[var(--faint)]">
-            Changing an email needs verification — Phase 3.
+            This is your sign-in address.
           </p>
         </Field>
       </div>
 
       <div className="flex justify-end">
         <Button
-          onClick={() => toast.success("Profile updated", { description: name || user.email })}
+          disabled={!avatar && name === user.name}
+          onClick={() => {
+            setAvatar("");
+            setName(user.name);
+            if (fileRef.current) fileRef.current.value = "";
+          }}
           className="h-11 rounded-full bg-[var(--lime)] px-6 text-[var(--ink)] hover:bg-[var(--lime)]/90"
         >
-          Save changes
+          Reset preview
         </Button>
       </div>
     </Panel>
@@ -305,6 +309,7 @@ export function OrdersPanel() {
 /* ----------------------------------------------------------- saved designs */
 
 export function SavedDesignsPanel() {
+  useLiveCatalog();
   const designs = useDesignsStore((s) => s.designs);
   const [now, setNow] = useState(() => Date.now());
 
@@ -398,7 +403,7 @@ export function AddressesPanel() {
 
   return (
     <Panel>
-      <PanelTitle description="Demo shipping addresses. Phase 9 stores them on the account.">
+      <PanelTitle description="Practice with sample addresses. They disappear when you leave this tab.">
         Addresses
       </PanelTitle>
 
@@ -406,7 +411,7 @@ export function AddressesPanel() {
         <EmptyState
           eyebrow="No addresses yet"
           title="No addresses yet."
-          body="Add one now and checkout will pre-fill the shipping form."
+          body="Checkout asks for shipping details separately."
           icon={<MapPin className="size-7" strokeWidth={1.5} aria-hidden />}
           action={
             <Button
@@ -512,7 +517,7 @@ function AddressDialog({
           {initial ? "Edit address" : "Add an address"}
         </DialogTitle>
         <DialogDescription className="text-[var(--muted)]">
-          Used to pre-fill checkout. Stored in this browser until Phase 9.
+          This preview stays in this tab. Use sample details.
         </DialogDescription>
       </DialogHeader>
 
@@ -579,7 +584,7 @@ function AddressDialog({
           onClick={() => onSave(draft)}
           className="h-11 rounded-full bg-[var(--lime)] px-6 text-[var(--ink)] hover:bg-[var(--lime)]/90"
         >
-          Save address
+          Save address preview
         </Button>
       </DialogFooter>
     </DialogContent>
@@ -589,48 +594,32 @@ function AddressDialog({
 /* ----------------------------------------------------------------- settings */
 
 export function SettingsPanel() {
-  const [marketing, setMarketing] = useState(false);
-  const [remember, setRemember] = useState(true);
   const [confirming, setConfirming] = useState(false);
   const signOut = useAuthStore((s) => s.signOut);
+  const pending = useAuthStore((state) => state.pending);
 
-  /** Mock delete: there is no account to delete yet, so it clears the demo data. */
-  async function deleteAccount() {
+  async function clearLocalData() {
+    try {
+      await signOut();
+    } catch {
+      toast.error("Could not sign out. Check your connection and try again.");
+      return;
+    }
     useDesignsStore.setState({ designs: [] });
     useOrdersStore.setState({ orders: [] });
     useCartStore.setState({ lines: [] });
-    await signOut();
-    toast("Account deleted", { description: "Everything stored in this browser was cleared." });
+    toast("Signed out and cleared local copies");
   }
 
   return (
     <Panel>
-      <PanelTitle description="Preferences are held for this browser only until accounts get a backend.">
-        Settings
-      </PanelTitle>
-
-      <div className="flex flex-col gap-5">
-        <SettingRow
-          id="setting-marketing"
-          title="Marketing emails"
-          description="Occasional studio notes and new blanks. Off by default."
-          checked={marketing}
-          onChange={setMarketing}
-        />
-        <SettingRow
-          id="setting-remember"
-          title="Remember configuration"
-          description="Keep the last studio settings on this device."
-          checked={remember}
-          onChange={setRemember}
-        />
-      </div>
+      <PanelTitle description="Manage shopping data on this device.">Settings</PanelTitle>
 
       <div className="flex flex-col gap-3 border-t border-[var(--hairline)] pt-6">
-        <h3 className="lux-display text-[18px] text-[var(--destructive)]">Delete account</h3>
+        <h3 className="lux-display text-[18px] text-[var(--destructive)]">Clear local copies</h3>
         <p className="max-w-[52ch] text-[13px] leading-[1.6] text-[var(--muted)]">
-          Removes the demo account together with its designs and orders in this browser. There is no
-          backend yet, so this is a local reset.
+          Sign out and remove the cart, designs and orders cached in this browser. Your account and
+          server records remain available.
         </p>
         <Button
           variant="ghost"
@@ -638,60 +627,34 @@ export function SettingsPanel() {
           className="h-11 w-fit rounded-full px-5 text-[var(--destructive)] ring-1 ring-[color-mix(in_srgb,var(--destructive)_40%,transparent)] hover:bg-[var(--destructive)]/10"
         >
           <Trash2 className="size-4" strokeWidth={1.5} aria-hidden />
-          Delete account
+          Clear local copies
         </Button>
       </div>
 
       <Dialog open={confirming} onOpenChange={setConfirming}>
         <DialogContent className="lux gap-5 rounded-[var(--card-radius)] border-[var(--hairline)] bg-[var(--surface-1)] p-6 text-[var(--ivory)] [box-shadow:var(--inner-highlight)] sm:max-w-[440px]">
           <DialogHeader>
-            <DialogTitle className="lux-display text-[22px]">Delete your account?</DialogTitle>
+            <DialogTitle className="lux-display text-[22px]">Clear local copies and sign out?</DialogTitle>
             <DialogDescription className="text-[var(--muted)]">
-              Your designs and orders in this browser are cleared and you are signed out. This cannot
-              be undone.
+              You will lose unsynced cart items, designs and orders on this device. Synced records can return when you sign in again.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2">
             <DialogClose asChild>
               <Button variant="ghost" className="h-11 rounded-full px-5 text-[var(--ivory)] ring-1 ring-[var(--hairline-strong)]">
-                Keep account
+                Cancel
               </Button>
             </DialogClose>
             <Button
-              onClick={deleteAccount}
+              disabled={pending}
+              onClick={clearLocalData}
               className="h-11 rounded-full bg-[var(--destructive)] px-5 text-[var(--ink)] hover:bg-[var(--destructive)]/90"
             >
-              Delete
+              Clear and sign out
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
     </Panel>
-  );
-}
-
-function SettingRow({
-  id,
-  title,
-  description,
-  checked,
-  onChange,
-}: {
-  id: string;
-  title: string;
-  description: string;
-  checked: boolean;
-  onChange: (next: boolean) => void;
-}) {
-  return (
-    <div className="flex items-start justify-between gap-6">
-      <div className="flex min-w-0 flex-col gap-1">
-        <Label htmlFor={id} className="text-[14px] text-[var(--ivory)]">
-          {title}
-        </Label>
-        <p className="text-[13px] leading-[1.6] text-[var(--muted)]">{description}</p>
-      </div>
-      <Switch id={id} checked={checked} onCheckedChange={onChange} className="mt-1" />
-    </div>
   );
 }

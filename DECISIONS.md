@@ -2041,3 +2041,7 @@ Reserve 40svh, clamped to 240–420px, for the narrow stage and its skeleton. Fl
 ### D-134 · Compact checkout with one summary component
 
 Reuse the same order lines and cents totals inside a small-screen dialog and the sticky desktop summary. Keep one working demo method and natural scrolling. Use the current catalog for repeat orders and clearly label unavailable designs so historical prices and archived products do not silently enter a new cart.
+
+### D-135 · Demo disclosures and account controls
+
+The approved UI plan supersedes the placeholder copy and simulated submit confirmations in the original info and legal templates. Publish verifiable demo behavior and keep unresolved terms in known limitations. Replace inactive forms and social destinations with support and policy links. Keep the account preview temporary and name the local reset explicitly. Recovery previews no longer put the submitted address in the URL. Preserve server authorization and test guest redirects independently of mock sign-in fixtures.

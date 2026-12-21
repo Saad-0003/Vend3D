@@ -308,21 +308,10 @@ tests/                    # unit mirrors src/, e2e/ (playwright), load/ (k6)
 
 ---
 
-## 13. Single repository seam (UI-first build)
+## 13. Browser state and server synchronization
 
-`src/lib/data/repository.ts` is the one data-access module. The shipped
-implementation (`localRepository`) delegates to the static catalog, the demo
-reviews array, the mock `AuthService`, and the zustand/localStorage cart,
-designs and orders stores. Screens still subscribe to those stores for
-reactivity; the stores are the local repository's backing store, not a second
-source of truth. Checkout order placement goes through `repository.orders.place`
-so the write path has one entry point.
+The root layout mounts SupabaseAuthBootstrap. It installs the Supabase auth service, verifies the session and starts server hydration for designs, cart and orders. Route middleware checks session cookies for protected paths. Editing a mock browser session cannot authorize a request. Unit tests can use the mock service independently.
 
-**Swap path to Supabase/Prisma (no UI changes):** implement `DataRepository`
-against `src/server/*` using Prisma + `getEnv()`, enforce `requireUser()` /
-`requireAdmin()` and ownership in code on every method, then call
-`setRepository(serverRepository)` once at boot. The existing screens and their
-stores can stay as-is; a server-backed cart/orders repository rehydrates the
-stores on login. The schema, initial migration, RLS/CHECK SQL and storage SQL
-are committed under `prisma/`; the seed is idempotent by slug.
+The client repository in `src/lib/data/repository.ts` bridges UI actions to Zustand. Checkout calls `repository.orders.place` for the local record and cart update. Local confirmation alone does not prove that server persistence succeeded. Integration tests must verify the signed-in order and current server prices independently.
 
+Catalog hydration starts with bundled products and falls back to browser data if the server is unavailable. A successful server result controls availability and price, with explicit browser admin overrides for the demo. Bundled product configuration supplies the matching 3D presentation. See D-134 for the repeat-order behavior.

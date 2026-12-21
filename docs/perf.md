@@ -1,5 +1,7 @@
 # Performance & accessibility record (finishing pass)
 
+> The Lighthouse scores below are historical. See the [UI enhancement verification record](sqa/mega-ui.md) for current bundle measurements and browser coverage.
+
 Measured on the production build (`npm run build && npm run start`) with the
 in-app Chromium/Lighthouse runner.
 

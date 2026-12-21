@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 
 import { InfoPage, type InfoSection } from "@/components/info/info-page";
-import { Button } from "@/components/ui/button";
 import { getProductConfig, type ProductConfig } from "@/lib/products/config";
 
 export const metadata: Metadata = {
@@ -68,24 +67,6 @@ function productSection(product: ProductConfig): InfoSection {
             kind: "note",
             body: <>This blank takes no in-place decoration.</>,
           },
-      {
-        kind: "custom",
-        node: (
-          <div className="flex flex-col items-start gap-3">
-            <Button
-              disabled
-              variant="ghost"
-              className="h-11 rounded-full px-5 text-[var(--muted)] ring-1 ring-[var(--hairline-strong)]"
-            >
-              Download spec
-            </Button>
-            <p className="text-[13px] leading-[1.6] text-[var(--muted)]">
-              TODO: confirm with owner — spec sheets are not published as files yet. Wire this button
-              to the real PDF or vector pack once it exists.
-            </p>
-          </div>
-        ),
-      },
     ],
   };
 }
@@ -109,9 +90,7 @@ const sections: InfoSection[] = [
         kind: "note",
         body: (
           <>
-            TODO: confirm with owner — millimetre equivalents for the printable areas, accepted file
-            formats and a bleed/safe-margin spec are not published anywhere yet. Add them before
-            sending designers here.
+            Use model units for placement in the preview. Physical print dimensions and bleed margins are unavailable.
           </>
         ),
       },
@@ -124,11 +103,11 @@ export default function CadSpecsPage() {
   return (
     <InfoPage
       eyebrow="CAD specs"
-      title="Everything a printer needs to know."
+      title="Decoration zones and finishes."
       intro="Printable areas, decoration methods, finishes and care for every blank — read straight from the configuration the studio renders."
       sections={sections}
       closing={{
-        title: "Check it against a real blank.",
+        title: "Try a placement.",
         body: "Open the studio and place artwork on the actual decoration zones to see the constraints live.",
         label: "Start designing",
         href: "/studio",
