@@ -14,7 +14,7 @@ describe("landing page", () => {
     expect(headline).toHaveTextContent("Own it.");
     expect(screen.getByRole("link", { name: "Start designing" })).toHaveAttribute(
       "href",
-      "/studio",
+      "/products/heavyweight-boxy-tee?color=signal",
     );
     // "Shop" is now an in-page smooth scroll, not a route.
     expect(screen.getByRole("button", { name: /^Shop$/ })).toBeInTheDocument();
@@ -76,7 +76,7 @@ describe("landing page", () => {
 
     expect(screen.getByRole("link", { name: "Start designing" })).toHaveAttribute(
       "href",
-      "/studio",
+      "/products/heavyweight-boxy-tee?color=signal",
     );
     expect(screen.getByRole("button", { name: /^Shop$/ })).toHaveAttribute("type", "button");
     expect(screen.getByRole("link", { name: "Heavyweight Boxy Tee — Onyx" })).toHaveAttribute(

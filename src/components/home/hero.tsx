@@ -19,12 +19,10 @@ const HeroModel = dynamic(() => import("@/components/home/hero-model").then((m) 
 
 const headlineLines = ["See it. Shape it.", "Own it."];
 
-// Colourways for the hero shirt: a plain click on the shirt applies the next
-// one to its body (the row of swatch circles was removed).
 const swatches = [
-  { name: "Signal Lime", color: "#c6f135" },
-  { name: "Ivory", color: "#f3f0e8" },
-  { name: "Onyx", color: "#1b1b1d" },
+  { name: "Signal Lime", color: "#c6f135", key: "signal" },
+  { name: "Ivory", color: "#f2f0eb", key: "ivory" },
+  { name: "Onyx", color: "#1b1b1d", key: "onyx" },
 ];
 
 export function Hero() {
@@ -56,7 +54,7 @@ export function Hero() {
             Pick a product, add your artwork and preview it in 3D. Start with a single piece.
           </p>
           <div className="flex flex-wrap items-center gap-3">
-            <Link href="/studio" className="group inline-flex h-12 items-center gap-3 rounded-full bg-signal px-6 font-medium text-on-signal transition-colors hover:bg-white">
+            <Link href={`/products/heavyweight-boxy-tee?color=${swatches[active]?.key ?? "signal"}`} className="group inline-flex h-12 items-center gap-3 rounded-full bg-signal px-6 font-medium text-on-signal transition-colors hover:bg-white">
               Start designing
               <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
             </Link>
@@ -105,8 +103,8 @@ export function Hero() {
               ))}
             </div>
           ) : null}
-          <p className="text-center text-xs text-[var(--muted)]">
-            {modelFailed ? "Product photo · 3D preview unavailable" : modelReady ? "Drag to orbit · Tap to change color" : "Loading 3D preview…"}
+          <p role="status" className="text-center text-sm text-[var(--muted)]">
+            {modelFailed ? "Product photo · 3D preview unavailable" : modelReady ? `${swatches[active]?.name} · Drag to rotate or tap to recolor` : "Loading 3D preview…"}
           </p>
           <small className="text-xs text-[var(--faint)]">T-shirt model · Poly by Google · CC BY 3.0</small>
         </div>

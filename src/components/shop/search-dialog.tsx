@@ -103,13 +103,14 @@ export function SearchDialog({
 
         <ul
           id="shop-search-results"
+          aria-description={`${results.length} results. Use the arrow keys and Enter to open a product.`}
           role="listbox"
           aria-label="Search results"
           className="max-h-[min(55dvh,22rem)] overflow-y-auto p-2"
         >
           {results.length === 0 ? (
             <li className="px-3 py-8 text-center text-[15px] text-[var(--muted)]">
-              Nothing matches “{term}”.
+              Nothing matches “{term}”. Try a product, material or category.
             </li>
           ) : (
             results.map((p, i) => (

@@ -27,3 +27,7 @@ Use a consistent radius scale, clearer labels and field boundaries, balanced hea
 ## Phase 10
 
 Reuse the canvas renderer and release environment targets. Preserve geometry, use matte fabric and neutral fill, and orbit around the target rather than through it. Physical device and asset replacement reviews remain open.
+
+## Phase 11
+
+Link each homepage swatch to its catalog color. Keep the general studio available for product selection. Add a result count and recovery hint to search.

@@ -43,8 +43,8 @@ export function StudioHub() {
     <PageShell aria-label="Studio" className="lux flex flex-col gap-14">
       <PageHeader
         eyebrow="Studio"
-        title="Choose a blank to shape."
-        intro="Pick a product, set its colour and finish, then place artwork or engraving. Your progress is kept in this browser."
+        title="What will you design?"
+        intro="Choose a starting color, then try a finish or add artwork. Your draft stays in this browser."
       />
 
       {drafts === null ? (
@@ -232,7 +232,7 @@ function UploadCard() {
         </div>
       </header>
       <Button asChild variant="ghost" className="h-11 w-fit rounded-full px-5 text-[var(--ivory)] ring-1 ring-[var(--hairline-strong)] hover:bg-[var(--surface-2)]">
-        <Link href="/shop">Choose a blank for it</Link>
+        <Link href="/shop">Choose a product</Link>
       </Button>
     </section>
   );

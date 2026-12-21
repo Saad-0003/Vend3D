@@ -108,7 +108,7 @@ export function ProductCard({
             alt={`${product.name} — ${swatch?.name ?? "default colorway"}`}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-            className="object-cover transition-transform duration-300 ease-out group-hover/card:scale-[1.04]"
+            className="object-cover transition-transform duration-300 ease-out motion-safe:group-hover/card:scale-[1.025]"
           />
           <div
             aria-hidden
@@ -122,7 +122,7 @@ export function ProductCard({
       <div className="flex flex-1 flex-col gap-2 px-4 py-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <span className="lux-display text-2xl break-words [overflow-wrap:anywhere]">{product.name}</span>
-          <span className="lux-tabular text-sm text-[var(--muted)]">{product.price}</span>
+          <span className="lux-tabular text-base font-medium text-[var(--ivory)]">{product.price}</span>
         </div>
         <ul aria-label={`${product.name} colorways`} className="mt-auto flex flex-wrap items-center">
           {product.colorways.map((c, i) => (
