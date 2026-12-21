@@ -165,7 +165,7 @@ function BlankCard({ product, index }: { product: Product; index: number }) {
         aria-label={`Start designing ${product.name}`}
         className="relative flex flex-1 flex-col gap-4 rounded-[var(--inner-radius)] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lime)]"
       >
-        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[var(--inner-radius)] bg-[var(--surface-2)]">
+        <div className="relative aspect-[1.8] sm:aspect-[4/5] w-full overflow-hidden rounded-[var(--inner-radius)] bg-[var(--surface-2)]">
           <Image
             src={product.image}
             alt={`${product.name} in ${swatch?.name ?? "default colour"}`}
@@ -173,9 +173,6 @@ function BlankCard({ product, index }: { product: Product; index: number }) {
             sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 25vw"
             className="object-cover transition-transform duration-300 ease-out group-hover/blank:scale-[1.04]"
           />
-          <span className="lux-tabular absolute top-3 right-3 inline-flex items-center rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-medium text-white/90 backdrop-blur">
-            {product.rating.toFixed(1)}
-          </span>
         </div>
 
         <div className="flex items-baseline justify-between gap-3 px-1">
@@ -184,7 +181,7 @@ function BlankCard({ product, index }: { product: Product; index: number }) {
         </div>
       </Link>
 
-      <div className="flex flex-col gap-4 px-1 pt-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-3 sm:flex-col">
         <ul aria-label={`${product.name} colours`} className="flex flex-wrap items-center gap-2">
           {product.colorways.map((c, i) => (
             <li key={c.name}>
@@ -204,7 +201,7 @@ function BlankCard({ product, index }: { product: Product; index: number }) {
             </li>
           ))}
         </ul>
-        <Button asChild variant="ghost" className="h-11 w-full rounded-full px-5 text-[var(--ivory)] ring-1 ring-[var(--hairline-strong)] hover:bg-[var(--surface-2)]">
+        <Button asChild variant="ghost" className="h-11 sm:w-full rounded-full px-3 text-[var(--ivory)] ring-1 ring-[var(--hairline-strong)] hover:bg-[var(--surface-2)]">
           <Link href={`/products/${product.id}${slug ? `?color=${slug}` : ""}`}>
             Start designing
             <ArrowRight className="size-4" strokeWidth={1.5} aria-hidden />

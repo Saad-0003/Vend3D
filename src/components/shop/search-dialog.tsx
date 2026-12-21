@@ -41,6 +41,10 @@ export function SearchDialog({
 
   React.useEffect(() => setCursor(0), [term]);
 
+  React.useEffect(() => {
+    if (open) document.getElementById(`shop-search-${results[cursor]?.id}`)?.scrollIntoView({ block: "nearest" });
+  }, [open, cursor, results]);
+
   // Radix focuses the content node, not our input — move focus ourselves.
   React.useEffect(() => {
     if (open) {
@@ -53,8 +57,12 @@ export function SearchDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          document.getElementById("shop-search-trigger")?.focus();
+        }}
         showCloseButton={false}
-        className="lux top-24 max-w-[calc(100%-2rem)] -translate-y-0 gap-0 overflow-hidden rounded-[var(--card-radius)] border-[var(--hairline)] bg-[var(--surface-1)] p-0 ring-0 [box-shadow:var(--soft-shadow)] sm:max-w-lg"
+        className="lux top-4 sm:top-24 max-w-[calc(100%-2rem)] -translate-y-0 gap-0 overflow-hidden rounded-[var(--card-radius)] border-[var(--hairline)] bg-[var(--surface-1)] p-0 ring-0 [box-shadow:var(--soft-shadow)] sm:max-w-lg"
         aria-label="Search the archive"
       >
         <DialogTitle className="sr-only">Search the archive</DialogTitle>
@@ -97,7 +105,7 @@ export function SearchDialog({
           id="shop-search-results"
           role="listbox"
           aria-label="Search results"
-          className="max-h-[min(60vh,22rem)] overflow-y-auto p-2"
+          className="max-h-[min(55dvh,22rem)] overflow-y-auto p-2"
         >
           {results.length === 0 ? (
             <li className="px-3 py-8 text-center text-[15px] text-[var(--muted)]">

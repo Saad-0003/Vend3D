@@ -26,17 +26,17 @@ const steps = [
   {
     number: "01",
     title: "Pick",
-    body: "Select from ethically milled heavy blanks, custom dyed caps, and precision ceramics.",
+    body: "Choose a tee, cap, mug or bottle and pick a starting color.",
   },
   {
     number: "02",
     title: "Shape",
-    body: "Adjust materials, calibrate pigments, and apply custom vector artwork in live photoreal 3D.",
+    body: "Adjust the finish, add artwork and rotate the preview to check its placement.",
   },
   {
     number: "03",
     title: "Own",
-    body: "Precision laser-etched or screenprinted, quality-checked, and dispatched in 48 hours.",
+    body: "Save a version to your library or try the demo checkout.",
   },
 ] as const;
 

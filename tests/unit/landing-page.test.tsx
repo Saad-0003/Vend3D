@@ -25,22 +25,12 @@ describe("landing page", () => {
   it("renders every landing section", () => {
     render(<HomePage />);
 
-    expect(screen.getByText("Blanks engineered to endure.")).toBeInTheDocument();
+    expect(screen.getByText("Choose your product.")).toBeInTheDocument();
     expect(screen.getByText("From 3D viewport to your studio.")).toBeInTheDocument();
-    // Benefits metric labels (rendered uppercase via CSS, title-case in the DOM).
-    expect(screen.getByText("Carbon neutral dispatch")).toBeInTheDocument();
-    expect(screen.getByText("Creators launch drops without waiting.")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "See all reviews" })).toHaveAttribute(
-      "href",
-      "/reviews",
-    );
-    expect(screen.getByRole("link", { name: "Launch Your Canvas" })).toHaveAttribute(
-      "href",
-      "/studio",
-    );
-    const readAllLinks = screen.getAllByRole("link", { name: "Read all" });
-    expect(readAllLinks).toHaveLength(3);
-    readAllLinks.forEach((link) => expect(link).toHaveAttribute("href", "/products"));
+    expect(screen.getByText("Start with one")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "See all reviews (demo)" })).toHaveAttribute("href", "/reviews");
+    expect(screen.getByRole("link", { name: "Open the studio" })).toHaveAttribute("href", "/studio");
+    expect(screen.queryByText(/2,000\+ makers|carbon neutral dispatch/i)).not.toBeInTheDocument();
     // Shop sits directly under the hero and is the smooth-scroll target.
     expect(document.getElementById("shop")).toBeInTheDocument();
   });

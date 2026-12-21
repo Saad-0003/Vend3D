@@ -40,11 +40,13 @@ const CLICK_TOLERANCE_PX = 6;
  * hero mounts this chunk through `next/dynamic` with `ssr: false`.
  */
 export function HeroModel({
+  turn,
   onLoaded,
   onFailed,
   color,
   onCycleColor,
 }: {
+  turn: number;
   onLoaded?: () => void;
   /** Tells the page to fall back to the poster when WebGL or the GLB fails. */
   onFailed?: () => void;
@@ -65,13 +67,18 @@ export function HeroModel({
     useGLTF.preload(SHIRT_URL);
   }, []);
 
+  useEffect(() => {
+    const controls = controlsRef.current;
+    if (turn && controls) controls.setAzimuthalAngle(controls.getAzimuthalAngle() + Math.PI / 2);
+  }, [turn]);
+
   const onCycleRef = useRef(onCycleColor);
   onCycleRef.current = onCycleColor;
 
   return (
     <SilentErrorBoundary onError={() => onFailedRef.current?.()}>
       <ProductViewer3D
-        className={`absolute inset-0 [touch-action:pan-y] transition-opacity duration-700 ease-out [&_canvas]:[touch-action:pan-y] ${
+        className={`absolute inset-0 [touch-action:pan-y] transition-opacity duration-300 ease-out [&_canvas]:[touch-action:pan-y] ${
           ready ? "opacity-100" : "opacity-0"
         }`}
         wrapperProps={{

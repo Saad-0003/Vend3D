@@ -2027,3 +2027,9 @@ route protection — fail closed is correct at the edge).
 ### D-131 · Shared storefront interaction and contrast
 
 Use the browser's native scrolling with explicit smooth anchor jumps and reduced-motion support. The previous global Lenis instance intercepted nested panels and added work on every route. Defer the sign-in form until the dialog opens. Use shared focus, input-border and readable secondary text tokens across both palettes. Keep the existing font families and brand accent.
+
+### D-132 · Product-first storefront
+
+Use visible customization links and full touch targets instead of hover-only actions. Replace unsupported metrics with product tasks and identify illustrative reviews. Keep keyboard-operated color and rotation buttons alongside pointer orbit. The hero times out to a product photo when the model cannot load.
+
+The production build reported 278 kB on home and 235 kB on Shop at baseline. Rendering the banner link directly instead of crossing the Radix barrel from a Server Component brought the revised page totals to 199 kB and 229 kB, respectively. Keep the shared button where its behavior is required.

@@ -4,9 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Star } from "lucide-react";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-
+import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getProductConfig } from "@/lib/products/config";
 
@@ -78,10 +76,10 @@ export function ProductCard({
   return (
     <motion.li
       layout
-      initial={{ opacity: 0, y: 18, filter: "blur(8px)" }}
-      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      initial={{ opacity: 0.85, y: 6 }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-15% 0px -15% 0px" }}
-      transition={{ duration: 0.7, ease: EASE, delay: index * 0.08 }}
+      transition={{ duration: 0.22, ease: EASE, delay: (index % 4) * 0.04 }}
       exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.25 } }}
       className={cn(
         // `flex flex-col` + `flex-1` on the meta block keeps every card the same
@@ -93,11 +91,11 @@ export function ProductCard({
     >
       <Link
         href={href ?? `/products/${product.id}`}
-        className="block"
+        className="block focus-visible:outline-offset-[-4px]"
         aria-label={product.name}
         onPointerEnter={() => prefetchModel(product.id)}
       >
-        <div className="relative aspect-[4/5] w-full overflow-hidden bg-[var(--surface-2)]">
+        <div className="relative aspect-[1.8] sm:aspect-[4/5] w-full overflow-hidden bg-[var(--surface-2)]">
           <div
             aria-hidden
             className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover/card:opacity-100"
@@ -110,56 +108,41 @@ export function ProductCard({
             alt={`${product.name} — ${swatch?.name ?? "default colorway"}`}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-            className="object-cover transition-transform duration-700 ease-out group-hover/card:scale-[1.04]"
+            className="object-cover transition-transform duration-300 ease-out group-hover/card:scale-[1.04]"
           />
           <div
             aria-hidden
             className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover/card:opacity-100"
           />
-          <span className="lux-tabular absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-medium text-white/90 backdrop-blur">
-            <Star className="size-3 fill-current text-[var(--lime)]" strokeWidth={0} aria-hidden />
-            {product.rating.toFixed(1)}
+          <span className="absolute bottom-3 right-3 inline-flex items-center gap-2 rounded-full bg-black/85 px-4 py-2 text-sm text-white transition-colors group-hover/card:bg-signal group-hover/card:text-on-signal">
+            Customize <ArrowUpRight className="size-4" aria-hidden />
           </span>
-          <div className="absolute inset-x-0 bottom-0 translate-y-full bg-[var(--ink)]/80 py-3 text-center text-[13px] font-medium text-[var(--ivory)] backdrop-blur transition-transform duration-500 ease-out group-hover/card:translate-y-0">
-            Customize
-          </div>
         </div>
       </Link>
-
-      <div className="flex flex-1 flex-col gap-3 p-5">
-        <div className="flex items-baseline justify-between gap-3">
-          <span className="lux-display text-[18px] text-[var(--ivory)]">{product.name}</span>
-          <span className="lux-mono lux-tabular text-[14px] text-[var(--muted)]">
-            {product.price}
-          </span>
+      <div className="flex flex-1 flex-col gap-2 px-4 py-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <span className="lux-display text-2xl break-words [overflow-wrap:anywhere]">{product.name}</span>
+          <span className="lux-tabular text-sm text-[var(--muted)]">{product.price}</span>
         </div>
-        <TooltipProvider delayDuration={120}>
-          <ul aria-label={`${product.name} colorways`} className="mt-auto flex items-center gap-2">
-            {product.colorways.map((c, i) => (
-              <li key={c.name}>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Link
-                      // Clicking a swatch opens Studio with the colour pre-applied,
-                      // so it navigates rather than toggling local state.
-                      href={`${base}?color=${colorSlug(c.name)}`}
-                      aria-label={`${product.name} — ${c.name}`}
-                      onPointerEnter={() => setActive(i)}
-                      onFocus={() => setActive(i)}
-                      className={`block size-4 rounded-full ring-1 transition-shadow ${
-                        active === i
-                          ? "ring-2 ring-[var(--lime)] ring-offset-2 ring-offset-[var(--surface-1)]"
-                          : "ring-[var(--hairline-strong)]"
-                      }`}
-                      style={{ backgroundColor: c.hex }}
-                    />
-                  </TooltipTrigger>
-                  <TooltipContent>{c.name}</TooltipContent>
-                </Tooltip>
-              </li>
-            ))}
-          </ul>
-        </TooltipProvider>
+        <ul aria-label={`${product.name} colorways`} className="mt-auto flex flex-wrap items-center">
+          {product.colorways.map((c, i) => (
+            <li key={c.name}>
+              <Link
+                href={`${base}?color=${colorSlug(c.name)}`}
+                aria-label={`${product.name} — ${c.name}`}
+                title={c.name}
+                onPointerEnter={() => setActive(i)}
+                onFocus={() => setActive(i)}
+                className="grid size-11 place-items-center rounded-full"
+              >
+                <span
+                  className={cn("size-5 rounded-full ring-1 ring-white/40", active === i && "ring-signal ring-offset-4 ring-offset-[var(--surface-1)]")}
+                  style={{ backgroundColor: c.hex }}
+                />
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
     </motion.li>
   );

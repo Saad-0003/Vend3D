@@ -3,8 +3,7 @@ import { cn } from "@/lib/utils";
 /**
  * Shared vertical rhythm wrapper for redesigned home sections.
  * `band` toggles the surface-1 treatment so the page alternates
- * ink → surface-1 → ink. Section end transitions are handled by the dedicated
- * `ToTestimonialsFade` component, not baked in here.
+ * between ink and surface-1.
  */
 export function Section({
   id,

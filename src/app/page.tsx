@@ -4,7 +4,6 @@ import { Process } from "@/components/home/process";
 import { Benefits } from "@/components/home/benefits";
 import { LaunchBanner } from "@/components/landing/launch-banner";
 import { ScrollProgress } from "@/components/home/scroll-progress";
-import { ToTestimonialsFade } from "@/components/home/section-fade";
 
 export default function HomePage() {
   return (
@@ -15,8 +14,6 @@ export default function HomePage() {
       <CollectionGrid />
       <Process />
       <Benefits />
-      {/* Soft ink fade so the long page transitions cleanly into Testimonials. */}
-      <ToTestimonialsFade />
       <LaunchBanner />
     </div>
   );

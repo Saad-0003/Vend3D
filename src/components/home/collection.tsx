@@ -38,18 +38,17 @@ export function CollectionGrid() {
   return (
     // `scroll-mt` clears the sticky navbar (h-14) + 24px so an in-page jump to
     // #shop never hides the section header behind it.
-    <Section id="shop" className="scroll-mt-[80px]">
+    <Section id="shop" className="scroll-mt-[80px] py-10 sm:py-14 lg:py-20">
       <header className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div className="flex flex-col gap-3">
-          <span className="lux-eyebrow text-[var(--lime)]">Hardware collection</span>
-          <h2 className="lux-h2 lux-display text-[var(--ivory)]">Blanks engineered to endure.</h2>
+          <h2 className="lux-h2 lux-display text-[var(--ivory)]">Choose your product.</h2>
         </div>
         <Link
           href="/shop"
           className="group inline-flex items-center gap-1.5 self-start text-[15px] font-medium text-[var(--lime)] md:self-auto"
         >
           <span className="relative">
-            Browse full archive
+            Shop all products
             <span className="absolute -bottom-0.5 left-0 h-px w-0 bg-[var(--lime)] transition-all duration-500 group-hover:w-full" />
           </span>
           <ArrowRight
@@ -65,7 +64,7 @@ export function CollectionGrid() {
             <TabsTrigger
               key={t}
               value={t}
-              className="relative rounded-full px-4 text-[13px] text-[var(--muted)] data-active:bg-transparent data-active:shadow-none"
+              className="relative rounded-full px-2 sm:px-4 text-[13px] text-[var(--muted)] data-active:bg-transparent data-active:shadow-none"
             >
               {tab === t && (
                 <motion.span
@@ -82,7 +81,7 @@ export function CollectionGrid() {
 
       <motion.ul
         layout
-        className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-5 lg:grid-cols-4"
+        className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 md:gap-5 lg:grid-cols-4"
       >
         <AnimatePresence mode="popLayout">
           {filtered.map((product, i) => (

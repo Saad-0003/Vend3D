@@ -6,8 +6,6 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Search, SlidersHorizontal, X } from "lucide-react";
 
-import { NumberTicker } from "@/components/ui/number-ticker";
-import { PageHeader } from "@/components/ui/page-header";
 import { PageShell } from "@/components/ui/page-shell";
 import { ProductCard } from "@/components/ui/product-card";
 import { SectionSkeletons } from "@/components/ui/section-skeletons";
@@ -76,12 +74,14 @@ export function ShopScreen() {
 
   const isDesktop = useMediaQuery("(min-width: 768px)");
   const [filtersOpen, setFiltersOpen] = React.useState(false);
+  const [shortcut, setShortcut] = React.useState("Ctrl+K");
   const [searchOpen, setSearchOpen] = React.useState(false);
   const { products: all, hydrated } = useLiveCatalog();
   const filtersButtonRef = React.useRef<HTMLButtonElement>(null);
 
   // ⌘K / Ctrl-K opens search from anywhere on the screen.
   React.useEffect(() => {
+    if (/Mac|iPhone|iPad/.test(navigator.platform)) setShortcut("⌘K");
     const onKey = (e: KeyboardEvent) => {
       if (e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
@@ -141,15 +141,13 @@ export function ShopScreen() {
 
   return (
     <div className="lux flex min-h-dvh flex-col bg-[var(--ink)] text-[var(--ivory)]">
-      <PageShell aria-label="Shop" className="flex-1">
-        <PageHeader
-          eyebrow="Archive"
-          title="All blanks."
-          intro="Everything we can print, mill and embroider — filter down, then open any blank in the studio with its colourway already applied."
-          action={
+      <PageShell aria-label="Shop" className="flex-1 pt-8 md:pt-14">
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="lux-h2 lux-display">Shop products.</h1>
             <Button
               variant="ghost"
               onClick={() => setSearchOpen(true)}
+              id="shop-search-trigger"
               aria-label="Search the archive"
               aria-keyshortcuts="Meta+K Control+K"
               className="h-11 rounded-full px-5 text-[13px] text-[var(--ivory)] ring-1 ring-[var(--hairline)] duration-300 hover:bg-[var(--surface-2)] hover:ring-[var(--hairline-strong)]"
@@ -157,40 +155,27 @@ export function ShopScreen() {
               <Search className="size-4" strokeWidth={1.5} aria-hidden />
               Search
               <kbd className="lux-mono ml-1 hidden text-[10px] tracking-[0.14em] text-[var(--faint)] lg:block">
-                ⌘K
+                {shortcut}
               </kbd>
             </Button>
-          }
-        />
-
-        {/* Result count, announced politely as the grid changes. */}
-        <p className="lux-mono mt-6 flex items-center gap-2 text-[12px] tracking-[0.14em] uppercase text-[var(--muted)]">
-          {hydrated ? (
-            <>
-              <span aria-live="polite" className="lux-tabular text-[var(--ivory)]">
-                <NumberTicker value={visible.length} />
-              </span>
-              <span>{visible.length === 1 ? "blank" : "blanks"}</span>
-            </>
-          ) : (
-            <span>Loading archive…</span>
-          )}
+        </header>
+        <p className="mt-3 text-sm text-[var(--muted)]" role="status">
+          {hydrated ? `${visible.length} ${visible.length === 1 ? "product" : "products"} · Pick a color to start designing.` : "Loading archive…"}
         </p>
-
 
         {/* Toolbar — one line: category Tabs left, sort + filters right. */}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
           <Tabs
             value={query.category}
             onValueChange={(v) => update({ category: v as Category })}
-            className="shrink-0"
+            className="min-w-0 max-w-full"
           >
-            <TabsList className="h-11 rounded-full border border-[var(--hairline)] bg-transparent p-1">
+            <TabsList className="min-h-12 max-w-full flex-wrap rounded-2xl border border-[var(--hairline)] bg-transparent p-1">
               {CATEGORIES.map((c) => (
                 <TabsTrigger
                   key={c}
                   value={c}
-                  className="rounded-full px-4 text-[13px] text-[var(--muted)] data-[state=active]:text-[var(--ivory)]"
+                  className="rounded-full px-2 sm:px-4 text-[13px] text-[var(--muted)] data-[state=active]:text-[var(--ivory)]"
                 >
                   {c}
                 </TabsTrigger>
@@ -319,7 +304,7 @@ export function ShopScreen() {
         ) : (
           <motion.ul
             layout
-            className="mt-8 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4"
+            className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4"
             aria-label="Archive"
           >
             <AnimatePresence mode="popLayout">
@@ -350,7 +335,7 @@ export function ShopScreen() {
               Can&rsquo;t find a blank?
             </h2>
             <p className="text-[15px] leading-[1.6] text-[var(--muted)]">
-              Start from the studio — pick a substrate, shape the colour, drop your own artwork on it.
+              Choose a product and add your artwork.
             </p>
           </div>
           <Button
