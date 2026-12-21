@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
-import { pullOrders, pushPlaceOrder } from "@/lib/backend-sync";
+import { pullOrders } from "@/lib/backend-sync";
 import { buildOrderRecord, ORDER_STATUS, type OrderRecord } from "@/lib/checkout/order";
 
 /**
@@ -83,16 +83,6 @@ export const useOrdersStore = create<OrdersState & OrdersActions>()(
 
         const record = buildOrderRecord(input);
         set((s) => ({ orders: [record, ...s.orders].slice(0, MAX_ORDERS) }));
-        void pushPlaceOrder(input).then((serverRecord) => {
-          if (!serverRecord) return;
-          set((s) => ({
-            orders: s.orders.map((order) =>
-              order.checkoutKey === record.checkoutKey
-                ? { ...serverRecord, localId: record.id }
-                : order,
-            ),
-          }));
-        });
         return record;
       },
 

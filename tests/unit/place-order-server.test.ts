@@ -38,6 +38,7 @@ import { placeOrderServer } from "@/server/actions/orders";
 const configuration = defaultConfiguration(getProductConfig("heavyweight-boxy-tee")!);
 
 const input = {
+  reviewed: [{ id: "line-1", qty: 1, unitCents: 4800 }],
   checkoutKey: "22222222-2222-4222-8222-222222222222",
   shippingMethodId: "standard" as const,
   address: {
@@ -54,6 +55,7 @@ const input = {
 };
 
 const line = (active: boolean) => ({
+  id: "line-1",
   productId: "p-tee",
   quantity: 1,
   design: { config: configuration },
@@ -85,18 +87,14 @@ describe("placeOrderServer", () => {
     if (result.ok) expect(result.order.excludedItemCount).toBe(0);
   });
 
-  it("excludes an archived product but still orders the available line", async () => {
-    fake.prisma.cartItem.findMany.mockResolvedValue([line(true), line(false)]);
-
-    const result = await placeOrderServer(input);
-    expect(result.ok).toBe(true);
-    if (result.ok) expect(result.order.excludedItemCount).toBe(1);
-
-    const data = fake.prisma.order.create.mock.calls[0]?.[0] as {
-      data: { items: { create: unknown[] }; totalCents: number };
-    };
-    expect(data.data.items.create).toHaveLength(1);
-    expect(data.data.totalCents).toBe(4800);
+  it("requires another review for a mixed archived cart or changed price", async () => {
+    for (const rows of [[line(true), line(false)], [{ ...line(true), quantity: 2 }],
+      [{ ...line(true), product: { ...line(true).product, basePriceCents: 4900 } }]]) {
+      fake.prisma.cartItem.findMany.mockResolvedValue(rows);
+      expect((await placeOrderServer(input)).ok).toBe(false);
+      expect(fake.prisma.order.create).not.toHaveBeenCalled();
+      expect(fake.prisma.cartItem.deleteMany).not.toHaveBeenCalled();
+    }
   });
 
   it("refuses to place an empty order when every line is unavailable", async () => {

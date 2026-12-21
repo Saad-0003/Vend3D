@@ -93,6 +93,11 @@ export type PaymentValues = z.infer<typeof paymentSchema>;
  */
 export const placeOrderServerSchema = z.object({
   checkoutKey: z.string().uuid(),
+  reviewed: z.array(z.object({
+    id: z.string().min(1).max(200),
+    qty: z.number().int().positive(),
+    unitCents: z.number().int().nonnegative(),
+  })).min(1).max(200),
   shippingMethodId: z.enum(["standard", "express"]),
   address: z.object({
     fullName: z.string().min(1).max(80),

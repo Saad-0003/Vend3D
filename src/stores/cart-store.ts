@@ -4,7 +4,7 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
 import { pullCart, pushCart } from "@/lib/backend-sync";
-import { clearCartSync, enqueueCartSync } from "@/lib/offline/cart-queue";
+import { clearCartSync, enqueueCartSync, hasPendingCartSync } from "@/lib/offline/cart-queue";
 import type { Configuration } from "@/lib/products/configuration";
 import { clampQuantity, configurationKey } from "@/lib/products/customization";
 import { connectionStatus } from "@/stores/offline-store";
@@ -54,14 +54,31 @@ function newLineId(slug: string): string {
   return `${slug}-${Date.now().toString(36)}-${idSeq.toString(36)}`;
 }
 
-async function mirrorCart(): Promise<void> {
+let writing: Promise<void> = Promise.resolve();
+
+function mirrorCart() {
+  const snapshot = useCartStore.getState().lines;
+  enqueueCartSync();
+  writing = writing.then(async () => {
+    if (snapshot === useCartStore.getState().lines) await writeCart(snapshot);
+  });
+  return writing;
+}
+
+export async function settleCart() {
+  await writing;
+  return !hasPendingCartSync();
+}
+
+async function writeCart(snapshot: CartLine[]): Promise<void> {
   // Offline mutations stay in this persisted store and leave a pending marker;
   // recovery calls syncToServer() again once a real request has succeeded.
   if (connectionStatus() !== "online") {
     enqueueCartSync();
     return;
   }
-  const rows = await pushCart(useCartStore.getState().lines);
+  const rows = await pushCart(snapshot);
+  if (useCartStore.getState().lines !== snapshot) return;
   if (rows) {
     useCartStore.setState({ lines: rows });
     clearCartSync();
@@ -129,8 +146,10 @@ export const useCartStore = create<CartState & CartActions>()(
       },
 
       async hydrateFromServer() {
+        if (hasPendingCartSync()) return;
+        const snapshot = get().lines;
         const rows = await pullCart();
-        if (rows) set({ lines: rows, hydrated: true });
+        if (rows && get().lines === snapshot && !hasPendingCartSync()) set({ lines: rows, hydrated: true });
       },
 
       syncToServer: mirrorCart,

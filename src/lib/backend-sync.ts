@@ -94,16 +94,6 @@ export async function pullOrders(): Promise<OrderRecord[] | null> {
 }
 
 
-export async function pushPlaceOrder(input: unknown): Promise<OrderRecord | null> {
-  try {
-    const { placeOrderServer } = await import("@/server/actions/orders");
-    const result = await placeOrderServer(input);
-    return result.ok ? result.order : null;
-  } catch {
-    return null;
-  }
-}
-
 function toServerDraft(draft: CatalogProductDraft) {
   return {
     name: draft.name,

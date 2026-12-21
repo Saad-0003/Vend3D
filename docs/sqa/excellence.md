@@ -11,3 +11,7 @@ Legacy browser seeds occur in auth, auth-gate, auth-recovery, catalog-live, admi
 ## Phase 6
 
 Baseline reproduced on Chromium. Four responsive checks passed. Full lint, types, coverage and production build passed. No isolated project available for authenticated captures.
+
+## Phase 7
+
+455 tests passed. Superseded the optimistic ID swap case with rejection, retained cart, stable retry key and confirmed redirect checks. Added transaction tests for quantity and price changes. Offline replay and multi-session orders still require isolated integration verification.

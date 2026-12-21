@@ -25,6 +25,7 @@ export async function listOrdersServer(): Promise<OrderRecord[] | null> {
   const rows = await prisma.order.findMany({
     where: { userId },
     orderBy: { createdAt: "desc" },
+    take: 100,
   });
   return Promise.all(rows.map(toOrderRecord));
 }
@@ -81,6 +82,15 @@ export async function placeOrderServer(input: unknown): Promise<OrderResult> {
     );
     if (priced.items.length === 0) return { created: null, excludedCount: priced.excludedCount };
 
+    const reviewed = new Map(parsed.data.reviewed.map((item) => [item.id, item]));
+    if (priced.excludedCount || reviewed.size !== cart.length || parsed.data.reviewed.length !== cart.length ||
+      cart.some((line) => {
+        const item = reviewed.get(line.id);
+        return !item || item.qty !== line.quantity || item.unitCents !== line.product.basePriceCents;
+      })) {
+      return { created: null, excludedCount: priced.excludedCount, changed: true };
+    }
+
     const subtotalCents = priced.items.reduce((sum, line) => sum + line.unitCents * line.quantity, 0);
     const shippingCents = shippingPriceCents(parsed.data.shippingMethodId);
     const created = await tx.order.create({
@@ -115,11 +125,12 @@ export async function placeOrderServer(input: unknown): Promise<OrderResult> {
         },
       },
     });
-    await tx.cartItem.deleteMany({ where: { userId } });
+    await tx.cartItem.deleteMany({ where: { userId, id: { in: [...reviewed.keys()] } } });
     return { created, excludedCount: priced.excludedCount };
   }, { maxWait: 10_000, timeout: 30_000 });
 
   if (!outcome.created) {
+    if (outcome.changed && !outcome.excludedCount) return { ok: false, error: "Your cart or prices changed. Review the updated cart and try again." };
     return outcome.excludedCount > 0
       ? { ok: false, error: "Some items are no longer available. Update your cart and try again." }
       : { ok: false, error: "Your cart is empty — add a design before checking out." };

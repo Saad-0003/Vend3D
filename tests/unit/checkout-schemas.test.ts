@@ -7,6 +7,7 @@ import { DEFAULT_DETAILS, detailsSchema, placeOrderServerSchema } from "@/lib/ch
  * the same blank value, otherwise a valid order is silently never written.
  */
 const payload = {
+  reviewed: [{ id: "line-1", qty: 1, unitCents: 4800 }],
   checkoutKey: "11111111-1111-4111-8111-111111111111",
   shippingMethodId: "standard",
   address: {

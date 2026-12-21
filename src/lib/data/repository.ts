@@ -14,14 +14,12 @@ import { authService } from "@/lib/auth/service";
 import type { AuthUser, SignInInput, SignUpInput } from "@/lib/auth/schemas";
 import type { Product } from "@/lib/catalog";
 import { getCatalogSnapshot } from "@/stores/catalog-store";
-import { buildOrderRecord, type OrderRecord } from "@/lib/checkout/order";
+import type { OrderRecord } from "@/lib/checkout/order";
+import type { PlaceOrderPayload } from "@/lib/checkout/schemas";
+import type { OrderResult } from "@/server/actions/orders";
 import { reviews, type Review } from "@/data/reviews";
 import { useCartStore, type CartLine } from "@/stores/cart-store";
 import { useOrdersStore } from "@/stores/orders-store";
-
-export type PlaceOrderInput = Omit<Parameters<typeof buildOrderRecord>[0], "id" | "createdAt"> & {
-  id: string;
-};
 
 export interface DataRepository {
   products: {
@@ -49,7 +47,7 @@ export interface DataRepository {
     list(): OrderRecord[];
     byId(id: string): OrderRecord | undefined;
     /** Idempotent on checkoutKey; clears the cart only after a successful write. */
-    place(input: PlaceOrderInput): OrderRecord;
+    place(input: PlaceOrderPayload): Promise<OrderResult>;
   };
 }
 
@@ -81,14 +79,9 @@ export const localRepository: DataRepository = {
   orders: {
     list: () => useOrdersStore.getState().orders,
     byId: (id) => useOrdersStore.getState().findOrder(id),
-    place: (input) => {
-      const record = useOrdersStore.getState().placeOrder(input);
-      try {
-        useCartStore.getState().clear();
-      } catch {
-        // A quota failure must not turn a placed order into an error.
-      }
-      return record;
+    async place(input) {
+      const { placeOrderServer } = await import("@/server/actions/orders");
+      return placeOrderServer(input);
     },
   },
 };

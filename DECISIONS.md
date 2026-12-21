@@ -2049,3 +2049,7 @@ The approved UI plan supersedes the placeholder copy and simulated submit confir
 ### D-136 · Follow-up UI verification
 
 Use reduced-motion Playwright captures plus layout assertions for public screens. Avoid checking machine-dependent screenshots into source or using live customer records for testing. Track unverified integration requirements independently of local checks.
+
+### D-137 · Confirm checkout on the server
+
+Replace optimistic placement and the simulated delay with a server result. Refuse partial archived orders and stale prices before writing. Preserve the reviewed cart for retry instead of redirecting to an unconfirmed browser record. Older local order aliases remain readable.

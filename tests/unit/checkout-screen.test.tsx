@@ -2,6 +2,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import { repository } from "@/lib/data/repository";
+import { buildOrderRecord } from "@/lib/checkout/order";
+import { clearCartSync } from "@/lib/offline/cart-queue";
 import { CheckoutScreen } from "@/components/checkout/checkout-screen";
 import { defaultConfiguration } from "@/lib/products/configuration";
 import { getProductConfig } from "@/lib/products/config";
@@ -40,6 +43,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 function seedCart() {
+  clearCartSync();
   useCartStore.setState({ lines: [cartLine], hydrated: true, drawerOpen: false, pulse: 0 });
 }
 
@@ -215,12 +219,28 @@ describe("CheckoutScreen", () => {
     expect(screen.getByText("ayesha@example.com")).toBeInTheDocument();
     expect(screen.getByText("Standard · 4–6 business days")).toBeInTheDocument();
 
+    let confirm!: () => void;
+    const place = vi.spyOn(repository.orders, "place")
+      .mockResolvedValueOnce({ ok: false, error: "Please try again." })
+      .mockImplementationOnce((input) => new Promise((resolve) => {
+        confirm = () => resolve({ ok: true, order: buildOrderRecord({ ...input, lines: [cartLine], id: "server-id" }) });
+      }));
     await user.click(screen.getByRole("checkbox"));
     await user.click(screen.getByRole("button", { name: "Place order" }));
+    await screen.findByText("Please try again.");
+    expect(push).not.toHaveBeenCalled();
+    expect(useOrdersStore.getState().orders).toHaveLength(0);
+    expect(useCartStore.getState().lines).toHaveLength(1);
+    await user.click(screen.getByRole("button", { name: "Place order" }));
 
-    // The submit is disabled with a loading label while the demo delay runs.
+    // The cart must survive while the server is deciding.
+    expect(useCartStore.getState().lines).toHaveLength(1);
     expect(screen.getByRole("button", { name: /Placing order/ })).toBeDisabled();
 
+    expect(place.mock.calls[1]?.[0].checkoutKey).toEqual(place.mock.calls[0]?.[0].checkoutKey);
+    expect(place.mock.calls[1]?.[0]).not.toHaveProperty("lines");
+    confirm();
+    place.mockRestore();
     await waitFor(() => expect(push).toHaveBeenCalled(), { timeout: 4000 });
 
     const orders = useOrdersStore.getState().orders;

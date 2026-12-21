@@ -20,14 +20,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { DEFAULT_DETAILS, type DetailsValues } from "@/lib/checkout/schemas";
 import type { CardBrand } from "@/lib/payment/card";
 import { repository } from "@/lib/data/repository";
-import { useCartStore } from "@/stores/cart-store";
+import { useOrdersStore } from "@/stores/orders-store";
+import { settleCart, useCartStore } from "@/stores/cart-store";
 import { useOfflineStore } from "@/stores/offline-store";
 
 /** EASE — the single curve the whole system animates on. */
 const EASE = [0.22, 1, 0.36, 1] as const;
-
-/** Demo feel only: no gateway is ever called, so the wait is theatre. */
-const PLACE_ORDER_DELAY_MS = 1500;
 
 /**
  * `/checkout` — three steps in one screen (plan.md Phase 9).
@@ -57,6 +55,7 @@ export function CheckoutScreen() {
   /** Scroll/focus target for the currently mounted step. */
   const stepRef = useRef<HTMLDivElement | null>(null);
   /** Set once an order is placed, so the empty-cart guard never fights the redirect. */
+  const submitting = useRef(false);
   const placedRef = useRef(false);
   /** One key per checkout attempt: a retry of the same submit must not double-order. */
   const checkoutKeyRef = useRef<string | null>(null);
@@ -121,7 +120,7 @@ export function CheckoutScreen() {
   }
 
   async function handlePlaceOrder() {
-    if (placing) return;
+    if (submitting.current || placedRef.current || !card) return;
 
     // Never queue an order: a disconnected attempt is refused, not stored.
     if (useOfflineStore.getState().status !== "online") {
@@ -135,26 +134,23 @@ export function CheckoutScreen() {
       return;
     }
 
+    submitting.current = true;
     setPlacing(true);
     setError(null);
     try {
-      await new Promise((resolve) => setTimeout(resolve, PLACE_ORDER_DELAY_MS));
-
-      // Re-read: another tab may have emptied the cart during the wait.
-      const { lines: placeLines } = useCartStore.getState();
-      if (placeLines.length === 0) {
-        fail("Your cart was emptied while this order was placing. Check your cart and try again.");
+      if (!(await settleCart())) {
+        fail("Your cart has not synced. Reconnect and update your cart before retrying.");
         return;
       }
-
-      // The review step is only reachable through payment, so this is belt and
-      // braces rather than a reachable branch.
+      const snapshot = useCartStore.getState().lines;
+      if (snapshot !== lines) {
+        fail("Your cart changed. Check the items and total before placing your order.");
+        return;
+      }
       checkoutKeyRef.current ??= newCheckoutKey();
-
-      const record = repository.orders.place({
-        id: newOrderId(),
+      const result = await repository.orders.place({
         checkoutKey: checkoutKeyRef.current,
-        lines: placeLines,
+        reviewed: snapshot.map(({ id, qty, unitCents }) => ({ id, qty, unitCents })),
         address: {
           fullName: details.fullName,
           email: details.email,
@@ -165,18 +161,26 @@ export function CheckoutScreen() {
           postalCode: details.postalCode ?? "",
         },
         shippingMethodId: details.shippingMethodId,
-        cardBrand: card?.brand ?? "VISA",
-        cardLast4: card?.last4 ?? "0000",
+        cardBrand: card.brand,
+        cardLast4: card.last4,
       });
-
-      // The repository wrote the order and cleared the cart atomically from
-      // the UI's point of view; a storage failure cannot un-place the order.
+      if (!result.ok) {
+        fail(result.error);
+        if (result.error.includes("prices changed")) await useCartStore.getState().hydrateFromServer();
+        return;
+      }
+      const record = result.order;
       placedRef.current = true;
+      useOrdersStore.setState(({ orders }) => ({
+        orders: [record, ...orders.filter((item) => item.checkoutKey !== record.checkoutKey)].slice(0, 100),
+      }));
+      if (useCartStore.getState().lines === snapshot) useCartStore.setState({ lines: [] });
       window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
       router.push(`/order/${record.id}`);
     } catch {
-      fail("The order could not be placed. Nothing was charged — try again.");
+      fail("We could not confirm the order. Retry here to check the same order.");
     } finally {
+      submitting.current = false;
       setPlacing(false);
     }
   }
@@ -270,12 +274,6 @@ function CheckoutSkeleton() {
   );
 }
 
-function newOrderId(): string {
-  return `ord-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-}
-
 function newCheckoutKey(): string {
-  const webCrypto = globalThis.crypto;
-  if (webCrypto && typeof webCrypto.randomUUID === "function") return webCrypto.randomUUID();
-  return `ck-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  return crypto.randomUUID();
 }

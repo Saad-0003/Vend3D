@@ -50,7 +50,7 @@ export async function getCartServer(): Promise<CartLine[] | null> {
       configuration: config.data,
       thumbnail: row.design?.thumbnailUrl ?? "",
       qty: row.quantity,
-      unitCents: row.unitPriceCents,
+      unitCents: row.product.basePriceCents,
     });
   }
   return lines;
@@ -142,7 +142,7 @@ export async function syncCartServer(input: unknown): Promise<CartLine[] | null>
           productId: product.id,
           designId: design.id,
           quantity: line.qty,
-          unitPriceCents: line.unitCents,
+          unitPriceCents: product.basePriceCents,
         },
       });
       result.push({

@@ -312,6 +312,6 @@ tests/                    # unit mirrors src/, e2e/ (playwright), load/ (k6)
 
 The root layout mounts SupabaseAuthBootstrap. It installs the Supabase auth service, verifies the session and starts server hydration for designs, cart and orders. Route middleware checks session cookies for protected paths. Editing a mock browser session cannot authorize a request. Unit tests can use the mock service independently.
 
-The client repository in `src/lib/data/repository.ts` bridges UI actions to Zustand. Checkout calls `repository.orders.place` for the local record and cart update. Local confirmation alone does not prove that server persistence succeeded. Integration tests must verify the signed-in order and current server prices independently.
+The checkout repository awaits the server transaction. The client sends reviewed cart row identifiers, quantities and integer-cent prices alongside delivery details and card brand and last four digits. The server compares those rows with current products and calculates the authoritative total. Only confirmed orders enter the local mirror. Retries use the same checkout key. Cart writes run in order and stale responses cannot overwrite newer local edits.
 
 Catalog hydration starts with bundled products and falls back to browser data if the server is unavailable. A successful server result controls availability and price, with explicit browser admin overrides for the demo. Bundled product configuration supplies the matching 3D presentation. See D-134 for the repeat-order behavior.

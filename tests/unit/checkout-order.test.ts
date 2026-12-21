@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "@testing-library/react";
 
-import { pullOrders, pushPlaceOrder } from "@/lib/backend-sync";
+import { pullOrders } from "@/lib/backend-sync";
 import {
   buildOrderRecord,
   normalizeNotes,
@@ -25,7 +25,6 @@ import { useOrdersStore } from "@/stores/orders-store";
 
 vi.mock("@/lib/backend-sync", () => ({
   pullOrders: vi.fn().mockResolvedValue(null),
-  pushPlaceOrder: vi.fn().mockResolvedValue(null),
 }));
 
 const configuration = defaultConfiguration(getProductConfig("heavyweight-boxy-tee")!);
@@ -216,7 +215,6 @@ describe("priceOrderLines", () => {
 
 describe("orders store", () => {
   beforeEach(() => {
-    vi.mocked(pushPlaceOrder).mockReset().mockResolvedValue(null);
     vi.mocked(pullOrders).mockReset().mockResolvedValue(null);
     useOrdersStore.setState({ orders: [], hydrated: true });
   });
@@ -290,24 +288,6 @@ describe("orders store", () => {
   });
 
   // --- confirmation URL survives the DB reply ---
-
-  it("keeps the checkout id resolvable when the server assigns a different id", async () => {
-    vi.mocked(pushPlaceOrder).mockResolvedValueOnce(
-      buildOrderRecord({ ...orderInput, id: "uuid-from-db" }),
-    );
-
-    let placed!: ReturnType<typeof buildOrderRecord>;
-    await act(async () => {
-      placed = useOrdersStore.getState().placeOrder({ ...orderInput, id: "ord-local" });
-    });
-    await act(async () => {});
-
-    // The URL was pushed with the browser id; the store now holds the DB row.
-    expect(placed.id).toBe("ord-local");
-    expect(useOrdersStore.getState().orders).toHaveLength(1);
-    expect(useOrdersStore.getState().findOrder("ord-local")?.id).toBe("uuid-from-db");
-    expect(useOrdersStore.getState().findOrder("uuid-from-db")?.localId).toBe("ord-local");
-  });
 
   it("carries checkout ids over a server pull", async () => {
     useOrdersStore.getState().placeOrder({ ...orderInput, id: "ord-local" });
