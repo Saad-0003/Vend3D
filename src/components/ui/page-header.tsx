@@ -22,20 +22,20 @@ export function PageHeader({
   return (
     <header
       className={cn(
-        "flex flex-col gap-8 md:flex-row md:items-end md:justify-between",
+        "flex flex-col gap-5 md:flex-row md:flex-wrap md:items-end md:justify-between",
         className,
       )}
     >
-      <div className="flex max-w-2xl flex-col gap-4">
+      <div className="flex min-w-0 max-w-2xl flex-col gap-4">
         <span className="lux-eyebrow text-[var(--lime)]">{eyebrow}</span>
         <h1 className="lux-h2 lux-display text-[var(--ivory)]">{title}</h1>
         {intro ? (
-          <p className="max-w-xl text-[15px] leading-[1.6] text-[var(--muted)] sm:text-[17px]">
+          <p className="max-w-xl text-base leading-[1.6] text-[var(--muted)] sm:text-[17px]">
             {intro}
           </p>
         ) : null}
       </div>
-      {action ? <div className="shrink-0">{action}</div> : null}
+      {action ? <div className="max-w-full">{action}</div> : null}
     </header>
   );
 }

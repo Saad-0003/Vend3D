@@ -138,7 +138,7 @@ export function DesignCard({ design, now }: { design: SavedDesign; now: number }
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label={`More actions for ${design.name}`} className="h-11 shrink-0 rounded-full px-3 text-[var(--muted)] hover:text-[var(--ivory)]">
+              <Button variant="ghost" size="sm" aria-label={`More actions for ${design.name}`} className="h-11 shrink-0 rounded-full px-3 text-[var(--muted)] hover:text-[var(--ivory)]">
                 Actions <MoreHorizontal className="size-4" strokeWidth={1.5} aria-hidden />
               </Button>
             </DropdownMenuTrigger>

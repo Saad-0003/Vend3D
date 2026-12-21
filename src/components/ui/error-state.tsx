@@ -28,8 +28,8 @@ export function ErrorState({
         className,
       )}
     >
-      <AlertTriangle className="size-6 text-[#ffb4ab]" strokeWidth={1.5} aria-hidden />
-      <span className="lux-eyebrow text-[#ffb4ab]">Error</span>
+      <AlertTriangle className="size-6 text-destructive" strokeWidth={1.5} aria-hidden />
+      <span className="lux-eyebrow text-destructive">Error</span>
       <h3 className="lux-display text-[26px] text-[var(--ivory)]">{title}</h3>
       <p className="max-w-md text-base leading-[1.6] text-[var(--muted)]">{body}</p>
       {onRetry ? (

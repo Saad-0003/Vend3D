@@ -19,3 +19,7 @@ Baseline reproduced on Chromium. Four responsive checks passed. Full lint, types
 ## Phase 8
 
 482 tests passed. Reused profile functionality from feature/edit-profile and separated shopping mirrors per verified account. Legacy unscoped caches are not imported automatically. Address persistence requires the new migration. No live changes, email delivery or Google provider configuration.
+
+## Phase 9
+
+Use a consistent radius scale, clearer labels and field boundaries, balanced headings and wrapping actions at narrow widths.

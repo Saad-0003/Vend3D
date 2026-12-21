@@ -187,7 +187,7 @@
   --destructive: #ffb4ab;
   --border: rgba(255, 255, 255, 0.08);
   --input: rgba(255, 255, 255, 0.08);
-  --control-border: #76767e;
+  --control-border: #85858e;
   --ring: var(--signal);
   --chart-1: #c6f135;
   --chart-2: #7c7c82;
@@ -307,8 +307,8 @@
   --lime-glow: rgba(198, 241, 53, 0.18);
   --brass: #b9a877;
 
-  --card-radius: 28px;
-  --inner-radius: 16px;
+  --card-radius: clamp(16px, 1.6vw, 22px);
+  --inner-radius: 12px;
   --stage-radius: 36px;
   --soft-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.8);
   --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
@@ -388,9 +388,9 @@
 }
 :is(.home-lux, .lux) .lux-eyebrow {
   font-family: var(--font-geist-mono);
-  font-size: 11px;
-  line-height: 1.2;
-  letter-spacing: 0.18em;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
 }
 :is(.home-lux, .lux) .lux-mono {
@@ -794,4 +794,26 @@ main:has(.home-lux) + footer {
       transform: translateY(6px);
     }
   }
+}
+
+.lux :where(h1, h2, h3) {
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.lux :where(p) { text-wrap: pretty; }
+
+.lux [data-slot="select-trigger"]:not([aria-invalid="true"]) {
+  min-height: 2.75rem;
+  border-color: var(--control-border);
+}
+
+[data-slot="form-message"] {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+@media (forced-colors: active) {
+  :focus-visible { outline: 2px solid Highlight !important; }
+  [aria-pressed="true"], [aria-selected="true"] { outline: 2px solid SelectedItem; }
 }
