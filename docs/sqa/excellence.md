@@ -1,0 +1,13 @@
+# UI enhancement phases 06–17
+
+Starting point `67c7175`. Local verification only. See [previous evidence](mega-ui.md) and [coverage](coverage-report.md). Baseline 456 tests, 73.58% lines, home 199 kB and Shop 228 kB first load. Source GLBs in bytes are shirt 177308, cap 10132, bottle 34980 and mug 7228. Existing desktop and phone captures stay in the ignored local review folder.
+
+## Test isolation
+
+Public suites cover guest redirects, help, legal navigation and responsive layout. Capture support screenshots at 320, 375, 768 and 1440 with fonts loaded and motion reduced. Compare the same engine and viewport. Fail on horizontal overflow above 1px or unreachable action. Review screenshots for typography and spacing. Keep dynamic 3D pixels outside deterministic comparisons.
+
+Legacy browser seeds occur in auth, auth-gate, auth-recovery, catalog-live, admin, admin-products, admin-orders, checkout, checkout-scroll, final-loop, legal-pages, orders, receipt, studio and svg-editor. The guest suite verifies that fake browser state cannot grant access. Before running authenticated cases, provision an isolated backend with separate shopper and admin fixtures. Never target the live demo. Lighthouse and physical GPU measurements remain pending.
+
+## Phase 6
+
+Baseline reproduced on Chromium. Four responsive checks passed. Full lint, types, coverage and production build passed. No isolated project available for authenticated captures.

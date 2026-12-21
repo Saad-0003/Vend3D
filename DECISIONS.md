@@ -2045,3 +2045,7 @@ Reuse the same order lines and cents totals inside a small-screen dialog and the
 ### D-135 · Demo disclosures and account controls
 
 The approved UI plan supersedes the placeholder copy and simulated submit confirmations in the original info and legal templates. Publish verifiable demo behavior and keep unresolved terms in known limitations. Replace inactive forms and social destinations with support and policy links. Keep the account preview temporary and name the local reset explicitly. Recovery previews no longer put the submitted address in the URL. Preserve server authorization and test guest redirects independently of mock sign-in fixtures.
+
+### D-136 · Follow-up UI verification
+
+Use reduced-motion Playwright captures plus layout assertions for public screens. Avoid checking machine-dependent screenshots into source or using live customer records for testing. Track unverified integration requirements independently of local checks.

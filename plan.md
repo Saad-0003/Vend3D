@@ -8,6 +8,8 @@
 
 ## Current build status
 
+Track follow-up UI phases 06–17 in [the verification log](docs/sqa/excellence.md).
+
 The storefront uses Supabase Auth, server actions and browser stores. See ARCHITECTURE.md §13 for synchronization and fallback behavior. Checkout is a simulation. The original phase tables below preserve historical milestones and acceptance criteria. A working screen alone does not establish its server-side acceptance criteria.
 
 The approved [UI enhancement plan](docs/mega-ui-enhancement.md) has its own five phases. See the [verification record](docs/sqa/mega-ui.md) for passing checks, integration gaps and remaining release decisions. Original MVP boxes stay open wherever their acceptance criteria remain unverified.
