@@ -135,7 +135,7 @@ export function StudioStage({
       ref={stageRef}
       aria-label={`${product.name} stage`}
       style={fullscreen ? { height: "100dvh" } : undefined}
-      className="group/stage relative w-full overflow-hidden rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] [box-shadow:var(--inner-highlight)] data-[fullscreen=true]:rounded-none max-lg:sticky max-lg:top-[68px] max-lg:z-10 max-lg:h-[clamp(240px,40svh,420px)] max-lg:[@media(max-height:520px)]:static lg:sticky lg:top-[84px] lg:h-[calc(100svh-108px)] lg:min-w-0 lg:flex-1"
+      className="group/stage relative w-full overflow-hidden rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] [box-shadow:var(--inner-highlight)] data-[fullscreen=true]:rounded-none max-lg:sticky max-lg:top-[68px] max-lg:z-10 max-lg:h-[clamp(200px,35svh,380px)] max-lg:[@media(max-height:520px)]:static lg:sticky lg:top-[84px] lg:h-[calc(100svh-108px)] lg:min-w-0 lg:flex-1"
       data-fullscreen={fullscreen ? "true" : undefined}
     >
       <div

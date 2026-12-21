@@ -8,7 +8,7 @@ import { EngraveControl } from "@/components/studio/controls/engrave-control";
 import { FinishControl } from "@/components/studio/controls/finish-control";
 import { HueColorControl, hueColor } from "@/components/studio/controls/hue-color-control";
 import { SectionCard } from "@/components/studio/studio-section-card";
-import { sectionsFor } from "@/components/studio/section-types";
+import { sectionsFor, sectionAnchor } from "@/components/studio/section-types";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -42,10 +42,16 @@ export function StudioSidebar({
   const sections = sectionsFor(product).filter((id) => id !== "details");
 
   return (
-    <aside className="flex w-full min-w-0 flex-col lg:sticky lg:top-[84px] lg:h-[calc(100svh-108px)] lg:w-[440px] lg:shrink-0 xl:w-[460px]">
-      <div
-        className="studio-scroll flex min-h-0 flex-1 flex-col gap-4 pb-2 lg:overflow-y-auto lg:pr-2 [scrollbar-color:var(--hairline-strong)_transparent] [scrollbar-width:thin]"
-      >
+    <aside className="flex min-h-0 w-full min-w-0 flex-col lg:flex-1">
+      <nav aria-label="Editing tools" className="flex gap-4 overflow-x-auto border-b border-[var(--hairline)] px-3 lg:hidden">
+        {sections.map((id) => (
+          <a className="inline-flex min-h-11 shrink-0 items-center text-sm hover:text-[var(--lime)]"
+            key={id} href={`#${sectionAnchor(id)}`}>
+            {{ colour: "Color", finish: "Finish", engrave: "Text", decal: "Artwork", options: "Options", details: "Details" }[id]}
+          </a>
+        ))}
+      </nav>
+      <div className="studio-scroll flex min-h-0 flex-1 flex-col divide-y divide-white/10 lg:overflow-y-auto lg:overscroll-contain [scrollbar-width:thin]">
         {sections.includes("colour") ? (
           <ColourSection
             product={product}
@@ -118,8 +124,8 @@ function ColourSection({
     <SectionCard
       id="colour"
       icon={<Palette className="size-5" strokeWidth={1.5} aria-hidden />}
-      title="Precision colour"
-      description="Drag the hue or pick a preset. The product updates live."
+      title="Product color"
+      description="Choose a swatch or drag the slider to preview a color."
       reduced={reduced}
     >
       <ul aria-label={`${part.label} presets`} className="flex flex-wrap items-center gap-3">
@@ -133,7 +139,7 @@ function ColourSection({
                 aria-pressed={selected}
                 onClick={() => setColor(s.hex)}
                 className={cn(
-                  "flex size-11 items-center justify-center rounded-full transition-shadow duration-300",
+                  "flex size-11 items-center justify-center rounded-full transition-shadow duration-150",
                   selected ? "ring-2 ring-[var(--lime)] ring-offset-2 ring-offset-[var(--surface-1)]" : "ring-1 ring-[var(--hairline-strong)]",
                 )}
               >
@@ -152,7 +158,10 @@ function ColourSection({
         onHueChange={(h) => setColor(hueColor(h))}
       />
 
-      <HexInput value={current} onValid={setColor} label={`${part.label} hex colour`} />
+      <details>
+        <summary className="cursor-pointer py-3 text-sm text-[var(--muted)]">Enter a color code</summary>
+        <HexInput value={current} onValid={setColor} label={`${part.label} hex color`} />
+      </details>
     </SectionCard>
   );
 }
@@ -224,8 +233,8 @@ function FinishSection({
     <SectionCard
       id="finish"
       icon={<Gauge className="size-5" strokeWidth={1.5} aria-hidden />}
-      title="Material physics"
-      description={`Matte to glossy on the ${part.label.toLowerCase()}. Drives the real surface roughness.`}
+      title="Finish"
+      description={`Adjust the ${part.label.toLowerCase()} from matte to glossy.`}
       reduced={reduced}
     >
       <FinishControl
@@ -346,7 +355,7 @@ function EngraveSection({
                       aria-pressed={selected}
                       onClick={() => onChange({ ...configuration, engrave: { ...engrave, color: swatch.hex.toUpperCase() } })}
                       className={cn(
-                        "flex size-9 items-center justify-center rounded-full transition-shadow duration-300",
+                        "flex size-9 items-center justify-center rounded-full transition-shadow duration-150",
                         selected
                           ? "ring-2 ring-[var(--lime)] ring-offset-2 ring-offset-[var(--surface-1)]"
                           : "ring-1 ring-[var(--hairline-strong)]",

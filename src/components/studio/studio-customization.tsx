@@ -113,7 +113,7 @@ export function DecalPanel({
     <SectionCard
       id="decal"
       icon={<Stamp className="size-5" strokeWidth={1.5} aria-hidden />}
-      title="Custom decals"
+      title="Artwork"
       description={`Upload artwork for the ${zones.map((z) => z.label.toLowerCase()).join(" or ")}.`}
       reduced={reduced}
     >

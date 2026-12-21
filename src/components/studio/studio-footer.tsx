@@ -42,10 +42,10 @@ export function StudioFooter({
   return (
     <div
       id="studio-purchase"
-      className="rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] [box-shadow:var(--inner-highlight)] max-lg:sticky max-lg:bottom-0 max-lg:z-30 sm:p-5"
+      className="rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] [box-shadow:var(--inner-highlight)] max-lg:sticky max-lg:bottom-0 max-lg:z-30 sm:p-4 lg:shrink-0 lg:rounded-none lg:border-x-0 lg:border-b-0 lg:border-t lg:bg-[var(--surface-2)]"
     >
       <div className="flex flex-col gap-2">
-        <div className="max-lg:sr-only min-w-0 flex-col gap-1 lg:flex">
+        <div className="sr-only">
           <h1 className="lux-display text-[22px] leading-[1.1] text-[var(--ivory)]">{name}</h1>
           <p className="text-[14px] leading-[1.5] text-[var(--muted)]">{description}</p>
         </div>
@@ -104,7 +104,7 @@ export function StudioFooter({
               shimmerDuration="4s"
               background="#c6f135"
               borderRadius="999px"
-              className="h-11 px-4 sm:px-7 text-[15px] font-medium text-[var(--ink)]"
+              className="h-11 px-4 sm:px-5 text-[15px] font-medium text-[var(--ink)]"
             >
               Add to cart
             </ShimmerButton>

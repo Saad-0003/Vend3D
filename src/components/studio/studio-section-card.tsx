@@ -34,7 +34,7 @@ export function SectionCard({
       animate={{ opacity: 1 }}
       transition={{ duration: reduced ? 0 : 0.2 }}
       className={cn(
-        "flex flex-col gap-5 rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] p-4 sm:p-6 [box-shadow:var(--inner-highlight)]",
+        "flex shrink-0 scroll-mt-[calc(68px+clamp(200px,35svh,380px))] flex-col gap-3 px-3 py-5 lg:scroll-mt-0 lg:px-6",
         className,
       )}
     >

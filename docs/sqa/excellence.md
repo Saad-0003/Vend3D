@@ -31,3 +31,7 @@ Reuse the canvas renderer and release environment targets. Preserve geometry, us
 ## Phase 11
 
 Link each homepage swatch to its catalog color. Keep the general studio available for product selection. Add a result count and recovery hint to search.
+
+## Phase 12
+
+Group the scrolling desktop controls above a persistent price and action row. Use mobile section jumps, a compact preview and a collapsible color code field. Physical keyboard overlap still needs device testing.
