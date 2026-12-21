@@ -44,8 +44,7 @@ export function StudioSidebar({
   return (
     <aside className="flex w-full min-w-0 flex-col lg:sticky lg:top-[84px] lg:h-[calc(100svh-108px)] lg:w-[440px] lg:shrink-0 xl:w-[460px]">
       <div
-        data-lenis-prevent
-        className="studio-scroll flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pr-2 pb-2 [scrollbar-color:var(--hairline-strong)_transparent] [scrollbar-width:thin]"
+        className="studio-scroll flex min-h-0 flex-1 flex-col gap-4 pb-2 lg:overflow-y-auto lg:pr-2 [scrollbar-color:var(--hairline-strong)_transparent] [scrollbar-width:thin]"
       >
         {sections.includes("colour") ? (
           <ColourSection
@@ -123,13 +122,6 @@ function ColourSection({
       description="Drag the hue or pick a preset. The product updates live."
       reduced={reduced}
     >
-      <HueColorControl
-        interactive
-        label={`${part.label} hue`}
-        hue={hexToHue(current)}
-        onHueChange={(h) => setColor(hueColor(h))}
-      />
-
       <ul aria-label={`${part.label} presets`} className="flex flex-wrap items-center gap-3">
         {part.swatches.map((s) => {
           const selected = current.toLowerCase() === s.hex.toLowerCase();
@@ -151,6 +143,14 @@ function ColourSection({
           );
         })}
       </ul>
+
+      <HueColorControl
+        interactive
+        label={`${part.label} hue`}
+        selectedColor={current}
+        hue={hexToHue(current)}
+        onHueChange={(h) => setColor(hueColor(h))}
+      />
 
       <HexInput value={current} onValid={setColor} label={`${part.label} hex colour`} />
     </SectionCard>

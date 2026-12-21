@@ -65,7 +65,7 @@ function IconButton({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "size-10 shrink-0 rounded-[10px] text-[var(--muted)] hover:bg-[var(--surface-3)] hover:text-[var(--ivory)]",
+        "size-11 shrink-0 rounded-[10px] text-[var(--muted)] hover:bg-[var(--surface-3)] hover:text-[var(--ivory)]",
         active && "bg-[var(--lime)] text-[var(--ink)] hover:bg-[var(--lime)] hover:text-[var(--ink)]",
       )}
     >
@@ -118,8 +118,8 @@ export function EditorToolbar({
   hasSelection: boolean;
 }) {
   return (
-    <div role="toolbar" aria-label="Design tools" className="flex flex-col gap-3 border-b border-[var(--hairline)] px-3 py-3 lg:flex-row lg:items-center lg:gap-5">
-      <div className="flex items-center gap-1 overflow-x-auto pb-1 lg:pb-0">
+    <div role="toolbar" aria-label="Design tools" className="flex shrink-0 items-center gap-4 overflow-x-auto border-b border-[var(--hairline)] px-3 py-2">
+      <div className="flex items-center gap-1 shrink-0">
         {TOOLS.map(({ id, icon }) => (
           <IconButton
             key={id}
@@ -134,7 +134,7 @@ export function EditorToolbar({
         ))}
       </div>
       <span className="hidden h-7 w-px bg-[var(--hairline)] lg:block" aria-hidden />
-      <div className="flex flex-wrap items-center gap-1">
+      <div className="flex shrink-0 items-center gap-1">
         <IconButton label="Undo (Ctrl+Z)" icon={Undo2} disabled={!canUndo} onClick={onUndo} />
         <IconButton label="Redo (Ctrl+Y)" icon={Redo2} disabled={!canRedo} onClick={onRedo} />
         <IconButton label="Pan (hold Space)" icon={Hand} active={panMode} onClick={onPan} />
@@ -144,7 +144,7 @@ export function EditorToolbar({
         <IconButton label="Zoom in" icon={ZoomIn} onClick={() => onZoom(1.18)} />
       </div>
       <span className="hidden h-7 w-px bg-[var(--hairline)] lg:block" aria-hidden />
-      <div className="flex flex-wrap items-center gap-1">
+      <div className="flex shrink-0 items-center gap-1">
         {(["left", "center", "right", "top", "middle", "bottom"] as AlignMode[]).map((mode) => (
           <Button
             key={mode}
@@ -155,13 +155,13 @@ export function EditorToolbar({
             title={`Align ${mode}`}
             disabled={!hasSelection}
             onClick={() => onAlign(mode)}
-            className="size-10 rounded-[10px] text-[11px] text-[var(--muted)] hover:bg-[var(--surface-3)] hover:text-[var(--ivory)]"
+            className="size-11 rounded-[10px] text-[11px] text-[var(--muted)] hover:bg-[var(--surface-3)] hover:text-[var(--ivory)]"
           >
             {mode.slice(0, 1).toUpperCase()}
           </Button>
         ))}
-        <Button type="button" variant="ghost" size="icon-sm" aria-label="Distribute horizontally" title="Distribute horizontally" disabled={!hasSelection} onClick={() => onDistribute("x")} className="size-10 rounded-[10px] text-[11px] text-[var(--muted)]">↔</Button>
-        <Button type="button" variant="ghost" size="icon-sm" aria-label="Distribute vertically" title="Distribute vertically" disabled={!hasSelection} onClick={() => onDistribute("y")} className="size-10 rounded-[10px] text-[11px] text-[var(--muted)]">↕</Button>
+        <Button type="button" variant="ghost" size="icon-sm" aria-label="Distribute horizontally" title="Distribute horizontally" disabled={!hasSelection} onClick={() => onDistribute("x")} className="size-11 rounded-[10px] text-[11px] text-[var(--muted)]">↔</Button>
+        <Button type="button" variant="ghost" size="icon-sm" aria-label="Distribute vertically" title="Distribute vertically" disabled={!hasSelection} onClick={() => onDistribute("y")} className="size-11 rounded-[10px] text-[11px] text-[var(--muted)]">↕</Button>
         <IconButton label="Group (Ctrl+G)" icon={GroupIcon} disabled={!hasSelection} onClick={onGroup} />
         <IconButton label="Ungroup" icon={Ungroup} disabled={!hasSelection} onClick={onUngroup} />
         <IconButton label="Duplicate (Ctrl+D)" icon={Copy} disabled={!hasSelection} onClick={onDuplicate} />

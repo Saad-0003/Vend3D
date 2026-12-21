@@ -15,7 +15,7 @@ function TinyButton({ label, icon: Icon, onClick }: { label: string; icon: typeo
       aria-label={label}
       title={label}
       onClick={onClick}
-      className="size-7 shrink-0 rounded-md text-[var(--muted)] hover:bg-[var(--surface-3)] hover:text-[var(--ivory)]"
+      className="inline-grid size-11 shrink-0 place-items-center rounded-md text-[var(--muted)] hover:bg-[var(--surface-3)] hover:text-[var(--ivory)]"
     >
       <Icon className="size-3.5" strokeWidth={1.6} aria-hidden />
     </button>
@@ -103,7 +103,7 @@ function LayerRow({
     <>
       <div
         className={cn(
-          "group flex items-center gap-1 rounded-[10px] border px-2 py-1.5",
+          "group flex flex-wrap items-center gap-1 rounded-[10px] border px-2 py-1.5",
           selected ? "border-[var(--lime)] bg-[var(--lime-glow)]" : "border-transparent hover:bg-[var(--surface-2)]",
         )}
         style={{ paddingLeft: 8 + depth * 14 }}
@@ -125,10 +125,13 @@ function LayerRow({
             type="button"
             aria-label={`Select ${node.name}`}
             aria-pressed={selected}
-            onClick={() => onSelect([node.id])}
+            onClick={(event) => {
+              if (!event.shiftKey) return onSelect([node.id]);
+              onSelect(selected ? selectedIds.filter((id) => id !== node.id) : [...selectedIds, node.id]);
+            }}
             onDoubleClick={() => setEditing(true)}
             title="Double-click to rename"
-            className="min-w-0 flex-1 truncate text-left text-[13px] text-[var(--ivory)]"
+            className="min-h-11 min-w-0 basis-full truncate text-left text-[13px] text-[var(--ivory)]"
           >
             {node.name}
           </button>

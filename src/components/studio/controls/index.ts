@@ -4,7 +4,6 @@ export { FinishControl } from "@/components/studio/controls/finish-control";
 export {
   HueColorControl,
   hueColor,
-  pmsCode,
   HUE_GRADIENT,
   LIME_HUE,
 } from "@/components/studio/controls/hue-color-control";

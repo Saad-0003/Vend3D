@@ -5,7 +5,6 @@ import { Minus, Plus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { NumberTicker } from "@/components/ui/number-ticker";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ShimmerButton } from "@/components/ui/shimmer-button";
 import { formatCents } from "@/lib/format";
@@ -43,30 +42,22 @@ export function StudioFooter({
   return (
     <div
       id="studio-purchase"
-      className="rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] p-4 [box-shadow:var(--inner-highlight)] max-lg:sticky max-lg:bottom-0 max-lg:z-30 sm:p-5"
+      className="rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] [box-shadow:var(--inner-highlight)] max-lg:sticky max-lg:bottom-0 max-lg:z-30 sm:p-5"
     >
-      <div className="flex flex-col gap-4">
-        <div className="flex min-w-0 flex-col gap-1">
+      <div className="flex flex-col gap-2">
+        <div className="max-lg:sr-only min-w-0 flex-col gap-1 lg:flex">
           <h1 className="lux-display text-[22px] leading-[1.1] text-[var(--ivory)]">{name}</h1>
           <p className="text-[14px] leading-[1.5] text-[var(--muted)]">{description}</p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-4 lg:flex-nowrap lg:justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-col gap-1">
             <span
               className="lux-mono lux-tabular flex items-baseline text-[20px] text-[var(--ivory)]"
               aria-live="polite"
               aria-label={`Total ${formatCents(totalCents)}`}
             >
-              <span aria-hidden>$</span>
-              <NumberTicker
-                value={totalCents / 100}
-                decimalPlaces={2}
-                startValue={totalCents / 100}
-              />
-            </span>
-            <span className="lux-mono text-[10px] tracking-[0.16em] text-[var(--faint)] uppercase">
-              Dispatched in 48 hours
+              {formatCents(totalCents)}
             </span>
           </div>
 
@@ -101,7 +92,7 @@ export function StudioFooter({
             </Button>
           </div>
 
-          <div className="flex flex-1 items-center justify-end gap-3">
+          <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-end sm:gap-3">
             <SaveDesignButton
               onSave={onSaveDesign}
               open={saveOpen}
@@ -113,7 +104,7 @@ export function StudioFooter({
               shimmerDuration="4s"
               background="#c6f135"
               borderRadius="999px"
-              className="h-12 px-7 text-[15px] font-medium text-[var(--ink)]"
+              className="h-11 px-4 sm:px-7 text-[15px] font-medium text-[var(--ink)]"
             >
               Add to cart
             </ShimmerButton>
@@ -151,7 +142,7 @@ function SaveDesignButton({
         <Button
           type="button"
           variant="ghost"
-          className="h-12 rounded-full px-6 text-[15px] text-[var(--ivory)] ring-1 ring-[var(--hairline-strong)] hover:bg-[var(--surface-2)]"
+          className="h-11 rounded-full px-4 sm:px-6 text-[15px] text-[var(--ivory)] ring-1 ring-[var(--hairline-strong)] hover:bg-[var(--surface-2)]"
         >
           Save design
         </Button>

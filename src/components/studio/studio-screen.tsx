@@ -250,7 +250,7 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
   const suggestions = catalog.filter((p) => p.id !== product.slug).slice(0, 4);
 
   return (
-    <div className="lux flex flex-col gap-12 py-6 lg:gap-16">
+    <div className="lux flex flex-col gap-4 py-3 lg:gap-6">
       <nav aria-label="Breadcrumb" className="flex items-center justify-between gap-4">
         <ol className="lux-mono flex items-center gap-2 text-[11px] tracking-[0.16em] text-[var(--muted)] uppercase">
           <li>
@@ -259,7 +259,7 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
             </Link>
           </li>
           <li aria-hidden>/</li>
-          <li aria-current="page" className="text-[var(--ivory)]">
+          <li aria-current="page" className="line-clamp-2 [overflow-wrap:anywhere] text-[var(--ivory)]">
             {product.name}
           </li>
         </ol>
@@ -272,7 +272,7 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
         </Link>
       </nav>
 
-      <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-8">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:gap-8">
         <StudioStage
           product={product}
           configuration={configuration}

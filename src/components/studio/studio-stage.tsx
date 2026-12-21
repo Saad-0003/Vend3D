@@ -78,10 +78,6 @@ export function StudioStage({
   onInteract: () => void;
   handle: MutableRefObject<CanvasHandle | null>;
 }) {
-  // Colour of the first customisable part drives the lime glow behind the product.
-  const primary = product.parts.find((p) => p.allowCustomColor);
-  const glowColor = (primary && configuration.parts[primary.id]?.color) || "var(--lime)";
-
   const placeholder = source === "placeholder";
   const stageRef = useRef<HTMLElement>(null);
 
@@ -139,18 +135,15 @@ export function StudioStage({
       ref={stageRef}
       aria-label={`${product.name} stage`}
       style={fullscreen ? { height: "100dvh" } : undefined}
-      className="group/stage relative w-full overflow-hidden rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] [box-shadow:var(--inner-highlight)] data-[fullscreen=true]:rounded-none max-lg:sticky max-lg:top-[68px] max-lg:z-10 max-lg:h-[52svh] lg:sticky lg:top-[84px] lg:h-[calc(100svh-108px)] lg:min-w-0 lg:flex-1"
+      className="group/stage relative w-full overflow-hidden rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] [box-shadow:var(--inner-highlight)] data-[fullscreen=true]:rounded-none max-lg:sticky max-lg:top-[68px] max-lg:z-10 max-lg:h-[clamp(240px,40svh,420px)] max-lg:[@media(max-height:520px)]:static lg:sticky lg:top-[84px] lg:h-[calc(100svh-108px)] lg:min-w-0 lg:flex-1"
       data-fullscreen={fullscreen ? "true" : undefined}
     >
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 transition-colors duration-700"
-        style={{
-          background: `radial-gradient(60% 50% at 50% 55%, color-mix(in srgb, ${glowColor} 22%, transparent), transparent 70%)`,
-        }}
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,#48484d,#1b1b20_72%)]"
       />
 
-      <div className="absolute inset-0">
+      <div className="absolute inset-0 max-lg:bottom-[68px]">
         <Suspense fallback={<Skeleton className="size-full rounded-none" />}>
           {source !== null ? (
             <ProductCanvas
@@ -176,7 +169,7 @@ export function StudioStage({
         ) : (
           <span />
         )}
-        <span className="lux-mono hidden rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-[11px] tracking-[0.14em] text-[var(--ivory)] uppercase ring-1 ring-[var(--hairline-strong)] md:inline-flex">
+        <span className="lux-mono hidden rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-[11px] tracking-[0.14em] text-[var(--ivory)] uppercase ring-1 ring-[var(--hairline-strong)] lg:inline-flex">
           Drag to rotate
         </span>
       </div>
@@ -184,23 +177,42 @@ export function StudioStage({
       <div
         role="group"
         aria-label="Camera presets"
-        className="absolute top-1/2 left-4 hidden -translate-y-1/2 flex-col gap-2 xl:flex"
+        className="absolute top-1/2 left-4 hidden -translate-y-1/2 flex-col gap-2 lg:flex"
       >
         {PRESETS.map((key) => (
           <PresetChip key={key} presetKey={key} onSelect={() => handle.current?.preset(key)} />
         ))}
       </div>
 
-      <div className="absolute inset-x-0 bottom-4 flex flex-col items-center gap-2 px-3">
+      <select
+        className="absolute left-2 top-2 h-11 max-w-28 rounded-full bg-[var(--surface-1)] px-3 text-sm text-white lg:hidden"
+        aria-label="Camera view"
+        value=""
+        onChange={(event) => handle.current?.preset(event.target.value as CameraPresetKey)}
+      >
+        <option value="" disabled>View</option>
+        {PRESETS.map((key) => <option key={key} value={key}>{CAMERA_PRESET_LABELS[key]}</option>)}
+      </select>
+      <div role="group" aria-label="Edit history"
+        className="absolute right-2 top-2 flex rounded-full bg-[var(--surface-1)]/95 lg:top-16">
+          <ToolButton label="Undo" disabled={!canUndo} onClick={onUndo}>
+            <Undo2 className="size-4" strokeWidth={1.5} />
+          </ToolButton>
+          <ToolButton label="Redo" disabled={!canRedo} onClick={onRedo}>
+            <Redo2 className="size-4" strokeWidth={1.5} />
+          </ToolButton>
+      </div>
+
+      <div className="absolute inset-x-0 bottom-2 flex flex-col items-center gap-1 px-2 lg:bottom-4 lg:gap-2">
         <div
           role="toolbar"
           aria-label="Viewer controls"
-          className="flex flex-wrap items-center justify-center gap-1 rounded-full bg-[var(--surface-2)]/80 p-1 ring-1 ring-[var(--hairline-strong)] backdrop-blur-xl"
+          className="flex max-w-full items-center gap-1 overflow-x-auto rounded-full bg-[var(--surface-2)]/80 p-1 ring-1 ring-[var(--hairline-strong)] backdrop-blur-xl"
         >
           <ToolButton label="Reset" onClick={handleReset}>
             <RotateCcw className="size-4" strokeWidth={1.5} />
           </ToolButton>
-          <ToolButton
+          {!reduced && <ToolButton
             label={autoRotate ? "Pause auto-rotate" : "Start auto-rotate"}
             pressed={autoRotate}
             onClick={onToggleRotate}
@@ -210,7 +222,7 @@ export function StudioStage({
             ) : (
               <Play className="size-4" strokeWidth={1.5} />
             )}
-          </ToolButton>
+          </ToolButton>}
           <ToolButton label="Zoom in" onClick={() => handle.current?.zoom(1)}>
             <Plus className="size-4" strokeWidth={1.5} />
           </ToolButton>
@@ -243,14 +255,8 @@ export function StudioStage({
               )}
             </ToolButton>
           ) : null}
-          <ToolButton label="Undo" disabled={!canUndo} onClick={onUndo}>
-            <Undo2 className="size-4" strokeWidth={1.5} />
-          </ToolButton>
-          <ToolButton label="Redo" disabled={!canRedo} onClick={onRedo}>
-            <Redo2 className="size-4" strokeWidth={1.5} />
-          </ToolButton>
         </div>
-        <p className="lux-mono text-[10px] tracking-[0.16em] text-[var(--faint)] uppercase">
+        <p className="hidden text-sm text-[var(--muted)] lg:block">
           Drag to rotate · Scroll to zoom
         </p>
         {product.model.credit ? (
@@ -258,7 +264,7 @@ export function StudioStage({
             href={product.model.credit.url}
             target="_blank"
             rel="noreferrer"
-            className="lux-mono text-[10px] tracking-[0.16em] text-[var(--faint)] uppercase transition-colors duration-300 hover:text-[var(--muted)]"
+            className="text-xs text-white/85 underline-offset-2 hover:underline"
           >
             {product.model.credit.label}
           </a>
@@ -326,7 +332,7 @@ function ToolButton({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "flex size-11 items-center justify-center rounded-full text-[var(--muted)] transition-colors duration-300 hover:text-[var(--ivory)] disabled:pointer-events-none disabled:opacity-40",
+        "flex size-11 shrink-0 items-center justify-center rounded-full text-[var(--muted)] transition-colors duration-300 hover:text-[var(--ivory)] disabled:pointer-events-none disabled:opacity-40",
         pressed && "text-[var(--lime)]",
       )}
     >

@@ -2033,3 +2033,7 @@ Use the browser's native scrolling with explicit smooth anchor jumps and reduced
 Use visible customization links and full touch targets instead of hover-only actions. Replace unsupported metrics with product tasks and identify illustrative reviews. Keep keyboard-operated color and rotation buttons alongside pointer orbit. The hero times out to a product photo when the model cannot load.
 
 The production build reported 278 kB on home and 235 kB on Shop at baseline. Rendering the banner link directly instead of crossing the Radix barrel from a Server Component brought the revised page totals to 199 kB and 229 kB, respectively. Keep the shared button where its behavior is required.
+
+### D-133 · Studio and editor interaction
+
+Reserve 40svh, clamped to 240–420px, for the narrow stage and its skeleton. Float history separately, expose camera presets and put actual color swatches first. The sample and hex use the same color, replacing the fabricated PMS number with measured hue. Scope editor keys to a focusable canvas and delegate tab navigation to the existing tabs primitive.

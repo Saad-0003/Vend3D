@@ -114,7 +114,7 @@ export default function ProductCanvas({
   if (webgl === false) {
     return (
       <div className="flex h-full w-full items-center justify-center p-8 text-center">
-        <p className="lux-mono text-[11px] tracking-[0.16em] text-[var(--muted)] uppercase">
+        <p className="lux-mono text-sm text-white">
           3D preview needs WebGL. Try a current browser, or open this page on a desktop.
         </p>
       </div>
@@ -123,7 +123,7 @@ export default function ProductCanvas({
 
   return (
     <div
-      className={`relative size-full transition-opacity duration-500 ${shown ? "opacity-100" : "opacity-0"}`}
+      className={`relative size-full transition-opacity duration-300 ${shown ? "opacity-100" : "opacity-0"}`}
     >
       <ProductViewer3D
         className="size-full"
@@ -134,7 +134,7 @@ export default function ProductCanvas({
         <StudioEnvironment />
         <ambientLight intensity={0.25} />
         <directionalLight position={[3, 4, 2]} intensity={1.1} />
-        <directionalLight position={[-3, 2, -3]} intensity={0.5} color="#d7e7ff" />
+        <directionalLight position={[-3, 2, -3]} intensity={0.85} color="#f5f5ff" />
         <Suspense fallback={null}>
           <ProductModel
             key={retryCount}
@@ -234,10 +234,15 @@ function CameraRig({
       motion.current = null;
     };
 
-    const glide = (to: THREE.Vector3, duration = 700) => {
+    const glide = (to: THREE.Vector3, duration = 240) => {
       const c = controls.current;
       if (!c) return;
       cancelMotion();
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        camera.position.copy(to);
+        c.update();
+        return;
+      }
       const from = camera.position.clone();
       const started = performance.now();
       const frame = () => {

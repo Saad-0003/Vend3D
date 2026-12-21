@@ -13,11 +13,6 @@ export function hueColor(hue: number): string {
   return hslToHex(hue, 0.87, 0.58);
 }
 
-/** `PMS A-078`-style Pantone code derived from the hue. */
-export function pmsCode(hue: number): string {
-  return `PMS ${String.fromCharCode(65 + (hue % 26))}-${String(hue % 1000).padStart(3, "0")}`;
-}
-
 /** Full hue sweep — the gradient track of the landing colour demo. */
 export const HUE_GRADIENT =
   "linear-gradient(to right, #f43f5e, #facc15, #c6f135, #22d3ee, #6366f1, #f43f5e)";
@@ -31,6 +26,7 @@ export const HUE_GRADIENT =
  */
 export function HueColorControl({
   hue,
+  selectedColor,
   onHueChange,
   interactive = false,
   label = "Hue",
@@ -38,6 +34,7 @@ export function HueColorControl({
 }: {
   /** Controlled hue (0–360). Omit for uncontrolled decorative behaviour. */
   hue?: number;
+  selectedColor?: string;
   onHueChange?: (hue: number) => void;
   /** `true` in the studio panel: arrow keys, focus ring, aria-live readout. */
   interactive?: boolean;
@@ -48,7 +45,7 @@ export function HueColorControl({
   const trackRef = useRef<HTMLDivElement>(null);
   const value = hue ?? internal;
   const readoutId = useId();
-  const color = hueColor(value);
+  const color = selectedColor ?? hueColor(value);
 
   function commit(next: number) {
     const clamped = Math.min(360, Math.max(0, Math.round(next)));
@@ -65,8 +62,8 @@ export function HueColorControl({
   return (
     <div className={cn("flex flex-col gap-3", className)}>
       <div
-        className="h-20 w-full rounded-[var(--inner-radius)] ring-1 ring-[var(--hairline)] [box-shadow:var(--inner-highlight)]"
-        style={{ background: `hsl(${value} 87% 58%)` }}
+        className="h-12 w-full rounded-[var(--inner-radius)] ring-1 ring-[var(--hairline)] [box-shadow:var(--inner-highlight)]"
+        style={{ background: color }}
         data-testid="hue-swatch"
         aria-hidden={!interactive}
         role={interactive ? "img" : undefined}
@@ -86,7 +83,7 @@ export function HueColorControl({
         aria-valuemin={interactive ? 0 : undefined}
         aria-valuemax={interactive ? 360 : undefined}
         aria-valuenow={interactive ? Math.round(value) : undefined}
-        aria-valuetext={interactive ? `${color}, ${pmsCode(value)}` : undefined}
+        aria-valuetext={interactive ? `${color}, hue ${Math.round(value)} degrees` : undefined}
         aria-describedby={interactive ? readoutId : undefined}
         tabIndex={interactive ? 0 : undefined}
         onPointerMove={(e) => {
@@ -95,6 +92,7 @@ export function HueColorControl({
         }}
         onPointerDown={(e) => {
           if (!interactive) return;
+          e.currentTarget.setPointerCapture(e.pointerId);
           e.currentTarget.focus();
           commit(hueFromPointer(e.clientX));
         }}
@@ -125,7 +123,7 @@ export function HueColorControl({
           {color}
         </span>
         <span className="lux-mono text-[11px] tracking-[0.18em] text-[var(--brass)] uppercase">
-          {pmsCode(value)}
+          Hue {Math.round(value)}°
         </span>
       </div>
     </div>

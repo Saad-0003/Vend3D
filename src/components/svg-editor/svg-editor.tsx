@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { toast } from "sonner";
 import { Check, Download, Plus, Save, Send, Sparkles } from "lucide-react";
 
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -82,7 +83,9 @@ export function SvgEditor({ product, zoneId, onClose, onApply, onPreview, onDirt
   const [tool, setTool] = useState<EditorTool>("select");
   const [viewport, setViewport] = useState<Viewport>({ scale: 1, x: 48, y: 40 });
   const [snap, setSnap] = useState(true);
-  const [panMode, setPanMode] = useState(false);
+  const [panEnabled, setPanEnabled] = useState(false);
+  const [spaceHeld, setSpaceHeld] = useState(false);
+  const panMode = panEnabled || spaceHeld;
   const [panel, setPanel] = useState<Panel>("properties");
   const [saved, setSaved] = useState(() => listDesigns(product.slug));
   const [hasApplied, setHasApplied] = useState(false);
@@ -183,62 +186,49 @@ export function SvgEditor({ product, zoneId, onClose, onApply, onPreview, onDirt
     setSelectedIds([]);
   }, [commit, doc, selectedIds]);
 
-  // Keyboard shortcuts: the modal's own keys are handled by Radix; inputs keep theirs.
-  useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      const target = event.target as HTMLElement | null;
-      if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
-      const modifier = event.ctrlKey || event.metaKey;
-      if (modifier && event.key.toLowerCase() === "z") {
-        event.preventDefault();
-        if (event.shiftKey) redo(); else undo();
-        return;
-      }
-      if (modifier && event.key.toLowerCase() === "y") { event.preventDefault(); redo(); return; }
-      if (modifier && event.key.toLowerCase() === "d") {
-        event.preventDefault();
-        try { commit(duplicateNodes(doc, selectedIds)); } catch (error) { setNotice(String(error)); }
-        return;
-      }
-      if (modifier && event.key.toLowerCase() === "g") {
-        event.preventDefault();
-        commit(groupNodes(doc, selectedIds));
-        return;
-      }
-      if (modifier && event.key.toLowerCase() === "c") {
-        clipboard = selectedIds.map((id) => findNode(doc, id)).find((node): node is DesignNode => !!node) ?? null;
-        return;
-      }
-      if (modifier && event.key.toLowerCase() === "v" && clipboard) {
-        event.preventDefault();
-        try {
-          const copy = cloneNode(clipboard);
-          commit({ ...doc, nodes: [...doc.nodes, { ...copy, x: copy.x + 24, y: copy.y + 24 }] });
-          setSelectedIds([copy.id]);
-        } catch (error) { setNotice(String(error)); }
-        return;
-      }
-      if (event.key === "Delete" || event.key === "Backspace") { event.preventDefault(); deleteSelection(); return; }
-      if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) {
-        event.preventDefault();
-        const step = event.shiftKey ? 10 : 1;
-        const dx = event.key === "ArrowRight" ? step : event.key === "ArrowLeft" ? -step : 0;
-        const dy = event.key === "ArrowDown" ? step : event.key === "ArrowUp" ? -step : 0;
-        commit(nudge(doc, selectedIds, dx, dy));
-        return;
-      }
-      if (event.code === "Space") { event.preventDefault(); setPanMode(true); }
+  function onCanvasKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    if (event.defaultPrevented || event.target !== event.currentTarget) return;
+    const modifier = event.ctrlKey || event.metaKey;
+    if (modifier && event.key.toLowerCase() === "z") {
+      event.preventDefault();
+      if (event.shiftKey) redo(); else undo();
+      return;
     }
-    function onKeyUp(event: KeyboardEvent) {
-      if (event.code === "Space") setPanMode(false);
+    if (modifier && event.key.toLowerCase() === "y") { event.preventDefault(); redo(); return; }
+    if (modifier && event.key.toLowerCase() === "d") {
+      event.preventDefault();
+      try { commit(duplicateNodes(doc, selectedIds)); } catch (error) { setNotice(String(error)); }
+      return;
     }
-    window.addEventListener("keydown", onKeyDown);
-    window.addEventListener("keyup", onKeyUp);
-    return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("keyup", onKeyUp);
-    };
-  }, [commit, deleteSelection, doc, redo, selectedIds, undo]);
+    if (modifier && event.key.toLowerCase() === "g") {
+      event.preventDefault();
+      commit(groupNodes(doc, selectedIds));
+      return;
+    }
+    if (modifier && event.key.toLowerCase() === "c") {
+      clipboard = selectedIds.map((id) => findNode(doc, id)).find((node): node is DesignNode => !!node) ?? null;
+      return;
+    }
+    if (modifier && event.key.toLowerCase() === "v" && clipboard) {
+      event.preventDefault();
+      try {
+        const copy = cloneNode(clipboard);
+        commit({ ...doc, nodes: [...doc.nodes, { ...copy, x: copy.x + 24, y: copy.y + 24 }] });
+        setSelectedIds([copy.id]);
+      } catch (error) { setNotice(String(error)); }
+      return;
+    }
+    if (event.key === "Delete" || event.key === "Backspace") { event.preventDefault(); deleteSelection(); return; }
+    if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) {
+      event.preventDefault();
+      const step = event.shiftKey ? 10 : 1;
+      const dx = event.key === "ArrowRight" ? step : event.key === "ArrowLeft" ? -step : 0;
+      const dy = event.key === "ArrowDown" ? step : event.key === "ArrowUp" ? -step : 0;
+      commit(nudge(doc, selectedIds, dx, dy));
+      return;
+    }
+    if (event.code === "Space") { event.preventDefault(); setSpaceHeld(true); }
+  }
 
   async function download(kind: "svg" | "png") {
     try {
@@ -356,15 +346,15 @@ export function SvgEditor({ product, zoneId, onClose, onApply, onPreview, onDirt
   }
 
   return (
-    <div className="lux flex h-[100dvh] flex-col overflow-hidden bg-[#0a0a0b] text-[#f3f0e8]">
+    <div className="lux flex h-[100dvh] flex-col overflow-y-auto overscroll-contain bg-[#0a0a0b] text-[#f3f0e8]">
       <header className="flex shrink-0 flex-wrap items-center gap-3 border-b border-[var(--hairline)] px-4 py-3">
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex min-w-0 flex-auto flex-col gap-1 md:flex-1">
           <span className="lux-mono text-[10px] tracking-[0.16em] text-[var(--lime)] uppercase">Create design · {product.name}</span>
           <Input aria-label="Design name" value={doc.name} maxLength={80} onChange={(e) => commit({ ...doc, name: e.target.value }, false)} className="h-9 max-w-[320px] rounded-[10px] border-[var(--hairline)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--ivory)]" />
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex max-w-full items-center gap-2 overflow-x-auto py-1">
           {!signedIn ? (
-            <span className="lux-mono rounded-full border border-[var(--hairline)] px-3 py-2 text-[10px] tracking-[0.12em] text-[var(--muted)] uppercase">Sign in to apply or save · your draft is kept</span>
+            <span className="hidden xl:inline lux-mono rounded-full border border-[var(--hairline)] px-3 py-2 text-[10px] tracking-[0.12em] text-[var(--muted)] uppercase">Sign in to apply or save · your draft is kept</span>
           ) : null}
           <Button type="button" variant="ghost" onClick={onClose} className="h-10 rounded-full px-4 text-[13px] text-[var(--muted)] hover:text-[var(--ivory)]">Close</Button>
           <Button type="button" variant="ghost" onClick={newDesign} className="h-10 rounded-full px-4 text-[13px] text-[var(--muted)] hover:text-[var(--ivory)]"><Plus className="size-4" aria-hidden />New</Button>
@@ -385,7 +375,7 @@ export function SvgEditor({ product, zoneId, onClose, onApply, onPreview, onDirt
         snap={snap}
         onSnap={() => setSnap((v) => !v)}
         panMode={panMode}
-        onPan={() => setPanMode((v) => !v)}
+        onPan={() => setPanEnabled((v) => !v)}
         zoom={viewport.scale}
         onZoom={changeZoom}
         onAlign={(mode) => commit(alignNodes(doc, selectedIds, mode))}
@@ -398,8 +388,18 @@ export function SvgEditor({ product, zoneId, onClose, onApply, onPreview, onDirt
         hasSelection={selectedIds.length > 0}
       />
 
-      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <div className="relative min-h-[360px] flex-1 lg:min-h-[420px]">
+      <div className="flex min-h-[560px] flex-1 flex-col lg:min-h-[340px] lg:flex-row">
+        <div
+          role="group"
+          aria-label="Artwork canvas"
+          aria-describedby="canvas-keys"
+          tabIndex={0}
+          onPointerDownCapture={(event) => event.currentTarget.focus({ preventScroll: true })}
+          onKeyDown={onCanvasKeyDown}
+          onKeyUp={(event) => { if (event.code === "Space") setSpaceHeld(false); }}
+          onBlur={() => setSpaceHeld(false)}
+          className="relative min-h-[260px] flex-1 focus-visible:outline-offset-[-3px]"
+        >
           <EditorCanvas
             doc={doc}
             selectedIds={selectedIds}
@@ -415,15 +415,17 @@ export function SvgEditor({ product, zoneId, onClose, onApply, onPreview, onDirt
           />
           <input ref={fileInput} type="file" accept=".png,.jpg,.jpeg,.svg,image/png,image/jpeg,image/svg+xml" className="sr-only" tabIndex={-1} aria-label="Import image" onChange={(e) => void onImageFile(e.target.files?.[0])} />
         </div>
-        <aside aria-label="Design panels" className="flex max-h-[42vh] w-full shrink-0 flex-col border-t border-[var(--hairline)] bg-[var(--surface-1)] lg:max-h-none lg:w-[320px] lg:border-t-0 lg:border-l">
-          <div role="tablist" aria-label="Editor panels" className="flex shrink-0 border-b border-[var(--hairline)]">
-            {(["properties", "layers", "designs"] as Panel[]).map((id) => (
-              <button key={id} type="button" role="tab" aria-selected={panel === id} onClick={() => setPanel(id)} className={cn("flex-1 px-3 py-3 text-[11px] tracking-[0.12em] uppercase", panel === id ? "text-[var(--lime)]" : "text-[var(--muted)] hover:text-[var(--ivory)]")}>{id}</button>
-            ))}
-          </div>
-          <div className="min-h-0 flex-1 overflow-y-auto p-4">
-            {panel === "properties" ? <PropertiesPanel node={selected} onChange={patchSelected} /> : null}
-            {panel === "layers" ? (
+        <aside aria-label="Design panels" className="flex h-64 lg:h-auto w-full shrink-0 flex-col border-t border-[var(--hairline)] bg-[var(--surface-1)] lg:max-h-none lg:w-[320px] lg:border-t-0 lg:border-l">
+          <Tabs value={panel} onValueChange={(value) => setPanel(value as Panel)} className="min-h-0 flex-1">
+            <TabsList aria-label="Editor panels" className="min-h-12 w-full shrink-0">
+              {(["properties", "layers", "designs"] as const).map((id) => (
+                <TabsTrigger key={id} value={id} className="capitalize">{id}</TabsTrigger>
+              ))}
+            </TabsList>
+            <TabsContent value="properties" className="min-h-0 overflow-y-auto p-4">
+              <PropertiesPanel node={selected} onChange={patchSelected} />
+            </TabsContent>
+            <TabsContent value="layers" className="min-h-0 overflow-y-auto p-4">
               <LayersPanel
                 doc={doc}
                 selectedIds={selectedIds}
@@ -435,8 +437,8 @@ export function SvgEditor({ product, zoneId, onClose, onApply, onPreview, onDirt
                 onDuplicate={(id) => { try { commit(duplicateNodes(doc, [id])); } catch (error) { setNotice(String(error)); } }}
                 onDelete={(id) => commit(removeNodes(doc, [id]))}
               />
-            ) : null}
-            {panel === "designs" ? (
+            </TabsContent>
+            <TabsContent value="designs" className="min-h-0 overflow-y-auto p-4">
               <div className="flex flex-col gap-2">
                 {saved.length === 0 ? <p className="text-[13px] text-[var(--muted)]">No saved designs for this product yet.</p> : null}
                 {saved.map((item) => (
@@ -450,8 +452,8 @@ export function SvgEditor({ product, zoneId, onClose, onApply, onPreview, onDirt
                   </div>
                 ))}
               </div>
-            ) : null}
-          </div>
+            </TabsContent>
+          </Tabs>
         </aside>
       </div>
 
@@ -464,7 +466,14 @@ export function SvgEditor({ product, zoneId, onClose, onApply, onPreview, onDirt
         {warnings.map((warning) => <span key={warning} role="status">{warning}</span>)}
         {notice ? <span role="alert" className="text-[var(--destructive)]">{notice}</span> : null}
         {storageError ? <span role="alert" className="text-[var(--destructive)]">{storageError}</span> : null}
-        <span className="ml-auto hidden sm:inline">Ctrl+Z undo · Ctrl+Y redo · Ctrl+D duplicate · arrows nudge · Del delete · Space pan</span>
+        <details className="ml-auto max-w-lg text-sm">
+          <summary className="cursor-pointer py-2">Canvas shortcuts</summary>
+          <p id="canvas-keys" className="pb-2 leading-relaxed">
+            Focus the canvas. Use Ctrl or Command with Z to undo, Shift+Z to redo,
+            D to duplicate, G to group, C to copy and V to paste. Use arrows to move,
+            Shift+arrows for larger steps, Delete to remove and Space to pan.
+          </p>
+        </details>
       </footer>
     </div>
   );

@@ -443,6 +443,24 @@
   }
 }
 
+/* Keep the edited field clear of the pinned model and purchase bar. */
+@media (max-width: 1023px) {
+  .studio-scroll :focus-visible {
+    scroll-margin-block: min(42svh, 430px) 9rem;
+  }
+  .studio-scroll [data-section] {
+    scroll-margin-top: min(42svh, 430px);
+  }
+  body:has(.studio-scroll :is(input, textarea):focus) #studio-purchase {
+    position: static;
+  }
+}
+@media (max-height: 520px) and (max-width: 1023px) {
+  #studio-purchase {
+    position: static;
+  }
+}
+
 /* Faint 64px editorial grid with a radial mask fade (hero backdrop). */
 .home-lux .lux-grid-bg {
   background-image: linear-gradient(to right, var(--hairline) 1px, transparent 1px),
