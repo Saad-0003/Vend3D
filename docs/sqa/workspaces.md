@@ -42,3 +42,7 @@ Explicit links reinitialize their own product, quantity and color after account 
 ## Phase 23
 
 Stable cart UUIDs keep explicit edits on one line. Reject missing lines and duplicate edits. Preflight order quantities and review price changes before adding. Cart details collapse, with storage events refreshing idle tabs. Exercise simultaneous offline edits against isolated sessions before release.
+
+## Phase 24
+
+The editor now shares the adaptive inspector. File operations, designs, layers and help have separate panels. One canvas and one set of selection controls remain mounted. Multi-object paste applies the same document limits as Duplicate. Test panel switching, shortcut scope, drag precision and export on an isolated account.

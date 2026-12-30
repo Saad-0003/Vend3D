@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useLayoutEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 
 import styles from "./workspace.module.css";
@@ -28,6 +28,12 @@ export function Workspace({ header, children, tools, footer, defaultTool }: {
   const trigger = useRef<HTMLButtonElement | null>(null);
   const done = useRef<HTMLButtonElement>(null);
 
+  const focusPanel = useRef(false);
+  useLayoutEffect(() => {
+    if (focusPanel.current && active) done.current?.focus({ preventScroll: true });
+    focusPanel.current = false;
+  }, [active]);
+
   function close() {
     select(null);
     trigger.current?.focus({ preventScroll: true });
@@ -50,8 +56,8 @@ export function Workspace({ header, children, tools, footer, defaultTool }: {
             ref={id === active?.id ? trigger : undefined}
             onClick={() => {
               if (id === active?.id) return close();
+              focusPanel.current = true;
               select(id);
-              requestAnimationFrame(() => done.current?.focus({ preventScroll: true }));
             }}>
             <Icon size={19} aria-hidden />{label}
           </button>

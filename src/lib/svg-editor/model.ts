@@ -230,7 +230,11 @@ export function cloneNode(node: DesignNode): DesignNode {
 }
 
 export function duplicateNodes(doc: DesignDocument, ids: string[]): DesignDocument {
-  const sources = flatten(doc.nodes).filter((node) => ids.includes(node.id));
+  return pasteNodes(doc, flatten(doc.nodes).filter((node) => ids.includes(node.id)));
+}
+
+export function pasteNodes(doc: DesignDocument, sources: DesignNode[]): DesignDocument {
+  if (!sources.length) return doc;
   const copies = sources.map((node) => {
     const copy = cloneNode(node);
     return { ...copy, x: copy.x + 24, y: copy.y + 24 };

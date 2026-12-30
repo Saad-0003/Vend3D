@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { toast } from "sonner";
-import { Check, Download, Plus, Save, Send, Sparkles } from "lucide-react";
+import { Check, Download, Plus, Save, Send, Sparkles, Layers, SlidersHorizontal, FolderOpen, File, Info } from "lucide-react";
 
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Workspace, type WorkspaceTool } from "@/components/ui/workspace";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -19,7 +19,7 @@ import { prefetchFonts } from "@/lib/svg-editor/fonts";
 import {
   addNode,
   alignNodes,
-  cloneNode,
+  pasteNodes,
   createDocument,
   distributeNodes,
   duplicateNodes,
@@ -48,7 +48,7 @@ const EditorCanvas = dynamic(() => import("@/components/svg-editor/editor-canvas
 });
 
 type History = { past: DesignDocument[]; future: DesignDocument[] };
-type Panel = "properties" | "layers" | "designs";
+
 type Props = {
   product: ProductConfig;
   zoneId: string;
@@ -80,14 +80,14 @@ export function SvgEditor({ product, zoneId, onClose, onApply, onPreview, onDirt
   const [history, setHistory] = useState<History>({ past: [], future: [] });
   const [baseline, setBaseline] = useState(() => JSON.stringify(initial.current));
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const clipboard = useRef<DesignNode | null>(null);
+  const clipboard = useRef<DesignNode[]>([]);
   const [tool, setTool] = useState<EditorTool>("select");
   const [viewport, setViewport] = useState<Viewport>({ scale: 1, x: 48, y: 40 });
   const [snap, setSnap] = useState(true);
   const [panEnabled, setPanEnabled] = useState(false);
   const [spaceHeld, setSpaceHeld] = useState(false);
   const panMode = panEnabled || spaceHeld;
-  const [panel, setPanel] = useState<Panel>("properties");
+  const [applying, setApplying] = useState(false);
   const [saved, setSaved] = useState(() => listDesigns(product.slug));
   const [hasApplied, setHasApplied] = useState(false);
   const [storageError, setStorageError] = useState<string | null>(null);
@@ -216,15 +216,15 @@ export function SvgEditor({ product, zoneId, onClose, onApply, onPreview, onDirt
     }
     if (modifier && event.key.toLowerCase() === "c") {
       event.preventDefault();
-      clipboard.current = selectedIds.map((id) => findNode(doc, id)).find((node): node is DesignNode => !!node) ?? null;
+      clipboard.current = structuredClone(flatten(doc.nodes).filter((node) => selectedIds.includes(node.id)));
       return;
     }
-    if (modifier && event.key.toLowerCase() === "v" && clipboard.current) {
+    if (modifier && event.key.toLowerCase() === "v" && clipboard.current.length) {
       event.preventDefault();
       try {
-        const copy = cloneNode(clipboard.current);
-        commit({ ...doc, nodes: [...doc.nodes, { ...copy, x: copy.x + 24, y: copy.y + 24 }] });
-        setSelectedIds([copy.id]);
+        const next = pasteNodes(doc, clipboard.current);
+        commit(next);
+        setSelectedIds(next.nodes.slice(doc.nodes.length).map((node) => node.id));
       } catch (error) { setNotice(String(error)); }
       return;
     }
@@ -258,8 +258,9 @@ export function SvgEditor({ product, zoneId, onClose, onApply, onPreview, onDirt
   }
 
   function apply() {
-    if (isEmpty) return;
+    if (isEmpty || applying) return;
     run(async () => {
+      setApplying(true);
       try {
         const { svg, fontsMissing } = await documentToSvg(doc, { texture: true });
         await onApply(svg, doc.name);
@@ -269,6 +270,8 @@ export function SvgEditor({ product, zoneId, onClose, onApply, onPreview, onDirt
         else toast.success("Design applied to your product");
       } catch (error) {
         toast.error(error instanceof Error ? error.message : "Apply failed.");
+      } finally {
+        setApplying(false);
       }
     });
   }
@@ -355,26 +358,83 @@ export function SvgEditor({ product, zoneId, onClose, onApply, onPreview, onDirt
     setViewport((v) => ({ ...v, scale: Math.min(4, Math.max(0.25, v.scale * factor)) }));
   }
 
+  const tools: WorkspaceTool[] = [
+    { id: "properties", label: "Edit", icon: SlidersHorizontal,
+      content: <div className="p-3"><PropertiesPanel node={selected} onChange={patchSelected} /></div> },
+    { id: "layers", label: "Layers", icon: Layers, content: <div className="p-3">
+              <LayersPanel
+                doc={doc}
+                selectedIds={selectedIds}
+                onSelect={setSelectedIds}
+                onReorder={(id, direction) => commit(reorderNode(doc, id, direction))}
+                onRename={(id, name) => commit(updateNode(doc, id, { name: name.slice(0, 80) }))}
+                onToggleVisible={(id) => { const node = findNode(doc, id); if (node) commit(updateNode(doc, id, { visible: !node.visible })); }}
+                onToggleLock={(id) => { const node = findNode(doc, id); if (node) commit(updateNode(doc, id, { locked: !node.locked })); }}
+                onDuplicate={(id) => { try { commit(duplicateNodes(doc, [id])); } catch (error) { setNotice(String(error)); } }}
+                onDelete={(id) => commit(removeNodes(doc, [id]))}
+              />
+    </div> },
+    { id: "designs", label: "Designs", icon: FolderOpen, content: <div className="p-3">
+              <div className="flex flex-col gap-2">
+                {saved.length === 0 ? <p className="text-[13px] text-[var(--muted)]">No saved designs for this product yet.</p> : null}
+                {saved.map((item) => (
+                  <div key={item.id} className="flex items-center gap-3 rounded-[12px] border border-[var(--hairline)] p-2">
+                    {item.thumbnail ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={item.thumbnail} alt="" className="size-12 rounded-md object-contain" />
+                    ) : null}
+                    <span className="min-w-0 flex-1 truncate text-[13px] text-[var(--ivory)]">{item.name}</span>
+                    <Button type="button" variant="ghost" size="sm" onClick={() => reopen(item.id)} className="rounded-full text-[12px] text-[var(--lime)]">Open</Button>
+                  </div>
+                ))}
+              </div>
+    </div> },
+    { id: "file", label: "File", icon: File, content: <div className="flex flex-col gap-1 p-3">
+      <p className="text-sm text-[var(--muted)]">{signedIn ? "Editable drafts are saved on this device." : "Sign in to apply or save."}</p>
+          <Button type="button" variant="ghost" onClick={newDesign} className="min-h-11 rounded-full px-4 text-[13px] text-[var(--muted)] hover:text-[var(--ivory)]"><Plus className="size-4" aria-hidden />New</Button>
+          <Button type="button" variant="ghost" onClick={() => void download("svg")} className="min-h-11 rounded-full px-4 text-[13px] text-[var(--muted)] hover:text-[var(--ivory)]"><Download className="size-4" aria-hidden />SVG</Button>
+          <Button type="button" variant="ghost" onClick={() => void download("png")} className="min-h-11 rounded-full px-4 text-[13px] text-[var(--muted)] hover:text-[var(--ivory)]"><Download className="size-4" aria-hidden />PNG</Button>
+          <Button type="button" variant="ghost" onClick={saveToLibrary} className="min-h-11 rounded-full px-4 text-[13px] text-[var(--muted)] hover:text-[var(--ivory)]"><Save className="size-4" aria-hidden />Save</Button>
+    </div> },
+    { id: "info", label: "Help", icon: Info, content: (
+      <footer className="flex shrink-0 flex-col items-start gap-x-4 gap-y-1 border-t border-[var(--hairline)] px-4 py-2.5 text-[11px] text-[var(--muted)]">
+        <span aria-live="polite" className={cn("flex items-center gap-1.5", !dirty && "text-[var(--lime)]")}>
+          {dirty ? <Sparkles className="size-3.5" aria-hidden /> : <Check className="size-3.5" aria-hidden />}
+          {dirty ? "Unsaved changes · browser draft" : "Up to date"}
+        </span>
+        {isEmpty ? <span className="text-[var(--lime)]">Add a shape, path or text before applying — an empty canvas cannot be printed.</span> : null}
+        {warnings.map((warning) => <span key={warning} role="status">{warning}</span>)}
+        {notice ? <span role="alert" className="text-[var(--destructive)]">{notice}</span> : null}
+        {storageError ? <span role="alert" className="text-[var(--destructive)]">{storageError}</span> : null}
+        <span role="status" className="text-sm text-[var(--ivory)]">
+          {selectedIds.length ? `${selectedIds.length} selected` : `Tool · ${tool}`}
+        </span>
+        <details open className="max-w-lg text-sm">
+          <summary className="cursor-pointer py-3 underline underline-offset-4">Canvas shortcuts</summary>
+          <p id="canvas-keys" className="pb-2 leading-relaxed">
+            Focus the canvas. Use Ctrl or Command with Z to undo, Shift+Z to redo,
+            D to duplicate, G to group, C to copy and V to paste. Use arrows to move,
+            Shift+arrows for larger steps, Delete to remove, Space to pan and Escape to deselect.
+          </p>
+        </details>
+      </footer>
+    ) },
+  ];
+  const message = storageError ?? notice ?? warnings[0];
   return (
-    <div className="lux flex h-[100dvh] flex-col overflow-y-auto overscroll-contain bg-[#0a0a0b] text-[#f3f0e8]">
-      <header className="flex shrink-0 flex-wrap items-center gap-3 border-b border-[var(--hairline)] px-4 py-3">
-        <div className="flex min-w-0 flex-auto flex-col gap-1 md:flex-1">
-          <span className="lux-mono text-[10px] tracking-[0.16em] text-[var(--lime)] uppercase">Create design · {product.name}</span>
-          <Input aria-label="Design name" value={doc.name} maxLength={80} onChange={(e) => commit({ ...doc, name: e.target.value }, false)} className="h-9 max-w-[320px] rounded-[10px] border-[var(--hairline)] bg-[var(--surface-2)] px-3 text-[15px] text-[var(--ivory)]" />
-        </div>
-        <div className="flex max-w-full items-center gap-2 overflow-x-auto py-1">
-          {!signedIn ? (
-            <span className="hidden xl:inline lux-mono rounded-full border border-[var(--hairline)] px-3 py-2 text-[10px] tracking-[0.12em] text-[var(--muted)] uppercase">Sign in to apply or save · your draft is kept</span>
-          ) : null}
-          <Button type="button" variant="ghost" onClick={onClose} className="h-10 rounded-full px-4 text-[13px] text-[var(--muted)] hover:text-[var(--ivory)]">Close</Button>
-          <Button type="button" variant="ghost" onClick={newDesign} className="h-10 rounded-full px-4 text-[13px] text-[var(--muted)] hover:text-[var(--ivory)]"><Plus className="size-4" aria-hidden />New</Button>
-          <Button type="button" variant="ghost" onClick={() => void download("svg")} className="h-10 rounded-full px-4 text-[13px] text-[var(--muted)] hover:text-[var(--ivory)]"><Download className="size-4" aria-hidden />SVG</Button>
-          <Button type="button" variant="ghost" onClick={() => void download("png")} className="h-10 rounded-full px-4 text-[13px] text-[var(--muted)] hover:text-[var(--ivory)]"><Download className="size-4" aria-hidden />PNG</Button>
-          <Button type="button" variant="ghost" onClick={saveToLibrary} className="h-10 rounded-full px-4 text-[13px] text-[var(--muted)] hover:text-[var(--ivory)]"><Save className="size-4" aria-hidden />Save</Button>
-          <Button type="button" onClick={apply} disabled={isEmpty} className="h-10 rounded-full bg-[var(--lime)] px-5 text-[13px] font-medium text-[var(--ink)] hover:bg-[var(--lime)]/90 disabled:opacity-40"><Send className="size-4" aria-hidden />Apply to product</Button>
-        </div>
+    <Workspace tools={tools} defaultTool="properties" header={
+      <header className="flex min-h-12 items-center gap-2 px-2">
+        <Button type="button" variant="ghost" onClick={onClose} className="h-11 px-2">Close</Button>
+        <Input aria-label="Design name" value={doc.name} maxLength={80}
+          onChange={(e) => commit({ ...doc, name: e.target.value }, false)}
+          className="h-11 min-w-0 flex-1 border-0 bg-transparent px-1 text-center text-base" />
+        <Button type="button" onClick={apply} disabled={isEmpty || applying} aria-label="Apply to product"
+          className="h-11 rounded-full bg-[var(--lime)] px-3 text-[var(--ink)]">
+          <Send className="size-4" aria-hidden />{applying ? "Applying…" : "Apply"}
+        </Button>
       </header>
-
+    }>
+      <div className="flex size-full flex-col">
       <EditorToolbar
         tool={tool}
         onTool={setTool}
@@ -398,7 +458,6 @@ export function SvgEditor({ product, zoneId, onClose, onApply, onPreview, onDirt
         hasSelection={selectedIds.length > 0}
       />
 
-      <div className="flex min-h-[560px] flex-1 flex-col lg:min-h-[340px] lg:flex-row">
         <div
           role="group"
           aria-label="Artwork canvas"
@@ -408,7 +467,7 @@ export function SvgEditor({ product, zoneId, onClose, onApply, onPreview, onDirt
           onKeyDown={onCanvasKeyDown}
           onKeyUp={(event) => { if (event.code === "Space") setSpaceHeld(false); }}
           onBlur={() => setSpaceHeld(false)}
-          className="relative min-h-[260px] flex-1 focus-visible:outline-offset-[-3px]"
+          className="relative min-h-0 flex-1 focus-visible:outline-offset-[-3px]"
         >
           <EditorCanvas
             doc={doc}
@@ -425,69 +484,8 @@ export function SvgEditor({ product, zoneId, onClose, onApply, onPreview, onDirt
           />
           <input ref={fileInput} type="file" accept=".png,.jpg,.jpeg,.svg,image/png,image/jpeg,image/svg+xml" className="sr-only" tabIndex={-1} aria-label="Import image" onChange={(e) => void onImageFile(e.target.files?.[0])} />
         </div>
-        <aside aria-label="Design panels" className="flex h-64 lg:h-auto w-full shrink-0 flex-col border-t border-[var(--hairline)] bg-[var(--surface-1)] lg:max-h-none lg:w-[320px] lg:border-t-0 lg:border-l">
-          <Tabs value={panel} onValueChange={(value) => setPanel(value as Panel)} className="min-h-0 flex-1">
-            <TabsList aria-label="Editor panels" className="min-h-12 w-full shrink-0">
-              {(["properties", "layers", "designs"] as const).map((id) => (
-                <TabsTrigger key={id} value={id} className="capitalize">{id}</TabsTrigger>
-              ))}
-            </TabsList>
-            <TabsContent value="properties" className="min-h-0 overflow-y-auto p-4">
-              <PropertiesPanel node={selected} onChange={patchSelected} />
-            </TabsContent>
-            <TabsContent value="layers" className="min-h-0 overflow-y-auto p-4">
-              <LayersPanel
-                doc={doc}
-                selectedIds={selectedIds}
-                onSelect={setSelectedIds}
-                onReorder={(id, direction) => commit(reorderNode(doc, id, direction))}
-                onRename={(id, name) => commit(updateNode(doc, id, { name: name.slice(0, 80) }))}
-                onToggleVisible={(id) => { const node = findNode(doc, id); if (node) commit(updateNode(doc, id, { visible: !node.visible })); }}
-                onToggleLock={(id) => { const node = findNode(doc, id); if (node) commit(updateNode(doc, id, { locked: !node.locked })); }}
-                onDuplicate={(id) => { try { commit(duplicateNodes(doc, [id])); } catch (error) { setNotice(String(error)); } }}
-                onDelete={(id) => commit(removeNodes(doc, [id]))}
-              />
-            </TabsContent>
-            <TabsContent value="designs" className="min-h-0 overflow-y-auto p-4">
-              <div className="flex flex-col gap-2">
-                {saved.length === 0 ? <p className="text-[13px] text-[var(--muted)]">No saved designs for this product yet.</p> : null}
-                {saved.map((item) => (
-                  <div key={item.id} className="flex items-center gap-3 rounded-[12px] border border-[var(--hairline)] p-2">
-                    {item.thumbnail ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={item.thumbnail} alt="" className="size-12 rounded-md object-contain" />
-                    ) : null}
-                    <span className="min-w-0 flex-1 truncate text-[13px] text-[var(--ivory)]">{item.name}</span>
-                    <Button type="button" variant="ghost" size="sm" onClick={() => reopen(item.id)} className="rounded-full text-[12px] text-[var(--lime)]">Open</Button>
-                  </div>
-                ))}
-              </div>
-            </TabsContent>
-          </Tabs>
-        </aside>
+        {message && <p role="status" className="max-h-12 overflow-auto px-3 py-1 text-sm">{message}</p>}
       </div>
-
-      <footer className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-t border-[var(--hairline)] px-4 py-2.5 text-[11px] text-[var(--muted)]">
-        <span aria-live="polite" className={cn("flex items-center gap-1.5", !dirty && "text-[var(--lime)]")}>
-          {dirty ? <Sparkles className="size-3.5" aria-hidden /> : <Check className="size-3.5" aria-hidden />}
-          {dirty ? "Unsaved changes · draft autosaved" : "All changes saved"}
-        </span>
-        {isEmpty ? <span className="text-[var(--lime)]">Add a shape, path or text before applying — an empty canvas cannot be printed.</span> : null}
-        {warnings.map((warning) => <span key={warning} role="status">{warning}</span>)}
-        {notice ? <span role="alert" className="text-[var(--destructive)]">{notice}</span> : null}
-        {storageError ? <span role="alert" className="text-[var(--destructive)]">{storageError}</span> : null}
-        <span role="status" className="text-sm text-[var(--ivory)]">
-          {selectedIds.length ? `${selectedIds.length} selected` : `Tool · ${tool}`}
-        </span>
-        <details className="ml-auto max-w-lg text-sm">
-          <summary className="cursor-pointer py-3 underline underline-offset-4">Canvas shortcuts</summary>
-          <p id="canvas-keys" className="pb-2 leading-relaxed">
-            Focus the canvas. Use Ctrl or Command with Z to undo, Shift+Z to redo,
-            D to duplicate, G to group, C to copy and V to paste. Use arrows to move,
-            Shift+arrows for larger steps, Delete to remove, Space to pan and Escape to deselect.
-          </p>
-        </details>
-      </footer>
-    </div>
+    </Workspace>
   );
 }

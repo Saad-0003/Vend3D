@@ -20,13 +20,14 @@ async function signUpInModal(page: import("@playwright/test").Page) {
 
 test("Create design sits beside Upload SVG, is auth-gated, and applies through the decal pipeline", async ({ page }) => {
   await page.goto("/products/heavyweight-boxy-tee");
+  await page.getByRole("button", { name: "Artwork", exact: true }).click();
   const section = page.getByRole("region", { name: /Artwork/i }).or(page.locator("#decal"));
   await expect(section.getByRole("button", { name: "Upload SVG" })).toBeVisible(SLOW);
   await expect(section.getByRole("button", { name: "Create design" })).toBeVisible(SLOW);
 
   await section.getByRole("button", { name: "Create design" }).click();
   await signUpInModal(page);
-  const editor = page.locator("[data-slot=dialog-content]").filter({ has: page.getByRole("tablist", { name: "Editor panels" }) });
+  const editor = page.locator("[data-slot=dialog-content]").filter({ has: page.getByRole("group", { name: "Artwork canvas" }) });
   await expect(editor).toBeVisible(SLOW);
 
   // Add text on the printable area, then apply it. (A click is enough — no

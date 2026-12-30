@@ -118,7 +118,7 @@ export function EditorToolbar({
   hasSelection: boolean;
 }) {
   return (
-    <div role="toolbar" aria-label="Design tools" className="flex shrink-0 items-center gap-4 overflow-x-auto border-b border-[var(--hairline)] px-3 py-2">
+    <div role="toolbar" aria-label="Design tools" className="flex shrink-0 items-center gap-2 overflow-x-auto border-b border-[var(--hairline)] px-2 py-1 [scrollbar-width:thin]">
       <div className="flex items-center gap-1 shrink-0">
         {TOOLS.map(({ id, icon }) => (
           <IconButton
