@@ -446,10 +446,10 @@
 /* Keep the edited field clear of the pinned model and purchase bar. */
 @media (max-width: 1023px) {
   .studio-scroll :focus-visible {
-    scroll-margin-block: min(42svh, 430px) 9rem;
+    scroll-margin-block: clamp(200px, 35svh, 380px) 9rem;
   }
   .studio-scroll [data-section] {
-    scroll-margin-top: min(42svh, 430px);
+    scroll-margin-top: clamp(200px, 35svh, 380px);
   }
   body:has(.studio-scroll :is(input, textarea):focus) #studio-purchase {
     position: static;
@@ -784,6 +784,15 @@ main:has(.home-lux) + footer {
 
 
 @media (prefers-reduced-motion: no-preference) {
+  .price-change {
+    display: inline-block;
+    animation: price-change 260ms ease-out;
+  }
+
+  @keyframes price-change {
+    from { color: var(--lime); transform: translateY(3px); }
+  }
+
   .page-enter {
     animation: page-enter 220ms ease-out;
   }
@@ -822,7 +831,10 @@ main:has(.home-lux) + footer {
   .lux:has(.studio-scroll :is(input, textarea):focus) #studio-purchase {
     position: static;
   }
-  .studio-scroll :is(input, textarea, button) {
-    scroll-margin-block: calc(72px + clamp(200px, 35svh, 380px)) 148px;
+}
+
+@media (max-width: 1023px) and (max-height: 520px) {
+  .studio-scroll :is([data-section], :focus-visible) {
+    scroll-margin-top: 0;
   }
 }

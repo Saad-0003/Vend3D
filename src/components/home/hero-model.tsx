@@ -9,6 +9,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useReducedMotion } from "framer-motion";
+import { canWarmModels } from "@/lib/studio/model-preload";
 import { useFrame } from "@react-three/fiber";
 import { ContactShadows, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
@@ -84,7 +86,7 @@ export function HeroModel({
         wrapperProps={{
           "aria-hidden": true,
           onPointerEnter: () => {
-            if (othersPreloaded.current) return;
+            if (othersPreloaded.current || !canWarmModels()) return;
             othersPreloaded.current = true;
             for (const url of OTHER_MODEL_URLS) useGLTF.preload(url);
           },
@@ -177,6 +179,7 @@ function ShirtRig({
   color: string;
   onLoaded: () => void;
 }) {
+  const reduced = useReducedMotion();
   const { scene } = useGLTF(SHIRT_URL);
   // Clone so unmount-time disposal never poisons drei's loader cache.
   const model = useMemo(() => scene.clone(true), [scene]);
@@ -226,7 +229,7 @@ function ShirtRig({
 
   useFrame((_, delta) => {
     // Colourway tween keeps a click from snapping the body colour.
-    bodyMaterial.color.lerp(targetColor.current, Math.min(1, delta / COLOUR_TWEEN_S));
+    bodyMaterial.color.lerp(targetColor.current, reduced ? 1 : 1 - Math.exp((-5 * delta) / COLOUR_TWEEN_S));
   });
 
   // The camera orbits (OrbitControls); the shirt itself stays put.

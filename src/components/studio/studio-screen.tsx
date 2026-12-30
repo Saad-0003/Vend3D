@@ -290,27 +290,26 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
           handle={handle}
         />
 
-        <div className="contents lg:sticky lg:top-[84px] lg:flex lg:h-[max(450px,calc(100svh-108px))] lg:w-[40%] lg:min-w-[386px] lg:max-w-[480px] lg:flex-col lg:overflow-hidden lg:rounded-[var(--card-radius)] lg:border lg:border-[var(--hairline)] lg:bg-[var(--surface-1)]">
-        <StudioSidebar
-          product={product}
-          configuration={configuration}
-          onChange={(next) => update(product, next)}
-          decalUrl={decalUrl}
-          onDecalChange={() => setDecalUrl(getDecalAsset(product.slug)?.url ?? null)}
-          reduced={reduced}
-        />
-        <StudioFooter
-        name={product.name}
-        description={product.description}
-        quantity={quantity}
-        totalCents={totalCents}
-        onQuantity={setQuantity}
-        onAddToCart={() => run(handleAddToCart)}
-        onSaveDesign={(name) => run(() => handleSaveDesign(name))}
-        saveOpen={saveOpen}
-        onSaveOpenChange={handleSaveOpenChange}
-      />
-
+        <div className="contents lg:sticky lg:top-[84px] lg:flex lg:h-[max(450px,calc(100svh-132px))] lg:w-[40%] lg:min-w-[386px] lg:max-w-[480px] lg:flex-col lg:overflow-hidden lg:rounded-[var(--card-radius)] lg:border lg:border-[var(--hairline)] lg:bg-[var(--surface-1)]">
+          <StudioSidebar
+            product={product}
+            configuration={configuration}
+            onChange={(next) => update(product, next)}
+            decalUrl={decalUrl}
+            onDecalChange={() => setDecalUrl(getDecalAsset(product.slug)?.url ?? null)}
+            reduced={reduced}
+          />
+          <StudioFooter
+            name={product.name}
+            description={product.description}
+            quantity={quantity}
+            totalCents={totalCents}
+            onQuantity={setQuantity}
+            onAddToCart={() => run(handleAddToCart)}
+            onSaveDesign={(name) => run(() => handleSaveDesign(name))}
+            saveOpen={saveOpen}
+            onSaveOpenChange={handleSaveOpenChange}
+          />
         </div>
       </div>
 

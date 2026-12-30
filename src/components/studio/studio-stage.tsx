@@ -135,12 +135,12 @@ export function StudioStage({
       ref={stageRef}
       aria-label={`${product.name} stage`}
       style={fullscreen ? { height: "100dvh" } : undefined}
-      className="group/stage relative w-full overflow-hidden rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] [box-shadow:var(--inner-highlight)] data-[fullscreen=true]:rounded-none max-lg:sticky max-lg:top-[68px] max-lg:z-10 max-lg:h-[clamp(200px,35svh,380px)] max-lg:[@media(max-height:520px)]:static lg:sticky lg:top-[84px] lg:h-[calc(100svh-108px)] lg:min-w-0 lg:flex-1"
+      className="group/stage relative w-full overflow-hidden rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] [box-shadow:var(--inner-highlight)] data-[fullscreen=true]:rounded-none max-lg:sticky max-lg:top-[68px] max-lg:z-10 max-lg:h-[clamp(200px,35svh,380px)] max-lg:[@media(max-height:520px)]:static lg:sticky lg:top-[84px] lg:h-[max(450px,calc(100svh-132px))] lg:min-w-0 lg:flex-1"
       data-fullscreen={fullscreen ? "true" : undefined}
     >
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,#48484d,#1b1b20_72%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,#797980,#36363c_56%,#202025_78%)]"
       />
 
       <div className="absolute inset-0 max-lg:bottom-[68px]">

@@ -299,7 +299,7 @@ const capConfig: ProductConfig = {
     // the source GLB), so the shell under-sizes it; 1.3 pulls it back to frame.
     scale: 1.3,
     cameraPresets: {
-      front: [0, 0.8, 3.2],
+      front: [1.35, 1.5, 2.65],
       back: [0, 0.8, -3.2],
       side: [3.2, 0.8, 0],
       detail: [0.6, 1.2, 1.4],

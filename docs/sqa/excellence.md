@@ -47,3 +47,9 @@ Surface failed cart synchronization on both cart and checkout, support retry, ke
 ## Phase 15
 
 Wait for confirmed admin changes, retain editable forms on failure and show a separate cache warning after a successful write. Keep product actions visible in narrow rows. Add direct help links and explain address and avatar visibility.
+
+## Phase 16
+
+Respect reduced motion in product material transitions. Skip speculative model loading when the connection reports data saving or a slow network. Fit the desktop stage and checkout actions within the initial viewport and match the loading layout. Use a raised three-quarter view to show the cap brim.
+
+The supplied cap normals were constant. Recalculate them on the studio copy of the indexed geometry. Keep the original asset and loader cache unchanged. At short landscape heights the action row scrolls with the content to leave room for editing.

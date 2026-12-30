@@ -88,8 +88,8 @@ export function StageWithSidebarSkeleton({ className }: { className?: string }) 
       <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-8">
         {/* Mobile stage is `max-lg:h-[clamp(200px,35svh,380px)]` in studio-stage (not a 4:5 box):
             matching it here keeps the sidebar from jumping when the route lands. */}
-        <Skeleton className="h-[clamp(200px,35svh,380px)] w-full rounded-[var(--card-radius)] lg:h-[calc(100svh-108px)] lg:flex-1" />
-        <div className="flex w-full flex-col gap-4 lg:h-[calc(100svh-108px)] lg:w-[440px] lg:shrink-0 xl:w-[460px]">
+        <Skeleton className="h-[clamp(200px,35svh,380px)] w-full rounded-[var(--card-radius)] lg:h-[max(450px,calc(100svh-132px))] lg:flex-1" />
+        <div className="flex w-full flex-col gap-4 lg:h-[max(450px,calc(100svh-132px))] lg:w-[40%] lg:min-w-[386px] lg:max-w-[480px] lg:shrink-0">
           <Skeleton className="h-64 w-full rounded-[var(--card-radius)]" />
           <Skeleton className="h-64 w-full rounded-[var(--card-radius)]" />
           <Skeleton className="h-32 w-full rounded-[var(--card-radius)]" />

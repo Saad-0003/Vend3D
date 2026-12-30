@@ -57,7 +57,7 @@ export function StudioFooter({
               aria-live="polite"
               aria-label={`Total ${formatCents(totalCents)}`}
             >
-              {formatCents(totalCents)}
+              <span key={totalCents} className="price-change">{formatCents(totalCents)}</span>
             </span>
           </div>
 

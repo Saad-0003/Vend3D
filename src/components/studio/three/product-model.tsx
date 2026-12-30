@@ -9,6 +9,8 @@ import {
   useRef,
   type ReactNode,
 } from "react";
+import { useReducedMotion } from "framer-motion";
+import { canWarmModels } from "@/lib/studio/model-preload";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -132,7 +134,7 @@ export function retryGlb(url: string) {
 // fetch would otherwise wedge (see glbEntries). The GLB URLs are build-time
 // constants, so this is safe at module scope. ~230 KB total, lazy chunk only.
 // Server side (SSR of client components) there is no fetch/window: skipped.
-if (typeof window !== "undefined") {
+if (typeof window !== "undefined" && canWarmModels()) {
   for (const config of productConfigs) loadGlbEntry(config.model.glb);
 }
 
@@ -225,7 +227,17 @@ function GlbModelInner(props: ModelShellProps) {
   // StrictMode remount awaits the same entry instead of refetching. An
   // effect-time fetch reliably stalled on this machine in dev.
   const gltf = useGltfEntry(props.product.model.glb);
-  const root = useMemo(() => gltf.scene.clone(true), [gltf]);
+  const root = useMemo(() => {
+    const model = gltf.scene.clone(true);
+    // The bundled cap has a constant upward normal, including along the brim.
+    // Clone before repairing it so the shared loader cache stays untouched.
+    model.traverse((object) => {
+      if (!(object instanceof THREE.Mesh)) return;
+      object.geometry = object.geometry.clone();
+      if (props.product.placeholder === "cap") object.geometry.computeVertexNormals();
+    });
+    return model;
+  }, [gltf, props.product.placeholder]);
   return <ModelShell {...props} root={root} owned />;
 }
 
@@ -297,6 +309,7 @@ function ModelShell({
 }: ModelShellProps & { root: THREE.Object3D; owned: true }) {
   const groupRef = useRef<THREE.Group>(null);
   const targets = useRef(new Map<string, Target>());
+  const reduced = useReducedMotion();
   const materials = useRef(new Map<string, THREE.MeshStandardMaterial>());
   const decalTexture = useRef<THREE.Texture | null>(null);
   const decalMeshes = useRef<THREE.Mesh[]>([]);
@@ -324,7 +337,7 @@ function ModelShell({
       if (!(obj instanceof THREE.Mesh)) return;
       const part = product.parts.find((p) => p.meshNames.includes(obj.name));
       if (!part) return;
-      const material = new THREE.MeshStandardMaterial({
+      const material = mats.get(part.id) ?? new THREE.MeshStandardMaterial({
         color: "#ffffff",
         roughness: 0.6,
         metalness: 0,
@@ -334,14 +347,20 @@ function ModelShell({
     });
     onReady?.();
     return () => {
+      mats.forEach((material) => material.dispose());
       mats.clear();
     };
   }, [root, product.parts, onReady]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     for (const part of product.parts) {
       const cfg = configuration.parts[part.id];
       if (!cfg) continue;
+      const material = materials.current.get(part.id);
+      if (material && !targets.current.has(part.id)) {
+        material.color.set(cfg.color);
+        material.roughness = roughnessFromFinish(cfg.finish);
+      }
       targets.current.set(part.id, {
         color: new THREE.Color(cfg.color),
         roughness: roughnessFromFinish(cfg.finish),
@@ -351,7 +370,7 @@ function ModelShell({
   }, [configuration.parts, configuration.extras, product.parts]);
 
   useFrame((_, delta) => {
-    const step = Math.min(1, delta / (TWEEN_MS / 1000));
+    const step = reduced ? 1 : 1 - Math.exp((-5 * delta * 1000) / TWEEN_MS);
     for (const [partId, target] of targets.current) {
       const material = materials.current.get(partId);
       if (!material) continue;
@@ -480,7 +499,6 @@ function ModelShell({
 
   useEffect(() => {
     const group = groupRef.current;
-    const mats = materials.current;
     const decals = decalMeshes.current;
     const engravings = engraveMeshes.current;
     return () => {
@@ -492,7 +510,6 @@ function ModelShell({
         m.geometry.dispose();
         (m.material as THREE.Material).dispose();
       });
-      mats.forEach((m) => m.dispose());
       decalTexture.current?.dispose();
       engraveTexture.current?.dispose();
       root.traverse((obj) => {

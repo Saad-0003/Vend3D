@@ -74,7 +74,7 @@ export function CartScreen() {
             <div className="flex items-baseline justify-between border-t border-[var(--hairline)] pt-5">
               <span className="lux-mono text-[11px] tracking-[0.16em] text-[var(--muted)] uppercase">Before shipping</span>
               <span className="lux-mono lux-tabular text-[24px] text-[var(--ivory)]" aria-live="polite">
-                {formatCents(subtotal)}
+                <span key={subtotal} className="price-change">{formatCents(subtotal)}</span>
               </span>
             </div>
 
