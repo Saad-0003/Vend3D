@@ -1,0 +1,26 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { Pen } from "lucide-react";
+import { expect, it, vi } from "vitest";
+import { Workspace } from "@/components/ui/workspace";
+
+it("keeps a single canvas and preserves field edits across panels and dismissal", () => {
+  const media = vi.spyOn(window, "matchMedia").mockReturnValue({
+    matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn(),
+  } as unknown as MediaQueryList);
+  const view = render(<Workspace header="Studio" defaultTool="text" tools={[
+    { id: "text", label: "Text", icon: Pen, content: <input aria-label="Name" /> },
+    { id: "color", label: "Color", icon: Pen, content: "Swatches" },
+  ]}><canvas /></Workspace>);
+  const canvas = view.container.querySelector("canvas");
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "Studio" } });
+  const color = screen.getByRole("button", { name: "Color" });
+  fireEvent.click(color);
+  expect(screen.queryByRole("textbox")).toBeNull();
+  fireEvent.keyDown(screen.getByRole("button", { name: "Done" }), { key: "Escape" });
+  expect(document.activeElement).toBe(color);
+  expect(screen.queryByRole("complementary")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Text" }));
+  expect(screen.getByDisplayValue("Studio")).toBeTruthy();
+  expect(view.container.querySelector("canvas")).toBe(canvas);
+  media.mockRestore();
+});

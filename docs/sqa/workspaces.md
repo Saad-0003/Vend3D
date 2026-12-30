@@ -22,3 +22,7 @@ Use a dedicated disposable Supabase project and three distinct fixtures (two cus
 ## Sequence
 
 19 adaptive controls, 20 studio workspace, 21 private artwork, 22 restoration and library, 23 cart, 24 artwork editor, 25 product configuration, 26 rendering, 27 discovery, 28 accounts, 29 checkout, 30 administration, 31 information, 32 accessibility and motion, 33 performance, 34 verification. Run lint, typecheck, tests and build for each implementation commit. Keep missing external evidence explicit.
+
+## Phase 19
+
+Shared workspace uses one stable editing surface. Side tools move below the stage on narrow portrait screens. Selection survives rotation, inactive controls stay inert and Escape restores focus. Unit coverage checks mounted state and keyboard dismissal.

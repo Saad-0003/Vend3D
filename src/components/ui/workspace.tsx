@@ -1,0 +1,72 @@
+"use client";
+
+import { useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import type { LucideIcon } from "lucide-react";
+
+import styles from "./workspace.module.css";
+
+const wide = "(min-width: 1024px) and (min-height: 580px)";
+function subscribe(listener: () => void) {
+  const query = window.matchMedia(wide);
+  query.addEventListener("change", listener);
+  return () => query.removeEventListener("change", listener);
+}
+
+export type WorkspaceTool = { id: string; label: string; icon: LucideIcon; content: ReactNode };
+
+export function Workspace({ header, children, tools, footer, defaultTool }: {
+  header: ReactNode;
+  children: ReactNode;
+  tools: WorkspaceTool[];
+  footer?: ReactNode;
+  defaultTool?: string;
+}) {
+  const panel = useId();
+  const desktop = useSyncExternalStore(subscribe, () => window.matchMedia(wide).matches, () => false);
+  const [selection, select] = useState<string | null>();
+  const active = tools.find(({ id }) => id === (selection === undefined && desktop ? defaultTool : selection));
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  const done = useRef<HTMLButtonElement>(null);
+
+  function close() {
+    select(null);
+    trigger.current?.focus({ preventScroll: true });
+  }
+
+  return (
+    <div className={styles.shell} data-workspace data-open={!!active}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && active && !event.defaultPrevented &&
+          event.currentTarget.contains(event.target as Node)) {
+          event.preventDefault();
+          close();
+        }
+      }}>
+      <div className={styles.header}>{header}</div>
+      <div className={styles.stage}>{children}</div>
+      <div className={styles.tools} role="group" aria-label="Editing tools">
+        {tools.map(({ id, icon: Icon, label }) => (
+          <button key={id} type="button" aria-expanded={id === active?.id} aria-controls={panel}
+            ref={id === active?.id ? trigger : undefined}
+            onClick={() => {
+              if (id === active?.id) return close();
+              select(id);
+              requestAnimationFrame(() => done.current?.focus({ preventScroll: true }));
+            }}>
+            <Icon size={19} aria-hidden />{label}
+          </button>
+        ))}
+      </div>
+      <aside id={panel} className={styles.panel} hidden={!active} aria-label={active?.label}>
+        <div className={styles.bar}>
+          <strong>{active?.label}</strong>
+          <button ref={done} type="button" onClick={close}>Done</button>
+        </div>
+        {tools.map(({ id, content }) => (
+          <div key={id} hidden={id !== active?.id} className={styles.body}>{content}</div>
+        ))}
+      </aside>
+      {footer && <div className={styles.footer}>{footer}</div>}
+    </div>
+  );
+}
