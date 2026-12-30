@@ -238,7 +238,7 @@ export function AuthMorph({
         fallback={fallback}
         skeleton={null}
       >
-        <StageCamera radius={1.85} />
+        <StageCamera radius={1.8} />
         <hemisphereLight intensity={1.16} color="#f9fcff" groundColor="#848094" />
         <directionalLight position={[-3.5, 5, 4]} intensity={2.25} />
         <directionalLight position={[2, 3, -4]} intensity={3.5} color="#fffde4" />

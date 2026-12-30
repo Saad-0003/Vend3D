@@ -115,6 +115,7 @@ test("refits the camera when the stage is resized", async ({ page }) => {
 
   // The fit is recomputed from the canvas' new aspect, not just the old box.
   await page.setViewportSize({ width: 1024, height: 700 });
+  await expect.poll(async () => (await page.locator("canvas").first().boundingBox())?.height).toBeGreaterThan(390);
   await expect
     .poll(async () => {
       const margins = await objectMargins(page);

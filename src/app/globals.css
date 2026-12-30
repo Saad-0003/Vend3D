@@ -434,14 +434,6 @@
   }
 }
 
-/* Marquee: slow to 25% speed on hover (4x duration) rather than pausing. */
-.home-lux .lux-marquee [class*="animate-marquee"] {
-  transition: none;
-}
-.home-lux .lux-marquee:hover > div {
-  animation-duration: 160s;
-}
-
 .home-lux .lux-brushed {
   background-image: repeating-linear-gradient(
       90deg,
@@ -451,19 +443,6 @@
       transparent 3px
     ),
     linear-gradient(180deg, #232327, #16161a);
-}
-
-/* Full-bleed marquee: slow to 25% on hover via a 4x duration. */
-.home-lux .lux-marquee > div {
-  animation-duration: var(--duration, 40s);
-}
-.home-lux .lux-marquee:hover > div {
-  animation-duration: calc(var(--duration, 40s) * 4);
-}
-@media (prefers-reduced-motion: reduce) {
-  .home-lux .lux-marquee > div {
-    animation-play-state: paused;
-  }
 }
 
 /* Slider (precision color + material gloss) — shadcn Radix slider reskin. */

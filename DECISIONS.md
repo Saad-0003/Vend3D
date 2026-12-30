@@ -2093,3 +2093,9 @@ Extend D-143 with an Expand or Shrink control in the portrait inspector and a si
 The Phase 36 brief replaces the generic scroll shape with an easel and a brush. Use the existing scroll clock and SVG rulers for the painting. A settled view on smaller screens avoids pinning the section or loading a second WebGL scene. The sign-in and signup illustration uses the existing Three.js stage and timeline to unfold the Vend3D cube into a bag of art supplies. Procedural geometry keeps the shapes connected through the transition and needs no external asset download.
 
 Make the shirt itself the color control. Retain keyboard selection, drag rotation and the Studio color query. Three transparent WebP renders of the credited shirt mesh give browsers without WebGL the same color choices without tinting the product photograph. Move the attribution to the footer Credits link. Keep checkout disclosures at the point of use and keep the centered Customize label specific to the homepage.
+
+### D-147 · Separate laptop layout from scroll animation
+
+Edge reproduced the stacked view with a fresh profile at 1264 × 639. The old 640 px height test and reduced-motion preference both selected the tablet layout. Keep side cards from 1024 px wide and fit their spacing to shorter laptop windows. Disable pinning below 520 px high or with reduced motion and keep the finished painting in place. This avoids requiring a browser cache reset or forcing animation on people who opted out.
+
+The updated brief places the homepage Customize label at the bottom right, removes both moving hero strips and enlarges the existing account scene. Increase the canvas height and adjust its camera fit together to preserve margins through the three shapes. Keep the original form layout.

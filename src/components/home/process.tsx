@@ -4,7 +4,6 @@ import {
   motion,
   useInView,
   useMotionValue,
-  useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
@@ -49,13 +48,13 @@ function useSceneProgress() {
   });
   const springProgress = useSpring(scrollYProgress, springSettings);
   const settled = useMotionValue(1);
-  const reducedMotion = useReducedMotion();
-
-  const [desktop, setDesktop] = useState(false);
+  const [staticScene, setStaticScene] = useState(true);
 
   useEffect(() => {
-    const media = window.matchMedia("(min-width: 1024px) and (min-height: 640px)");
-    const update = () => setDesktop(media.matches);
+    const media = window.matchMedia(
+      "(min-width: 1024px) and (min-height: 520px) and (prefers-reduced-motion: no-preference)",
+    );
+    const update = () => setStaticScene(!media.matches);
     update();
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
@@ -63,9 +62,8 @@ function useSceneProgress() {
 
   return {
     sectionRef,
-    progress: reducedMotion || !desktop ? settled : springProgress,
-    reducedMotion: Boolean(reducedMotion),
-    desktop,
+    progress: staticScene ? settled : springProgress,
+    staticScene,
   };
 }
 
@@ -167,32 +165,32 @@ function LeaderLines({ progress }: { progress: ReturnType<typeof useSpring> }) {
       aria-hidden="true"
     >
       <motion.path
-        d="M205 222 C290 222 290 350 360 350"
+        d="M205 222 C290 222 290 350 400 350"
         fill="none"
         stroke="var(--lime)"
         strokeWidth="1.5"
         strokeLinecap="round"
         style={{ pathLength: pick }}
       />
-      <motion.circle cx="360" cy="350" r="4" fill="var(--lime)" style={{ opacity: pick }} />
+      <motion.circle cx="400" cy="350" r="4" fill="var(--lime)" style={{ opacity: pick }} />
       <motion.path
-        d="M795 470 C710 470 710 500 640 500"
+        d="M795 470 C710 470 710 500 600 500"
         fill="none"
         stroke="var(--lime)"
         strokeWidth="1.5"
         strokeLinecap="round"
         style={{ pathLength: shape }}
       />
-      <motion.circle cx="640" cy="500" r="4" fill="var(--lime)" style={{ opacity: shape }} />
+      <motion.circle cx="600" cy="500" r="4" fill="var(--lime)" style={{ opacity: shape }} />
       <motion.path
-        d="M205 776 C290 776 290 650 360 650"
+        d="M205 776 C290 776 290 650 400 650"
         fill="none"
         stroke="var(--lime)"
         strokeWidth="1.5"
         strokeLinecap="round"
         style={{ pathLength: own }}
       />
-      <motion.circle cx="360" cy="650" r="4" fill="var(--lime)" style={{ opacity: own }} />
+      <motion.circle cx="400" cy="650" r="4" fill="var(--lime)" style={{ opacity: own }} />
     </svg>
   );
 }
@@ -200,13 +198,11 @@ function LeaderLines({ progress }: { progress: ReturnType<typeof useSpring> }) {
 function StepCard({
   index,
   progress,
-  desktop,
-  reducedMotion,
+  staticScene,
 }: {
   index: number;
   progress: ReturnType<typeof useSpring>;
-  desktop: boolean;
-  reducedMotion: boolean;
+  staticScene: boolean;
 }) {
   const start = [0.1, 0.37, 0.68][index] ?? 0.1;
   const end = [0.37, 0.68, 0.95][index] ?? 0.37;
@@ -230,18 +226,18 @@ function StepCard({
     ) : index === 1 ? (
       <ShapeIllustration progress={progress} />
     ) : (
-      <OwnIllustration progress={progress} staticState={!desktop || reducedMotion} />
+      <OwnIllustration progress={progress} staticState={staticScene} />
     );
 
   return (
     <motion.li
       className={`${styles.callout} ${styles[`callout${index + 1}`]}`}
       style={{
-        opacity: reducedMotion || !desktop ? 1 : opacity,
-        y: reducedMotion || !desktop ? 0 : y,
-        scale: reducedMotion || !desktop ? 1 : scale,
-        filter: reducedMotion || !desktop ? "blur(0px)" : filter,
-        borderColor: reducedMotion || !desktop ? undefined : borderColor,
+        opacity: staticScene ? 1 : opacity,
+        y: staticScene ? 0 : y,
+        scale: staticScene ? 1 : scale,
+        filter: staticScene ? "blur(0px)" : filter,
+        borderColor: staticScene ? undefined : borderColor,
       }}
     >
       <div className={styles.calloutHeader}>
@@ -255,7 +251,7 @@ function StepCard({
 }
 
 export function Process() {
-  const { sectionRef, progress, reducedMotion, desktop } = useSceneProgress();
+  const { sectionRef, progress, staticScene } = useSceneProgress();
   const [nearbyMargin, setNearbyMargin] = useState<`${number}${"px" | "%"} 0px`>("150% 0px");
   useEffect(() => {
     const updateMargin = () => setNearbyMargin(`${Math.round(window.innerHeight * 1.5)}px 0px`);
@@ -275,7 +271,7 @@ export function Process() {
             <h2 className="lux-h2 lux-display">From 3D viewport to your studio.</h2>
           </header>
 
-          <div className={styles.canvasStage}>
+          <div key={staticScene ? "still" : "scroll"} className={styles.canvasStage}>
             <div className={styles.canvasRegion}>
               {nearby ? (
                 <LazyArtboard progress={progress} />
@@ -283,15 +279,14 @@ export function Process() {
                 <div className={styles.artboard} aria-hidden="true" />
               )}
             </div>
-            {desktop && !reducedMotion && nearby && <LeaderLines progress={progress} />}
+            {nearby && <LeaderLines progress={progress} />}
             <ol className={styles.steps}>
               {steps.map((step, index) => (
                 <StepCard
                   key={step.number}
                   index={index}
                   progress={progress}
-                  desktop={desktop}
-                  reducedMotion={reducedMotion}
+                  staticScene={staticScene}
                 />
               ))}
             </ol>

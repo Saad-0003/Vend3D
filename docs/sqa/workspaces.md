@@ -151,3 +151,11 @@ The homepage painting follows the existing scroll timeline. At widths below 1024
 - Browser emulation does not establish performance or accessibility on physical devices.
 
 Lint, typecheck and production build passed. All 553 unit tests and 129 public, account layout and 3D browser checks passed. After fixing the reduced-motion hydration mismatch, the final build passed the 22 homepage and layout checks in Chromium and WebKit and 14 focused unit tests. The 3D animation checks use Chromium software rendering.
+
+## Phase 37
+
+A fresh Edge browser reproduced the stacked desktop cards at 1264 × 639. At 640 px high the cards returned to the sides, unless reduced motion was enabled. After the change, the three cards and the painting fit together at 1024 × 520, 1264 × 639, 1280 × 640 and 1366 × 768. Toggling reduced motion in Edge at 1264 × 639 kept the same layout and showed the finished painting. Narrower screens keep the existing stacked view.
+
+The shared account scene uses a taller canvas and a tighter camera fit. Captures cover the three login stages, signup, the hero and bottom-right product labels. Mobile checks use browser emulation.
+
+Lint, typecheck, production build and 553 unit tests passed. The final live motion adjustment passed the seven landing page tests and 27 focused browser checks across Chromium and WebKit.

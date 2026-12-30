@@ -6,7 +6,6 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-import { CategoryStrip } from "@/components/home/category-strip";
 import { ShirtLoader } from "@/components/home/shirt-loader";
 import { EASE } from "@/components/home/motion";
 
@@ -40,7 +39,7 @@ export function Hero() {
   }, [modelReady, modelFailed]);
 
   return (
-    <section className="relative flex flex-col justify-center pt-6 sm:pt-9 lg:min-h-[min(85svh,850px)] [@media(max-height:620px)]:pt-3">
+    <section className="relative flex flex-col justify-center pt-6 sm:pt-9 lg:min-h-[min(78svh,780px)] [@media(max-height:620px)]:pt-3">
       <div className="mx-auto grid w-full max-w-[1280px] items-center gap-3 px-4 pb-6 sm:gap-6 sm:px-6 md:grid-cols-2 md:px-10 lg:gap-12 lg:pb-10">
         <div className="flex flex-col items-start gap-3 sm:gap-5 lg:gap-6">
           <motion.h1
@@ -124,7 +123,6 @@ export function Hero() {
           </span>
         </div>
       </div>
-      <CategoryStrip />
     </section>
   );
 }

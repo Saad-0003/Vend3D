@@ -52,10 +52,10 @@ export function AuthStage() {
   return (
     <div
       data-testid="auth-stage"
-      className="relative hidden min-h-0 flex-col justify-center gap-[var(--auth-stage-gap)] p-[var(--auth-stage-pad)] min-[900px]:flex"
+      className="relative hidden min-h-0 flex-col justify-center gap-[var(--auth-stage-gap)] px-3 py-[var(--auth-stage-pad)] min-[900px]:flex"
     >
       <div
-        className="relative max-h-[min(48svh,440px)] min-h-0 flex-1"
+        className="relative max-h-[min(58svh,520px)] min-h-0 flex-1"
         data-testid="auth-stage-canvas"
       >
         <div className="absolute inset-0">

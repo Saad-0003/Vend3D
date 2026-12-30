@@ -13,6 +13,7 @@ Track the approved [Phase 18–34 workspace and reliability plan](docs/sqa/works
 - [x] Implement the Phase 18–34 changes and run local lint, type, unit, production build and public browser checks. See [Phase 34 evidence](docs/sqa/workspaces.md#phase-34).
 - [x] Phase 35 — Refine responsive navigation, product discovery, text actions and Studio controls. See [responsive review](docs/sqa/workspaces.md#phase-35).
 - [x] Phase 36 — Illustrate the design steps, simplify shirt interactions and refine the account and Studio pages. See [visual review](docs/sqa/workspaces.md#phase-36).
+- [x] Phase 37 — Keep laptop steps beside the artboard, enlarge account illustrations and simplify the hero and product labels. See [Edge verification](docs/sqa/workspaces.md#phase-37).
 - [ ] Verify authenticated and cross-device workflows on an isolated backend, then complete physical device and assistive technology checks before release sign-off.
 
 Track follow-up UI phases 06–17 in [the verification log](docs/sqa/excellence.md).

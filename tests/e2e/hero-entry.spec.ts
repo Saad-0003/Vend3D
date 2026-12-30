@@ -92,3 +92,50 @@ test("the brush stays inside the artboard at the end of the scroll", async ({ pa
   });
   expect(inside).toBe(true);
 });
+
+for (const reducedMotion of ["no-preference", "reduce"] as const) {
+  test(`short laptops keep the three steps beside the painting with ${reducedMotion} motion`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1264, height: 639 });
+    await page.emulateMedia({ reducedMotion });
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    const section = page.getByText("Three simple steps").locator("xpath=ancestor::section[1]");
+    const labels = page.locator("#shop .product-photo").getByText("Customize", { exact: true });
+    await expect(labels).toHaveCount(4);
+    for (const label of await labels.all()) {
+      await expect(label).toBeVisible();
+      expect(
+        await label.evaluate((node) => {
+          const image = node.closest(".product-photo")!.getBoundingClientRect();
+          const button = node.parentElement!.getBoundingClientRect();
+          return (
+            Math.abs(image.right - button.right - 8) < 1 &&
+            Math.abs(image.bottom - button.bottom - 8) < 1
+          );
+        }),
+      ).toBe(true);
+    }
+    await section.evaluate((element) =>
+      element.scrollIntoView({ block: "end", behavior: "instant" }),
+    );
+    await expect(section.getByText("SAVED", { exact: true })).toHaveCSS("opacity", "1");
+    const cards = section.getByRole("listitem");
+    await expect(cards).toHaveCount(3);
+    for (const card of await cards.all()) await expect(card).toBeInViewport({ ratio: 0.99 });
+    const fits = await section.evaluate((element) => {
+      const board = element.querySelector("[data-brush]")!.closest("svg")!.getBoundingClientRect();
+      const [pick, shape, own] = Array.from(element.querySelectorAll("li"), (li) =>
+        li.getBoundingClientRect(),
+      );
+      return (
+        pick!.right < board.left &&
+        own!.right < board.left &&
+        shape!.left > board.right &&
+        pick!.bottom < own!.top
+      );
+    });
+    expect(fits).toBe(true);
+  });
+}

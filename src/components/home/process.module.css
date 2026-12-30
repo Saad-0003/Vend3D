@@ -213,7 +213,50 @@
   pointer-events: none;
 }
 
-@media (max-width: 1023px), (max-height: 639px), (prefers-reduced-motion: reduce) {
+/* Keep the desktop composition when motion is off or there is too little
+   vertical space to pin the scene. Only the scroll behavior changes. */
+@media (height < 520px), (prefers-reduced-motion: reduce) {
+  .section {
+    height: auto;
+  }
+
+  .stage {
+    position: relative;
+    height: max(520px, 100svh);
+  }
+}
+
+@media (min-width: 1024px) and (max-height: 639px) {
+  .stage {
+    padding-block: 76px 20px;
+  }
+
+  .heading h2 {
+    font-size: clamp(2rem, 3vw, 2.5rem);
+  }
+
+  .canvasStage {
+    --board-size: min(33vw, 372px, max(300px, 100svh - 244px));
+    margin-top: 20px;
+  }
+
+  .callout {
+    padding-block: 12px;
+  }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  .stage {
+    height: max(460px, calc(100svh - var(--site-header-height, 60px)));
+    padding-top: 16px;
+  }
+}
+
+@media (width < 1024px) {
+  .leaders {
+    display: none;
+  }
+
   .section {
     height: auto;
     min-height: 0;

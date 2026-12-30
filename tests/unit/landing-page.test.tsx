@@ -27,6 +27,7 @@ describe("landing page", () => {
   it("renders every landing section", () => {
     render(<HomePage />);
 
+    expect(screen.queryByText("Heavyweight Cotton")).toBeNull();
     expect(screen.getByText("Choose your product.")).toBeInTheDocument();
     expect(screen.getByText("From 3D viewport to your studio.")).toBeInTheDocument();
     expect(screen.getByText("Start with one")).toBeInTheDocument();
