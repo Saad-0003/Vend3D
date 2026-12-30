@@ -50,3 +50,7 @@ The editor now shares the adaptive inspector. File operations, designs, layers a
 ## Phase 25
 
 Published products use verified settings over old browser data. Keep authored seed geometry and credit. A part selector supports independently editing finishes and colors. Product images describe the actual image until a real variant is available. Unit checks cover customized seeds and stale browser overrides.
+
+## Phase 26
+
+Bundled apparel gains a generated weave and stitching, with an independently painted rim on the mug and collars on the bottle. Preserve mesh credits and custom model boundaries. Check modeled detail, dark and bright fabrics, decal positioning and disposal on physical GPUs before sign-off.

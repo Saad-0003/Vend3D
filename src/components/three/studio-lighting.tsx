@@ -16,7 +16,7 @@ export function StudioLighting() {
     room.dispose();
     generator.dispose();
     scene.environment = target.texture;
-    scene.environmentIntensity = 0.82;
+    scene.environmentIntensity = 0.66;
     return () => {
       scene.environment = previous;
       scene.environmentIntensity = intensity;
@@ -27,9 +27,9 @@ export function StudioLighting() {
   return (
     <>
       <hemisphereLight args={["#ffffff", "#c5c5cf", 0.55]} />
-      <directionalLight position={[3, 4, 3]} intensity={1.55} />
-      <directionalLight position={[-3, 2, -3]} intensity={2.2} color="#e5edff" />
-      <directionalLight position={[-4, 1, 2]} intensity={0.65} />
+      <directionalLight position={[3, 4, 3]} intensity={1.3} />
+      <directionalLight position={[-3, 2, -3]} intensity={2.45} color="#e5edff" />
+      <directionalLight position={[-4, 1, 2]} intensity={0.48} />
     </>
   );
 }

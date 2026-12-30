@@ -20,6 +20,7 @@ import type { ProductConfig } from "@/lib/products/config";
 import { productConfigs } from "@/lib/products/config";
 import type { Configuration } from "@/lib/products/configuration";
 import { metalnessForPart } from "@/lib/products/material";
+import { addFinishing, fabricCoordinates, fabricTexture } from "./finishing";
 import { buildPlaceholder } from "@/components/studio/three/placeholder-models";
 import type { ModelSource } from "@/components/studio/three/use-model-source";
 import {
@@ -229,15 +230,20 @@ function GlbModelInner(props: ModelShellProps) {
   const gltf = useGltfEntry(props.product.model.glb);
   const root = useMemo(() => {
     const model = gltf.scene.clone(true);
+    const bundled = Object.values(productConfigs).some((p) => p.model.glb === props.product.model.glb);
     // The bundled cap has a constant upward normal, including along the brim.
     // Clone before repairing it so the shared loader cache stays untouched.
     model.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return;
       object.geometry = object.geometry.clone();
-      if (props.product.placeholder === "cap") object.geometry.computeVertexNormals();
+      if (!bundled) return;
+      const kind = props.product.placeholder;
+      if (kind === "cap") object.geometry.computeVertexNormals();
+      if (kind === "cap" || kind === "tee") fabricCoordinates(object.geometry, kind === "cap");
     });
+    if (bundled) addFinishing(model, props.product.placeholder);
     return model;
-  }, [gltf, props.product.placeholder]);
+  }, [gltf, props.product.placeholder, props.product.model.glb]);
   return <ModelShell {...props} root={root} owned />;
 }
 
@@ -337,7 +343,10 @@ function ModelShell({
       if (!(obj instanceof THREE.Mesh)) return;
       const part = product.parts.find((p) => p.meshNames.includes(obj.name));
       if (!part) return;
+      const textile = (product.placeholder === "cap" || product.placeholder === "tee") &&
+        Object.values(productConfigs).some((p) => p.model.glb === product.model.glb);
       const material = mats.get(part.id) ?? new THREE.MeshStandardMaterial({
+        map: textile ? fabricTexture(product.placeholder, part.id) : null,
         color: "#ffffff",
         roughness: 0.6,
         metalness: 0,
@@ -347,10 +356,13 @@ function ModelShell({
     });
     onReady?.();
     return () => {
-      mats.forEach((material) => material.dispose());
+      mats.forEach((material) => {
+        material.map?.dispose();
+        material.dispose();
+      });
       mats.clear();
     };
-  }, [root, product.parts, onReady]);
+  }, [root, product.parts, onReady, product.placeholder, product.model.glb]);
 
   useLayoutEffect(() => {
     for (const part of product.parts) {
@@ -400,14 +412,14 @@ function ModelShell({
     if (!decal || !zone || !decalUrl || !groupRef.current) return;
 
     let cancelled = false;
-    new THREE.TextureLoader().load(decalUrl, (t) => {
-      if (cancelled) return;
+    new THREE.TextureLoader().setCrossOrigin("anonymous").load(decalUrl, (t) => {
+      if (cancelled) { t.dispose(); return; }
       t.colorSpace = THREE.SRGBColorSpace;
       t.anisotropy = 4;
       const target = root.getObjectByName(
         product.parts.find((p) => p.id === zone.partId)?.meshNames[0] ?? "",
       );
-      if (!(target instanceof THREE.Mesh) || !groupRef.current) return;
+      if (!(target instanceof THREE.Mesh) || !groupRef.current) { t.dispose(); return; }
 
       const [w, h] = zone.maxSize;
       const scale = new THREE.Vector3(w * decal.scale, h * decal.scale, 1);
