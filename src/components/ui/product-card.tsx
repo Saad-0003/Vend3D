@@ -90,7 +90,7 @@ export function ProductCard({
       )}
     >
       <Link
-        href={href ?? `/products/${product.id}`}
+        href={active && swatch ? `${base}?color=${colorSlug(swatch.name)}` : base}
         className="block focus-visible:outline-offset-[-4px]"
         aria-label={product.name}
         onPointerEnter={() => prefetchModel(product.id)}
@@ -105,7 +105,7 @@ export function ProductCard({
           />
           <Image
             src={media}
-            alt={`${product.name} — ${swatch?.name ?? "default colorway"}`}
+            alt={media === product.image ? product.name : `${product.name} in ${swatch?.name}`}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
             className="object-cover transition-transform duration-300 ease-out motion-safe:group-hover/card:scale-[1.025]"

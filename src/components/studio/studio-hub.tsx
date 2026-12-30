@@ -172,7 +172,7 @@ function BlankCard({ product, index }: { product: Product; index: number }) {
         <div className="relative aspect-[1.8] sm:aspect-[4/5] w-full overflow-hidden rounded-[var(--inner-radius)] bg-[var(--surface-2)]">
           <Image
             src={product.image}
-            alt={`${product.name} in ${swatch?.name ?? "default colour"}`}
+            alt={product.name}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 25vw"
             className="object-cover transition-transform duration-300 ease-out group-hover/blank:scale-[1.04]"

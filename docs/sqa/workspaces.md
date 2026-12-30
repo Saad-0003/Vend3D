@@ -46,3 +46,7 @@ Stable cart UUIDs keep explicit edits on one line. Reject missing lines and dupl
 ## Phase 24
 
 The editor now shares the adaptive inspector. File operations, designs, layers and help have separate panels. One canvas and one set of selection controls remain mounted. Multi-object paste applies the same document limits as Duplicate. Test panel switching, shortcut scope, drag precision and export on an isolated account.
+
+## Phase 25
+
+Published products use verified settings over old browser data. Keep authored seed geometry and credit. A part selector supports independently editing finishes and colors. Product images describe the actual image until a real variant is available. Unit checks cover customized seeds and stale browser overrides.

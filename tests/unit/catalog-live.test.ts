@@ -163,11 +163,23 @@ describe("server catalog merge (Phase 4)", () => {
     expect(merged.configs["luna-glazed-mug"]).toBeUndefined();
   });
 
-  it("lets local admin records override server rows by slug", () => {
+  it("uses the verified server row when a stale admin mirror exists", () => {
     const local = readLiveCatalog(seed(base));
     const server = readServerCatalog([{ ...row, slug: base.slug, name: "Old Name" }]);
     const merged = mergeCatalogs(local, server);
-    expect(merged.products.find((p) => p.id === base.slug)?.name).toBe(base.name);
+    expect(merged.products.find((p) => p.id === base.slug)?.name).toBe("Old Name");
     expect(merged.products.some((p) => p.id === row.slug)).toBe(false);
+  });
+
+  it("retains saved mesh names, finish ranges and zones for customized seeds", () => {
+    const slug = "heavyweight-boxy-tee";
+    const merged = mergeCatalogs(readLiveCatalog(memoryStorage()), readServerCatalog([{
+      ...row, slug, zones: { customization: {
+        parts: [{ id: "body", label: "Fabric", color: "#ab1234", meshNames: ["shirt"], finishable: true, gloss: [20, 60] }],
+        decalZones: [{ id: "chest", label: "Chest", partId: "body" }], engraveEnabled: false,
+      } },
+    }]));
+    expect(merged.configs[slug]?.parts[0]).toMatchObject({ label: "Fabric", meshNames: ["shirt"], glossRange: [20, 60], finishable: true });
+    expect(merged.configs[slug]?.decal.zones[0]?.partId).toBe("body");
   });
 });

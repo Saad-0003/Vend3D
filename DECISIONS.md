@@ -2069,3 +2069,7 @@ A dedicated production server on loopback makes the public suite independent of 
 ### D-141 · Immutable artwork identity
 
 Keep the v1 transform schema compatible by adding an optional UUID. Rasterize sanitized artwork in the browser, validate bounded PNG headers server-side and upload through an authenticated same-origin endpoint so the server can check the file before storage. Use short-lived signed reads and revoke transient browser URLs. Filename matches cannot establish ownership for legacy drafts. Ask for reconnection instead. Keep private images when a design is removed because orders and duplicates can still reference them.
+
+### D-142 · Server catalog precedence
+
+A successful catalog response owns availability, published metadata and prices. Keep browser mirrors only as an offline fallback. Validate extended settings at the server boundary to avoid shipping the admin schema in the storefront. Preserve authored presets for identifier-only seed records.

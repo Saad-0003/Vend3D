@@ -4,6 +4,7 @@ import { unstable_cache } from "next/cache";
 import type { ProductCategory } from "@prisma/client";
 
 import type { ServerProduct } from "@/lib/catalog-server";
+import { adminCustomizationSchema } from "@/lib/admin/product-schema";
 import { prisma } from "@/server/db";
 
 const CATEGORY_TO_UI: Record<ProductCategory, Exclude<import("@/lib/catalog").Category, "All">> = {
@@ -25,6 +26,7 @@ export async function listServerProducts(): Promise<ServerProduct[]> {
   const rows = await readActiveProducts();
   return rows.map((row) => {
     const zones = (row.customizableZones ?? {}) as ServerProduct["zones"];
+    const settings = adminCustomizationSchema.safeParse(zones.customization);
     return {
       id: row.slug,
       slug: row.slug,
@@ -34,7 +36,7 @@ export async function listServerProducts(): Promise<ServerProduct[]> {
       priceCents: row.basePriceCents,
       image: row.previewImageUrl,
       modelUrl: row.modelUrl,
-      zones,
+      zones: { ...zones, customization: settings.success ? settings.data : undefined },
       // `unstable_cache` serialises Date values to strings on a cache hit.
       releasedAt: new Date(row.createdAt).toISOString(),
       updatedAt: new Date(row.updatedAt).toISOString(),

@@ -14,6 +14,7 @@ export type ServerProduct = {
   image: string;
   modelUrl: string;
   zones: {
+    customization?: import("@/lib/admin/product-schema").AdminCustomization;
     parts?: string[];
     decalZones?: string[];
     engraveZones?: string[];

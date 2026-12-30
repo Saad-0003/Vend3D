@@ -16,6 +16,7 @@ type StorageLike = Pick<Storage, "getItem">;
 export type LiveCatalog = {
   products: Product[];
   localOverrides?: string[];
+  configured?: string[];
   configs: Record<string, ProductConfig>;
 };
 
@@ -27,7 +28,7 @@ type LiveRecord = {
   priceCents: number;
   status: string;
   updatedAt: string;
-  parts: { id: string; label: string; color: string }[];
+  parts: { id: string; label: string; color: string; meshNames?: string[]; finishable?: boolean; gloss?: [number, number] }[];
   decalZones: { id: string; label: string; partId: string }[];
   engraveEnabled: boolean;
   modelUrl?: string;
@@ -134,7 +135,7 @@ function toProduct(record: LiveRecord, overridden: boolean): Product {
     rating: base?.rating ?? 5,
     image: record.image ?? IMAGE_BY_CATEGORY[record.category],
     releasedAt: base?.releasedAt ?? record.updatedAt,
-    colorways: record.parts.map((part) => ({ name: part.label, hex: part.color })),
+    colorways: record.parts.slice(0, 1).map((part) => ({ name: part.label, hex: part.color })),
   };
 }
 
@@ -144,11 +145,11 @@ function buildConfig(record: LiveRecord): ProductConfig {
   const parts = record.parts.map((part) => ({
     id: part.id,
     label: part.label,
-    meshNames: [part.id],
-    swatches: [{ name: `${part.label} default`, hex: part.color }],
+    meshNames: part.meshNames?.length ? part.meshNames : [part.id],
+    swatches: [{ name: part.label, hex: part.color }, ...(bundled?.parts.find((p) => p.id === part.id)?.swatches.filter((s) => s.hex !== part.color && s.name !== part.label) ?? [])],
     allowCustomColor: true,
-    finishable: false,
-    glossRange: [0, 100] as [number, number],
+    finishable: part.finishable ?? false,
+    glossRange: part.gloss ?? [0, 100] as [number, number],
   }));
   const zones = record.decalZones.map((zone) => ({
     id: zone.id,
@@ -166,6 +167,7 @@ function buildConfig(record: LiveRecord): ProductConfig {
     category: record.category,
     placeholder: bundled?.placeholder ?? (record.category === "Apparel" ? "tee" : record.category === "Headwear" ? "cap" : "mug"),
     model: {
+      credit: bundled?.model.credit,
       glb: record.modelUrl ?? bundled?.model.glb ?? "",
       scale: bundled?.model.scale ?? 1,
       cameraPresets: bundled?.model.cameraPresets ?? {
@@ -204,9 +206,9 @@ function recordFromServerRow(row: ServerProduct): LiveRecord {
     priceCents: row.priceCents,
     status: "active",
     updatedAt: row.updatedAt,
-    parts: (row.zones.parts ?? []).map((part) => ({ id: part, label: part, color: "#c6f135" })),
-    decalZones: (row.zones.decalZones ?? []).map((zone) => ({ id: zone, label: zone, partId: row.zones.parts?.[0] ?? "body" })),
-    engraveEnabled: (row.zones.engraveZones?.length ?? 0) > 0,
+    parts: row.zones.customization?.parts ?? (row.zones.parts ?? []).map((part) => ({ id: part, label: part, color: "#c6f135" })),
+    decalZones: row.zones.customization?.decalZones ?? (row.zones.decalZones ?? []).map((zone) => ({ id: zone, label: zone, partId: row.zones.parts?.[0] ?? "body" })),
+    engraveEnabled: row.zones.customization?.engraveEnabled ?? ((row.zones.engraveZones?.length ?? 0) > 0),
     modelUrl: row.modelUrl,
     image: row.image,
   };
@@ -253,7 +255,7 @@ export function readLiveCatalog(storage: StorageLike | null = browserStorage()):
 }
 
 export function readServerCatalog(rows: ServerProduct[]): LiveCatalog {
-  return collect([], rows);
+  return { ...collect([], rows), configured: rows.filter((row) => row.zones.customization).map((row) => row.slug) };
 }
 
 /** SSR/first-paint value: no browser storage yet, so the shipped catalog shows. */
@@ -261,23 +263,12 @@ export function staticCatalog(): LiveCatalog {
   return { products: staticProducts, configs: {} };
 }
 
-/** Server rows are the base; browser-local admin records still override by slug. */
-export function mergeCatalogs(local: LiveCatalog, server: LiveCatalog): LiveCatalog {
+/** A successful server read supersedes all local mirrors, including archived slugs. */
+export function mergeCatalogs(_local: LiveCatalog, server: LiveCatalog): LiveCatalog {
   const bySlug = new Map(server.products.map((product) => [product.id, product]));
   const configs = { ...server.configs };
-  // Bundled fallback products must not resurrect an archived server product.
-  const overrides = new Set(local.localOverrides);
-  for (const slug of overrides) {
-    const localProduct = local.products.find((product) => product.id === slug);
-    const config = local.configs[slug];
-    if (localProduct && config) {
-      bySlug.set(slug, localProduct);
-      configs[slug] = config;
-    } else {
-      bySlug.delete(slug);
-      delete configs[slug];
-    }
-  }
+  const overrides = new Set(server.configured);
+  void _local;
   for (const [slug, product] of bySlug) {
     const bundled = getProductConfig(slug);
     const base = staticProducts.find((item) => item.id === slug);

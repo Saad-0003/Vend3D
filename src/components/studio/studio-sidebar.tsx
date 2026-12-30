@@ -60,7 +60,9 @@ function ColourSection({
   onChange: (next: Configuration) => void;
   reduced: boolean;
 }) {
-  const part = product.parts.find((p) => p.allowCustomColor);
+  const choices = product.parts.filter((p) => p.allowCustomColor);
+  const [choice, setChoice] = useState("");
+  const part = choices.find((p) => p.id === choice) ?? choices[0];
   if (!part) return null;
   const partId = part.id;
   const current = configuration.parts[partId]?.color ?? part.swatches[0]?.hex ?? "#c6f135";
@@ -78,6 +80,11 @@ function ColourSection({
       description="Choose a swatch or drag the slider to preview a color."
       reduced={reduced}
     >
+      {choices.length > 1 && <label className="flex flex-col gap-1 text-sm">Product part
+        <select className="h-11 rounded-lg bg-[var(--surface-2)] px-2" value={part.id} onChange={(event) => setChoice(event.target.value)}>
+          {choices.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+        </select>
+      </label>}
       <ul aria-label={`${part.label} presets`} className="flex flex-wrap items-center gap-3">
         {part.swatches.map((s) => {
           const selected = current.toLowerCase() === s.hex.toLowerCase();
@@ -174,7 +181,9 @@ function FinishSection({
   onChange: (next: Configuration) => void;
   reduced: boolean;
 }) {
-  const part = product.parts.find((p) => p.finishable);
+  const choices = product.parts.filter((p) => p.finishable);
+  const [choice, setChoice] = useState("");
+  const part = choices.find((p) => p.id === choice) ?? choices[0];
   if (!part) return null;
   const current = configuration.parts[part.id];
   const gloss = current?.finish ?? part.glossRange[0];
@@ -187,6 +196,11 @@ function FinishSection({
       description={`Adjust the ${part.label.toLowerCase()} from matte to glossy.`}
       reduced={reduced}
     >
+      {choices.length > 1 && <label className="flex flex-col gap-1 text-sm">Product part
+        <select className="h-11 rounded-lg bg-[var(--surface-2)] px-2" value={part.id} onChange={(event) => setChoice(event.target.value)}>
+          {choices.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+        </select>
+      </label>}
       <FinishControl
         interactive
         label={`${part.label} finish`}
