@@ -67,11 +67,11 @@ it("keeps cart support rows and invalid versions out of the design library", asy
 it("returns the confirmed design and coordinates its owner-scoped thumbnail", async () => {
   expect(await pushSaveDesign(input)).toMatchObject({ id, thumbnail: "/preview" });
   expect(mocks.uploadThumbnail).toHaveBeenCalledWith(userId, id, input.thumbnail);
-  expect(design.update).toHaveBeenCalledWith({ where: { id }, data: { thumbnailUrl: "/preview" } });
+  expect(design.update).toHaveBeenCalledWith({ where: { id, userId }, data: { thumbnailUrl: "/preview" } });
   design.deleteMany.mockResolvedValue({ count: 1 });
   await pushDeleteDesign(id);
   expect(design.deleteMany).toHaveBeenCalledWith({ where: { id, userId } });
-  expect(mocks.removeThumbnail).toHaveBeenCalledWith(userId, id);
+  expect(mocks.removeThumbnail).not.toHaveBeenCalled();
 });
 
 it("renames and duplicates an owned, supported version", async () => {

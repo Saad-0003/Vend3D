@@ -74,7 +74,13 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
   const run = useAuthAction();
   const search = useSearchParams();
   const reduced = !!useReducedMotion();
-  const store = useMemo(() => getConfiguratorStore(product), [product]);
+  const owner = useAuthStore((s) => s.user?.id);
+  const authReady = useAuthStore((s) => s.hydrated);
+  const store = useMemo(() => getConfiguratorStore(product, owner), [product, owner]);
+  const request = `${owner ?? "guest"}:${product.slug}?${search.toString()}`;
+  const [openedKey, setOpenedKey] = useState("");
+  const previousOwner = useRef<string | undefined>(undefined);
+  const previousStore = useRef(store);
 
   const history = store((s) => s.history);
   const quantity = store((s) => s.quantity);
@@ -91,7 +97,6 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
   const modelState = useModelSource();
   const source = modelState === "checking" ? null : modelState;
   const [autoRotate, setAutoRotate] = useState(false);
-  const owner = useAuthStore((s) => s.user?.id);
   const assetId = configuration.decal?.assetId;
   const [artwork, setArtwork] = useState<{ key: string; url: string } | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -113,30 +118,38 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
   const totalCents = selectTotalCents(product, quantity);
   const dirty = isConfigurationDirty(configuration, baseline);
 
-  // Rehydrate from localStorage, then apply `?color=`, in one effect so the
-  // stored state is never overwritten by a stale default.
   useEffect(() => {
-    store.persist.rehydrate();
-    useDesignsStore.persist.rehydrate();
-    useCartStore.getState().hydrate();
-    // `?design=` restores a saved design, `?line=` restores a cart line. Either
-    // must belong to this product; anything else falls back to defaults.
-    const designId = search.get("design");
-    const lineId = search.get("line");
-    const saved = designId
-      ? useDesignsStore.getState().designs.find((d) => d.id === designId && d.slug === product.slug)
-      : undefined;
-    const line = lineId
-      ? useCartStore.getState().lines.find((l) => l.id === lineId && l.slug === product.slug)
-      : undefined;
-    const restored = (saved ?? line)?.configuration;
-    init(product, search.get("color"), restored);
-
-    const opened = restored
-      ? parseConfiguration(product, restored)
-      : defaultConfiguration(product);
-    setBaseline(applyColorParam(product, opened, search.get("color")));
-  }, [init, product, search, store]);
+    if (!authReady || openedKey === request) return;
+    let cancelled = false;
+    async function restore() {
+      const designId = search.get("design");
+      const lineId = search.get("line");
+      const color = search.get("color");
+      if (!store.getState().hydrated) await store.persist.rehydrate();
+      if (cancelled) return;
+      if (designId && owner) await useDesignsStore.getState().hydrateFromServer();
+      else if (lineId && owner) await useCartStore.getState().hydrateFromServer();
+      if (cancelled) return;
+      const design = designId && owner
+        ? useDesignsStore.getState().designs.find((d) => d.id === designId && d.slug === product.slug) : undefined;
+      const line = lineId && owner && !designId
+        ? useCartStore.getState().lines.find((l) => l.id === lineId && l.slug === product.slug) : undefined;
+      const explicit = Boolean(designId || lineId || color);
+      const guest = previousOwner.current === undefined && owner && previousStore.current !== store &&
+        previousStore.current.getState().updatedAt && previousStore.current.getState().history.present.slug === product.slug
+        ? previousStore.current.getState().history.present : undefined;
+      const restored = (design ?? line)?.configuration;
+      if ((designId || lineId) && !restored) toast.error("This saved item is unavailable. Check your account or return to the library.");
+      init(product, color, restored ?? (!designId && !lineId ? guest : undefined), explicit || !!guest);
+      if (line) setQuantity(line.qty);
+      previousOwner.current = owner;
+      previousStore.current = store;
+      setBaseline(applyColorParam(product, restored ? parseConfiguration(product, restored) : defaultConfiguration(product), color));
+      setOpenedKey(request);
+    }
+    void restore();
+    return () => { cancelled = true; };
+  }, [authReady, init, openedKey, owner, product, request, search, setQuantity, store]);
 
   useEffect(() => {
     if (!assetKey || !assetId) {
@@ -273,7 +286,7 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
     if (!open) leaveAfterSave.current = null;
   }
 
-  if (!hydrated) {
+  if (!hydrated || openedKey !== request) {
     return (
       <div role="status" aria-label="Loading studio">
         <StageWithSidebarSkeleton />

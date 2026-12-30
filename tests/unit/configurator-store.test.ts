@@ -67,3 +67,13 @@ describe("configurator store", () => {
     expect(selectTotalCents(product, 3)).toBe(product.priceCents * 3);
   });
 });
+
+it("separates owners and honors a new explicit color on the same product", () => {
+  const a = getConfiguratorStore(product, "a");
+  const b = getConfiguratorStore(product, "b");
+  a.getState().init(product, "signal", undefined, true);
+  expect(a.getState().history.present).not.toEqual(b.getState().history.present);
+  a.getState().init(product, "onyx", undefined, true);
+  expect(a.getState().history.present.parts.body?.color).not.toBe("#c6f135");
+  expect(a.getState().history.past).toEqual([]);
+});

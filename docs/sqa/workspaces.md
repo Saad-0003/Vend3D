@@ -34,3 +34,7 @@ Studio now fills the viewport. Product navigation and camera choices collapse in
 ## Phase 21
 
 Private uploads use a server-assigned UUID, scoped access and bounded PNG representation. Unit checks use a mocked bucket. Verify bucket configuration, CORS, actual owner isolation, persistence across devices and account changes against isolated storage before release. Existing name-only decals require deliberate reconnection. The private PNG preserves placement and appearance, while editable vectors stay in the browser draft.
+
+## Phase 22
+
+Explicit links reinitialize their own product, quantity and color after account hydration. Local drafts are owner scoped and sorted by edit time. A save retry reuses the initial UUID. Rename and delete require confirmation from the server. Undo cancels deletion before transmission. Retain shared thumbnails for order and duplicate references. Test two-account continuity, stale tabs and deletion against isolated fixtures.

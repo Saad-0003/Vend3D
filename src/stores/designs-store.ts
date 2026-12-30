@@ -39,9 +39,9 @@ type DesignsState = {
 type DesignsActions = {
   saveDesign: (design: Pick<SavedDesign, "name" | "slug" | "productName" | "configuration" | "thumbnail">) => SavedDesign;
   retrySave: (id: string) => Promise<void>;
-  renameDesign: (id: string, name: string) => void;
+  renameDesign: (id: string, name: string) => Promise<boolean>;
   duplicateDesign: (id: string) => SavedDesign | null;
-  removeDesign: (id: string) => SavedDesign | null;
+  removeDesign: (id: string) => Promise<SavedDesign | null>;
   restoreDesign: (design: SavedDesign) => void;
   markOrdered: (id: string) => void;
   /** Replaces server-backed rows with DB truth, keeping unsynced local drafts. */
@@ -63,14 +63,15 @@ export const useDesignsStore = create<DesignsState & DesignsActions>()(
 
       saveDesign(input) {
         const now = new Date().toISOString();
+        const requestId = crypto.randomUUID();
         const saved: SavedDesign = {
           ...input,
-          id: `d-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+          id: `d-${requestId}`,
           createdAt: now,
           updatedAt: now,
         };
         set((s) => ({ designs: [saved, ...s.designs].slice(0, MAX_DESIGNS) }));
-        void pushSaveDesign(input).then((row) => {
+        void pushSaveDesign({ ...input, requestId }).then((row) => {
           if (row) replaceWithServerRow(saved.id, row);
           else set((s) => ({ designs: s.designs.map((d) => d.id === saved.id ? { ...d, syncFailed: true } : d) }));
         });
@@ -81,21 +82,18 @@ export const useDesignsStore = create<DesignsState & DesignsActions>()(
         const item = get().designs.find((d) => d.id === id);
         if (!item?.syncFailed) return;
         const { name, slug, productName, configuration, thumbnail } = item;
-        const row = await pushSaveDesign({ name, slug, productName, configuration, thumbnail });
+        const row = await pushSaveDesign({ name, slug, productName, configuration, thumbnail, requestId: id.length === 38 ? id.slice(2) : undefined });
         if (row) replaceWithServerRow(id, row);
       },
 
-      renameDesign(id, name) {
+      async renameDesign(id, name) {
         const trimmed = name.trim().slice(0, 50);
-        if (!trimmed) return;
-        set((s) => ({
-          designs: s.designs.map((d) =>
-            d.id === id ? { ...d, name: trimmed, updatedAt: new Date().toISOString() } : d,
-          ),
-        }));
-        void pushRenameDesign(id, trimmed).then((row) => {
-          if (row) replaceWithServerRow(id, row);
-        });
+        const item = get().designs.find((d) => d.id === id);
+        if (!trimmed || !item) return false;
+        const row = await pushRenameDesign(id, trimmed);
+        if (!row || !get().designs.includes(item)) return false;
+        replaceWithServerRow(id, row);
+        return true;
       },
 
       duplicateDesign(id) {
@@ -113,14 +111,17 @@ export const useDesignsStore = create<DesignsState & DesignsActions>()(
         set((s) => ({ designs: [copy, ...s.designs].slice(0, MAX_DESIGNS) }));
         void pushDuplicateDesign(id).then((row) => {
           if (row) replaceWithServerRow(copy.id, row);
+          else set((s) => ({ designs: s.designs.map((d) => d.id === copy.id ? { ...d, syncFailed: true } : d) }));
         });
         return copy;
       },
 
-      removeDesign(id) {
+      async removeDesign(id) {
         const existing = get().designs.find((d) => d.id === id) ?? null;
+        if (!existing) return null;
+        if (!existing.syncFailed && !await pushDeleteDesign(id)) return null;
+        if (!get().designs.includes(existing)) return null;
         set((s) => ({ designs: s.designs.filter((d) => d.id !== id) }));
-        void pushDeleteDesign(id);
         return existing;
       },
 
@@ -142,7 +143,7 @@ export const useDesignsStore = create<DesignsState & DesignsActions>()(
         const snapshot = get().designs;
         const rows = await pullDesigns();
         if (!rows || snapshot !== get().designs) return;
-        const unsynced = get().designs.filter((design) => design.id.startsWith("d-"));
+        const unsynced = get().designs.filter((design) => design.id.startsWith("d-") && !rows.some((row) => row.id === design.id.slice(2)));
         set({ designs: [...rows, ...unsynced].slice(0, MAX_DESIGNS) });
       },
     }),

@@ -48,7 +48,7 @@ describe("designs store actions", () => {
     });
     expect(saved).toMatchObject(input);
     expect(useDesignsStore.getState().designs).toHaveLength(1);
-    expect(pushSaveDesign).toHaveBeenCalledWith(input);
+    expect(pushSaveDesign).toHaveBeenCalledWith({ ...input, requestId: saved!.id.slice(2) });
   });
 
   it("keeps an offline save visible until a successful retry", async () => {
@@ -66,8 +66,9 @@ describe("designs store actions", () => {
     useDesignsStore.getState().renameDesign("d-seed", "   ");
     expect(useDesignsStore.getState().designs[0]!.name).toBe("My design");
 
+    vi.mocked(pushRenameDesign).mockResolvedValueOnce({ ...seed(), name: "New name" });
     await act(async () => {
-      useDesignsStore.getState().renameDesign("d-seed", "  New name  ");
+      await useDesignsStore.getState().renameDesign("d-seed", "  New name  ");
     });
     expect(useDesignsStore.getState().designs[0]!.name).toBe("New name");
     expect(pushRenameDesign).toHaveBeenCalledWith("d-seed", "New name");
@@ -88,7 +89,8 @@ describe("designs store actions", () => {
 
   it("removes a design and marks another as ordered", async () => {
     useDesignsStore.setState({ designs: [seed(), { ...seed(), id: "d-two", name: "Second" }] });
-    const removed = useDesignsStore.getState().removeDesign("d-seed");
+    vi.mocked(pushDeleteDesign).mockResolvedValueOnce(true);
+    const removed = await useDesignsStore.getState().removeDesign("d-seed");
     await act(async () => {});
     expect(removed?.id).toBe("d-seed");
     expect(useDesignsStore.getState().designs.map((d) => d.id)).toEqual(["d-two"]);
@@ -104,4 +106,11 @@ describe("designs store actions", () => {
     useDesignsStore.getState().restoreDesign(design);
     expect(useDesignsStore.getState().designs.map((d) => d.id)).toEqual(["d-seed", "other"]);
   });
+});
+
+it("keeps a confirmed design on failed rename or delete", async () => {
+  useDesignsStore.setState({ designs: [seed()] });
+  expect(await useDesignsStore.getState().renameDesign("d-seed", "Changed")).toBe(false);
+  expect(await useDesignsStore.getState().removeDesign("d-seed")).toBeNull();
+  expect(useDesignsStore.getState().designs).toEqual([seed()]);
 });

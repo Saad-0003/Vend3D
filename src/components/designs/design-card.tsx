@@ -49,14 +49,19 @@ export function DesignCard({ design, now }: { design: SavedDesign; now: number }
   const renameDesign = useDesignsStore((s) => s.renameDesign);
   const duplicateDesign = useDesignsStore((s) => s.duplicateDesign);
   const removeDesign = useDesignsStore((s) => s.removeDesign);
-  const restoreDesign = useDesignsStore((s) => s.restoreDesign);
+  const [deleting, setDeleting] = useState(false);
   const config = useCatalogStore((state) => state.products.find((product) => product.id === design.slug));
   const palette = paletteOf(design);
   const openHref = `/products/${design.slug}?design=${design.id}`;
 
   function commitRename() {
     const next = draft.trim();
-    if (next && next !== design.name) renameDesign(design.id, next);
+    if (next && next !== design.name) void renameDesign(design.id, next).then((ok) => {
+      if (!ok) {
+        setDraft(design.name);
+        toast.error("Name wasn’t saved. Check your connection and retry.");
+      }
+    });
     else setDraft(design.name);
     setRenaming(false);
   }
@@ -75,14 +80,29 @@ export function DesignCard({ design, now }: { design: SavedDesign; now: number }
   }
 
   function confirmRemove() {
-    const removed = removeDesign(design.id);
     setConfirmDelete(false);
-    if (!removed) return;
-    toast("Design deleted", {
-      description: removed.name,
-      action: { label: "Undo", onClick: () => restoreDesign(removed) },
+    setDeleting(true);
+    const timeout = window.setTimeout(async () => {
+      if (!useDesignsStore.getState().designs.includes(design)) {
+        setDeleting(false);
+        return;
+      }
+      const removed = await removeDesign(design.id);
+      if (!removed) {
+        setDeleting(false);
+        toast.error("Couldn’t delete this design. Please retry.");
+      } else toast("Design deleted");
+    }, 6000);
+    toast("Deleting design in 6 seconds", {
+      duration: 5500, description: design.name,
+      action: { label: "Undo", onClick: () => {
+        window.clearTimeout(timeout);
+        setDeleting(false);
+      } },
     });
   }
+
+  if (deleting) return <li role="status" className="p-4">Deleting {design.name}…</li>;
 
   return (
     <li className="group/design relative flex flex-col overflow-hidden rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] [box-shadow:var(--inner-highlight)] transition-[transform,border-color] duration-300 ease-out hover:-translate-y-1 hover:border-[var(--hairline-strong)]">

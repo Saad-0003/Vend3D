@@ -20,13 +20,14 @@ import { commit, createHistory, redo, undo, type History } from "@/lib/products/
  */
 export type ConfiguratorState = {
   history: History<Configuration>;
+  updatedAt: number;
   quantity: number;
   /** Set once the URL/persisted state has been reconciled with the product config. */
   hydrated: boolean;
 };
 
 type Actions = {
-  init: (product: ProductConfig, colorParam: string | null, saved?: unknown) => void;
+  init: (product: ProductConfig, colorParam: string | null, saved?: unknown, explicit?: boolean) => void;
   update: (product: ProductConfig, next: Configuration) => void;
   setQuantity: (qty: number) => void;
   undo: () => void;
@@ -41,22 +42,23 @@ function createConfiguratorStore(slug: string, product: ProductConfig) {
     persist(
       (set, get) => ({
         history: createHistory(defaultConfiguration(product)),
+        updatedAt: 0,
         quantity: 1,
         hydrated: false,
 
-        init(p, colorParam, saved) {
-          if (get().hydrated) return;
+        init(p, colorParam, saved, explicit) {
+          if (get().hydrated && !explicit) return;
           const restored = get().history.present;
           // A saved design replaces the in-progress state; it is still reconciled
           // through the same validator, so tampered or stale JSON falls back safely.
-          const base = saved ? parseConfiguration(p, saved) : parseConfiguration(p, restored);
+          const base = saved || explicit ? parseConfiguration(p, saved ?? defaultConfiguration(p)) : parseConfiguration(p, restored);
           const withColor = applyColorParam(p, base, colorParam);
-          set({ history: createHistory(withColor), hydrated: true });
+          set({ history: createHistory(withColor), hydrated: true, quantity: 1 });
         },
 
         update(p, next) {
           const reconciled = parseConfiguration(p, next);
-          set((s) => ({ history: commit(s.history, reconciled) }));
+          set((s) => ({ updatedAt: Date.now(), history: commit(s.history, reconciled) }));
         },
 
         setQuantity(qty) {
@@ -64,15 +66,15 @@ function createConfiguratorStore(slug: string, product: ProductConfig) {
         },
 
         undo() {
-          set((s) => ({ history: undo(s.history) }));
+          set((s) => ({ updatedAt: Date.now(), history: undo(s.history) }));
         },
 
         redo() {
-          set((s) => ({ history: redo(s.history) }));
+          set((s) => ({ updatedAt: Date.now(), history: redo(s.history) }));
         },
 
         reset(p) {
-          set((s) => ({ history: commit(s.history, defaultConfiguration(p)) }));
+          set((s) => ({ updatedAt: Date.now(), history: commit(s.history, defaultConfiguration(p)) }));
         },
       }),
       {
@@ -80,18 +82,19 @@ function createConfiguratorStore(slug: string, product: ProductConfig) {
         storage: createJSONStorage(() => localStorage),
         skipHydration: true,
         // Only the present configuration persists; history and transient flags do not.
-        partialize: (s) => ({ history: { past: [], present: s.history.present, future: [] } }),
+        partialize: (s) => ({ updatedAt: s.updatedAt, history: { past: [], present: s.history.present, future: [] } }),
       },
     ),
   );
 }
 
 /** Store for a product slug. Created lazily so an unknown slug never reaches here. */
-export function getConfiguratorStore(product: ProductConfig) {
-  let store = stores.get(product.slug);
+export function getConfiguratorStore(product: ProductConfig, owner = "guest") {
+  const key = `${owner}:${product.slug}`;
+  let store = stores.get(key);
   if (!store) {
-    store = createConfiguratorStore(product.slug, product);
-    stores.set(product.slug, store);
+    store = createConfiguratorStore(key, product);
+    stores.set(key, store);
   }
   return store;
 }

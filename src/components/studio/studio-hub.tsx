@@ -11,11 +11,12 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatCents } from "@/lib/format";
 import type { Product } from "@/lib/catalog";
+import { useAuthStore } from "@/stores/auth-store";
 import { useLiveCatalog } from "@/stores/catalog-store";
 import { cn } from "@/lib/utils";
 
 /** Local draft found under `vend3d-configurator:<slug>`, read defensively. */
-type Draft = { slug: string; name: string; image: string };
+type Draft = { updatedAt: number; slug: string; name: string; image: string };
 
 const STRIP = [
   { icon: Palette, label: "Colour", caption: "Pick a hue or preset. Live on the product." },
@@ -31,11 +32,12 @@ const STRIP = [
  */
 export function StudioHub() {
   const { products } = useLiveCatalog();
+  const owner = useAuthStore((s) => s.user?.id ?? "guest");
   const [drafts, setDrafts] = useState<Draft[] | null>(null);
 
   useEffect(() => {
-    setDrafts(readDrafts(products));
-  }, [products]);
+    setDrafts(readDrafts(products, owner));
+  }, [products, owner]);
 
   const latest = drafts?.[0] ?? null;
 
@@ -78,26 +80,28 @@ export function StudioHub() {
   );
 }
 
-function readDrafts(products: Product[]): Draft[] {
+function readDrafts(products: Product[], owner: string): Draft[] {
   if (typeof window === "undefined") return [];
   const found: Draft[] = [];
+  const prefix = `vend3d-configurator:${owner}:`;
   try {
     for (let i = 0; i < window.localStorage.length; i++) {
       const key = window.localStorage.key(i);
-      if (!key?.startsWith("vend3d-configurator:")) continue;
-      const slug = key.slice("vend3d-configurator:".length);
+      if (!key?.startsWith(prefix)) continue;
+      const slug = key.slice(prefix.length);
       const product = products.find((p) => p.id === slug);
       if (!product) continue;
       const raw = window.localStorage.getItem(key);
       if (!raw) continue;
-      const parsed = JSON.parse(raw) as { state?: { history?: { present?: unknown } } };
+      const parsed = JSON.parse(raw) as { state?: { updatedAt?: number; history?: { present?: unknown } } };
       if (!parsed.state?.history?.present) continue;
-      found.push({ slug, name: product.name, image: product.image });
+      if (!parsed.state.updatedAt) continue;
+      found.push({ updatedAt: parsed.state.updatedAt, slug, name: product.name, image: product.image });
     }
   } catch {
     return [];
   }
-  return found;
+  return found.sort((a, b) => b.updatedAt - a.updatedAt);
 }
 
 function ResumeRow({ draft }: { draft: Draft }) {

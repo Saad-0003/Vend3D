@@ -23,6 +23,7 @@ export async function pullDesigns(): Promise<DesignDTO[] | null> {
 }
 
 export async function pushSaveDesign(input: {
+  requestId?: string;
   name: string;
   slug: string;
   productName: string;
@@ -58,12 +59,12 @@ export async function pushDuplicateDesign(id: string): Promise<DesignDTO | null>
   }
 }
 
-export async function pushDeleteDesign(id: string): Promise<void> {
+export async function pushDeleteDesign(id: string): Promise<boolean> {
   try {
     const { deleteDesignServer } = await import("@/server/actions/designs");
-    await deleteDesignServer(id);
+    return (await deleteDesignServer(id)).ok;
   } catch {
-    // Local removal already happened; the next pull reconciles.
+    return false;
   }
 }
 
