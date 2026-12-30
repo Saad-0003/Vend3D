@@ -205,7 +205,7 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
       thumbnail: handle.current?.capture() ?? "",
     });
     setBaseline(configuration);
-    toast("Design saved", {
+    toast("Saved locally · syncing to your account", {
       description: name,
       action: { label: "View designs", onClick: () => router.push("/designs") },
     });

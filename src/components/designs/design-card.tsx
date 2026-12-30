@@ -42,6 +42,7 @@ import { useDesignsStore, type SavedDesign } from "@/stores/designs-store";
 export function DesignCard({ design, now }: { design: SavedDesign; now: number }) {
   const router = useRouter();
   const run = useAuthAction();
+  const [retrying, setRetrying] = useState(false);
   const [renaming, setRenaming] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [draft, setDraft] = useState(design.name);
@@ -160,6 +161,20 @@ export function DesignCard({ design, now }: { design: SavedDesign; now: number }
           </DropdownMenu>
         </div>
 
+        {design.syncFailed && (
+          <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <span role="status">Saved on this device only</span>
+            <Button variant="outline" disabled={retrying} onClick={async () => {
+              setRetrying(true);
+              try {
+                await useDesignsStore.getState().retrySave(design.id);
+                if (useDesignsStore.getState().designs.some((d) => d.id === design.id)) {
+                  toast.error("Could not sync. Check your connection and retry.");
+                }
+              } finally { setRetrying(false); }
+            }}>{retrying ? "Syncing…" : "Retry sync"}</Button>
+          </div>
+        )}
         <div className="flex flex-wrap items-center gap-2">
           <span className="lux-mono rounded-full bg-[var(--surface-2)] px-3 py-1 text-[10px] tracking-[0.14em] text-[var(--muted)] uppercase ring-1 ring-[var(--hairline)]">
             {design.productName}
@@ -170,7 +185,7 @@ export function DesignCard({ design, now }: { design: SavedDesign; now: number }
         </div>
 
         <div className="flex items-center justify-between gap-3">
-          <ul aria-label="Colour palette" className="flex items-center gap-1.5">
+          <ul aria-label="Color palette" className="flex items-center gap-1.5">
             {palette.map((hex, i) => (
               <li key={`${hex}-${i}`} className="size-4 rounded-full ring-1 ring-[var(--hairline-strong)]" style={{ backgroundColor: hex }} />
             ))}

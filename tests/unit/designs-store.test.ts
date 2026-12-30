@@ -51,6 +51,16 @@ describe("designs store actions", () => {
     expect(pushSaveDesign).toHaveBeenCalledWith(input);
   });
 
+  it("keeps an offline save visible until a successful retry", async () => {
+    const store = useDesignsStore.getState();
+    const draft = store.saveDesign(input);
+    await Promise.resolve();
+    expect(useDesignsStore.getState().designs[0]?.syncFailed).toBe(true);
+    vi.mocked(pushSaveDesign).mockResolvedValueOnce({ ...seed(), id: "server" });
+    await store.retrySave(draft.id);
+    expect(useDesignsStore.getState().designs.map((d) => d.id)).toEqual(["server"]);
+  });
+
   it("rejects a blank rename but applies a valid one", async () => {
     useDesignsStore.setState({ designs: [seed()] });
     useDesignsStore.getState().renameDesign("d-seed", "   ");

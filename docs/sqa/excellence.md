@@ -35,3 +35,7 @@ Link each homepage swatch to its catalog color. Keep the general studio availabl
 ## Phase 12
 
 Group the scrolling desktop controls above a persistent price and action row. Use mobile section jumps, a compact preview and a collapsible color code field. Physical keyboard overlap still needs device testing.
+
+## Phase 13
+
+Keep copied artwork within the active editor, expose selection state and support Escape. Label local saves and retry failed design uploads from the library.

@@ -59,7 +59,7 @@ type Props = {
 };
 
 const HISTORY_LIMIT = 60;
-let clipboard: DesignNode | null = null;
+
 
 function initialDocument(product: ProductConfig, zoneId: string): DesignDocument {
   const zone = product.decal.zones.find((z) => z.id === zoneId) ?? product.decal.zones[0];
@@ -80,6 +80,7 @@ export function SvgEditor({ product, zoneId, onClose, onApply, onPreview, onDirt
   const [history, setHistory] = useState<History>({ past: [], future: [] });
   const [baseline, setBaseline] = useState(() => JSON.stringify(initial.current));
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const clipboard = useRef<DesignNode | null>(null);
   const [tool, setTool] = useState<EditorTool>("select");
   const [viewport, setViewport] = useState<Viewport>({ scale: 1, x: 48, y: 40 });
   const [snap, setSnap] = useState(true);
@@ -188,6 +189,14 @@ export function SvgEditor({ product, zoneId, onClose, onApply, onPreview, onDirt
 
   function onCanvasKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
     if (event.defaultPrevented || event.target !== event.currentTarget) return;
+    if (event.key === "Escape" && (selectedIds.length || tool !== "select")) {
+      event.preventDefault();
+      event.stopPropagation();
+      setSelectedIds([]);
+      setTool("select");
+      setSpaceHeld(false);
+      return;
+    }
     const modifier = event.ctrlKey || event.metaKey;
     if (modifier && event.key.toLowerCase() === "z") {
       event.preventDefault();
@@ -206,13 +215,14 @@ export function SvgEditor({ product, zoneId, onClose, onApply, onPreview, onDirt
       return;
     }
     if (modifier && event.key.toLowerCase() === "c") {
-      clipboard = selectedIds.map((id) => findNode(doc, id)).find((node): node is DesignNode => !!node) ?? null;
+      event.preventDefault();
+      clipboard.current = selectedIds.map((id) => findNode(doc, id)).find((node): node is DesignNode => !!node) ?? null;
       return;
     }
-    if (modifier && event.key.toLowerCase() === "v" && clipboard) {
+    if (modifier && event.key.toLowerCase() === "v" && clipboard.current) {
       event.preventDefault();
       try {
-        const copy = cloneNode(clipboard);
+        const copy = cloneNode(clipboard.current);
         commit({ ...doc, nodes: [...doc.nodes, { ...copy, x: copy.x + 24, y: copy.y + 24 }] });
         setSelectedIds([copy.id]);
       } catch (error) { setNotice(String(error)); }
@@ -466,12 +476,15 @@ export function SvgEditor({ product, zoneId, onClose, onApply, onPreview, onDirt
         {warnings.map((warning) => <span key={warning} role="status">{warning}</span>)}
         {notice ? <span role="alert" className="text-[var(--destructive)]">{notice}</span> : null}
         {storageError ? <span role="alert" className="text-[var(--destructive)]">{storageError}</span> : null}
+        <span role="status" className="text-sm text-[var(--ivory)]">
+          {selectedIds.length ? `${selectedIds.length} selected` : `Tool · ${tool}`}
+        </span>
         <details className="ml-auto max-w-lg text-sm">
-          <summary className="cursor-pointer py-2">Canvas shortcuts</summary>
+          <summary className="cursor-pointer py-3 underline underline-offset-4">Canvas shortcuts</summary>
           <p id="canvas-keys" className="pb-2 leading-relaxed">
             Focus the canvas. Use Ctrl or Command with Z to undo, Shift+Z to redo,
             D to duplicate, G to group, C to copy and V to paste. Use arrows to move,
-            Shift+arrows for larger steps, Delete to remove and Space to pan.
+            Shift+arrows for larger steps, Delete to remove, Space to pan and Escape to deselect.
           </p>
         </details>
       </footer>

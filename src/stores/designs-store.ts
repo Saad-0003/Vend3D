@@ -29,6 +29,7 @@ export type SavedDesign = {
   updatedAt: string;
   /** Set when a cart line for this design was checked out. Drafts have none. */
   orderedAt?: string;
+  syncFailed?: boolean;
 };
 
 type DesignsState = {
@@ -37,6 +38,7 @@ type DesignsState = {
 
 type DesignsActions = {
   saveDesign: (design: Pick<SavedDesign, "name" | "slug" | "productName" | "configuration" | "thumbnail">) => SavedDesign;
+  retrySave: (id: string) => Promise<void>;
   renameDesign: (id: string, name: string) => void;
   duplicateDesign: (id: string) => SavedDesign | null;
   removeDesign: (id: string) => SavedDesign | null;
@@ -70,8 +72,17 @@ export const useDesignsStore = create<DesignsState & DesignsActions>()(
         set((s) => ({ designs: [saved, ...s.designs].slice(0, MAX_DESIGNS) }));
         void pushSaveDesign(input).then((row) => {
           if (row) replaceWithServerRow(saved.id, row);
+          else set((s) => ({ designs: s.designs.map((d) => d.id === saved.id ? { ...d, syncFailed: true } : d) }));
         });
         return saved;
+      },
+
+      async retrySave(id) {
+        const item = get().designs.find((d) => d.id === id);
+        if (!item?.syncFailed) return;
+        const { name, slug, productName, configuration, thumbnail } = item;
+        const row = await pushSaveDesign({ name, slug, productName, configuration, thumbnail });
+        if (row) replaceWithServerRow(id, row);
       },
 
       renameDesign(id, name) {
