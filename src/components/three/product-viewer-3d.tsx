@@ -3,6 +3,7 @@
 import {
   Suspense,
   useEffect,
+  useRef,
   useState,
   type ComponentProps,
   type HTMLAttributes,
@@ -89,13 +90,31 @@ export default function ProductViewer3D({
 }: ProductViewer3DProps) {
   const reduced = !!useReducedMotion();
   const webgl = useViewerWebGL();
+  const viewport = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(true);
+  useEffect(() => {
+    const element = viewport.current;
+    if (!element || !webgl || typeof IntersectionObserver === "undefined") return;
+    let inView = true;
+    const update = () => setVisible(inView && !document.hidden);
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = !!entry?.isIntersecting;
+      update();
+    });
+    observer.observe(element);
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, [webgl]);
 
   if (webgl === null) return <>{skeleton}</>;
   if (webgl === false) return <>{fallback}</>;
 
   return (
-    <div className={className} {...wrapperProps}>
-      <Canvas dpr={VIEWER_DPR} camera={camera} gl={gl} onCreated={onCreated} frameloop={frameloop}>
+    <div ref={viewport} className={className} {...wrapperProps}>
+      <Canvas dpr={VIEWER_DPR} camera={camera} gl={gl} onCreated={onCreated} frameloop={visible ? frameloop : "never"}>
         <Suspense fallback={null}>{children}</Suspense>
         {controls ? (
           <OrbitControls

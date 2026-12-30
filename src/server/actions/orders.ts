@@ -68,8 +68,10 @@ export async function placeOrderServer(input: unknown): Promise<OrderResult> {
   const outcome = await prisma.$transaction(async (tx) => {
     const cart = await tx.cartItem.findMany({
       where: { userId },
+      take: 51,
       include: { product: true, design: true },
     });
+    if (cart.length > 50) return { created: null, excludedCount: 0, changed: true };
     const priced = priceOrderLines(
       cart.map((line) => ({
         productId: line.productId,

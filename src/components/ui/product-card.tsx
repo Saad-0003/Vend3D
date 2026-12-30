@@ -6,6 +6,7 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { canWarmModels } from "@/lib/studio/model-preload";
 import { getProductConfig } from "@/lib/products/config";
 
 /** EASE from `components/home/motion.ts`. */
@@ -21,9 +22,11 @@ const prefetchedModels = new Set<string>();
 
 function prefetchModel(productId: string) {
   const path = getProductConfig(productId)?.model.glb;
-  if (!path || prefetchedModels.has(path)) return;
+  if (!path || !canWarmModels() || prefetchedModels.has(path)) return;
   prefetchedModels.add(path);
-  void fetch(path).catch(() => {});
+  void fetch(path).then((response) => {
+    if (!response.ok) prefetchedModels.delete(path);
+  }).catch(() => prefetchedModels.delete(path));
 }
 
 export type ProductCardProduct = {
@@ -94,7 +97,8 @@ export function ProductCard({
         href={active && swatch ? `${base}?color=${colorSlug(swatch.name)}` : base}
         className="block focus-visible:outline-offset-[-4px]"
         aria-label={product.name}
-        onPointerEnter={() => prefetchModel(product.id)}
+        onFocus={() => prefetchModel(product.id)}
+        onPointerEnter={(event) => { if (event.pointerType === "mouse") prefetchModel(product.id); }}
       >
         <div className="relative aspect-[1.8] sm:aspect-[4/5] w-full overflow-hidden bg-[var(--surface-2)]">
           <div

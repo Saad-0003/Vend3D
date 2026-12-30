@@ -17,7 +17,7 @@ const CATEGORY_TO_UI: Record<ProductCategory, Exclude<import("@/lib/catalog").Ca
 
 /** Public catalog read — no auth required, tagged for admin-driven revalidation. */
 const readActiveProducts = unstable_cache(
-  () => prisma.product.findMany({ where: { active: true }, orderBy: { createdAt: "asc" } }),
+  () => prisma.product.findMany({ where: { active: true }, orderBy: { createdAt: "asc" }, take: 500 }),
   ["catalog-active-products"],
   { tags: ["products"], revalidate: 300 },
 );

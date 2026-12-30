@@ -78,3 +78,7 @@ Remove the illustrative review count, identify sample stories, explain touch and
 ## Phase 32
 
 Respect reduced motion on studio card tilt and product entry, keep touch and hover previews independent, and enlarge engraving and placement targets. Input method composition retains Escape priority over the inspector. Confirm actual device and assistive technology behavior separately.
+
+## Phase 33
+
+Pause rendering when the viewer is offscreen or the document is hidden. Respect the existing data saver and connection policy for card prefetch. Bounded checkout reads detect oversized carts and the latest catalog request wins after refresh. Recheck route bundle sizes and physically profile memory on mobile.

@@ -24,11 +24,13 @@ type CatalogState = LiveCatalog & {
 };
 
 const initial = staticCatalog();
+let catalogRequest = 0;
 
 export const useCatalogStore = create<CatalogState>((set) => ({
   ...initial,
   hydrated: false,
   hydrate: async () => {
+    const request = ++catalogRequest;
     const local = readLiveCatalog();
     let merged = local;
     try {
@@ -39,7 +41,7 @@ export const useCatalogStore = create<CatalogState>((set) => ({
     } catch {
       // No DB on this network: the browser-local catalog stays usable (D-107).
     }
-    set({ ...merged, hydrated: true });
+    if (request === catalogRequest) set({ ...merged, hydrated: true });
   },
 }));
 
