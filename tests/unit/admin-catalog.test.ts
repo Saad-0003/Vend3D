@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   baseAdminProducts,
@@ -22,6 +22,7 @@ import {
   storefrontCategory,
   type AdminProduct,
 } from "@/lib/admin/product-schema";
+import { pushAdminProductCreate, pushAdminProductStatus } from "@/lib/backend-sync";
 import { products } from "@/lib/catalog";
 
 /**
@@ -424,5 +425,39 @@ describe("baseAdminProducts / toPreviewConfig", () => {
     expect(config.parts[0]?.swatches[0]?.hex).toBe("#111111");
     expect(config.engrave.enabled).toBe(true);
     expect(config.decal.enabled).toBe(false);
+  });
+});
+
+vi.mock("@/lib/backend-sync", () => ({
+  pullAdminProducts: async () => [],
+  pushAdminProductCreate: vi.fn(),
+  pushAdminProductStatus: vi.fn(),
+}));
+
+describe("confirmed admin writes", () => {
+  it("leaves a rejected creation out of the browser storefront", async () => {
+    const storage = memoryStorage();
+    const catalog = createLocalCatalogAdminService({ storage, remote: true });
+    vi.mocked(pushAdminProductCreate).mockResolvedValueOnce({ ok: false, error: "Slug taken" });
+    expect(await catalog.createProduct(draft())).toEqual({ ok: false, error: "Slug taken" });
+    expect(storage.raw(ADMIN_PRODUCTS_STORAGE_KEY)).toBeNull();
+  });
+
+  it("keeps the original status after a failed archive", async () => {
+    const catalog = createLocalCatalogAdminService({ storage: memoryStorage(), remote: true });
+    const source = baseAdminProducts()[0]!;
+    vi.mocked(pushAdminProductStatus).mockResolvedValueOnce({ ok: false, error: "Try again" });
+    expect((await catalog.setProductStatus(source.id, "archived")).ok).toBe(false);
+    expect((await catalog.getProduct(source.id))?.status).toBe(source.status);
+  });
+
+  it("does not ask for a duplicate submission if caching a confirmed change fails", async () => {
+    const storage = memoryStorage();
+    const catalog = createLocalCatalogAdminService({ storage, remote: true });
+    vi.mocked(pushAdminProductCreate).mockImplementationOnce(async () => {
+      storage.blockWrites();
+      return { ok: true, product: baseAdminProducts()[0]! };
+    });
+    expect(await catalog.createProduct(draft())).toMatchObject({ ok: true, cacheWarning: expect.any(String) });
   });
 });

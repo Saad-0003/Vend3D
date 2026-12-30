@@ -5,16 +5,21 @@ type GuideProps = {
   eyebrow: string;
   title: string;
   intro: string;
-  topics: [id: string, heading: string, description: string][];
+  topics: [id: string, heading: string, description: string, action?: { href: string; label: string }][];
   faq?: [question: string, answer: string][];
   policy?: boolean;
 };
 
 export function DemoGuide({ eyebrow, title, intro, topics, faq, policy }: GuideProps) {
-  const sections: InfoSection[] = topics.map(([id, heading, description]) => ({
+  const sections: InfoSection[] = topics.map(([id, heading, description, action]) => ({
     id,
     title: heading,
-    blocks: [{ kind: "prose", body: <p>{description}</p> }],
+    blocks: [{ kind: "prose", body: (
+      <>
+        <p>{description}</p>
+        {action && <InfoLink href={action.href}>{action.label}</InfoLink>}
+      </>
+    ) }],
   }));
   if (faq) {
     sections.push({

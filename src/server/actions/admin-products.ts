@@ -40,10 +40,13 @@ function toAdminProduct(row: {
   updatedAt: Date;
 }): AdminProduct {
   const zones = (row.customizableZones ?? {}) as {
+    draft?: boolean;
+    customization?: unknown;
     parts?: string[];
     decalZones?: string[];
     engraveZones?: string[];
   };
+  const customization = adminCustomizationSchema.safeParse(zones.customization);
   const category = ({ SHIRT: "Apparel", MUG: "Drinkware", CAP: "Headwear", BOTTLE: "Bottle", OTHER: "Apparel" } as const)[row.category];
   return {
     id: row.slug,
@@ -52,7 +55,7 @@ function toAdminProduct(row: {
     description: row.description,
     category,
     priceCents: row.basePriceCents,
-    status: row.active ? "active" : "archived",
+    status: row.active ? "active" : zones.draft === true ? "draft" : "archived",
     updatedAt: row.updatedAt.toISOString(),
     parts: (zones.parts ?? []).map((part) => ({
       id: part,
@@ -68,6 +71,7 @@ function toAdminProduct(row: {
       partId: zones.parts?.[0] ?? `part-${index + 1}`,
     })),
     engraveEnabled: (zones.engraveZones?.length ?? 0) > 0,
+    ...(customization.success ? customization.data : {}),
     fallbackImage: row.previewImageUrl,
     cardImage: row.previewImageUrl.startsWith("data:")
       ? { name: "card", sizeBytes: 0, dataUrl: row.previewImageUrl }
@@ -80,6 +84,8 @@ function toAdminProduct(row: {
 
 function zonesFor(draft: z.infer<typeof draftSchema>): Prisma.InputJsonValue {
   return {
+    draft: draft.status === "draft",
+    customization: adminCustomizationSchema.parse(draft),
     parts: draft.parts.map((part) => part.id),
     decalZones: draft.decalZones.map((zone) => zone.id),
     engraveZones: draft.engraveEnabled ? draft.parts.map((part) => part.id) : [],
@@ -89,12 +95,14 @@ function zonesFor(draft: z.infer<typeof draftSchema>): Prisma.InputJsonValue {
 
 async function assetsFor(userId: string, slug: string, draft: z.infer<typeof draftSchema>) {
   const modelUrl = draft.model?.dataUrl
-    ? (await uploadModel(userId, slug, draft.model.dataUrl)) ?? draft.fallbackImage ?? ""
-    : draft.fallbackImage ?? "";
+    ? (await uploadModel(userId, slug, draft.model.dataUrl)) ?? ""
+    : "";
   const imageUrl = draft.cardImage?.dataUrl
-    ? (await uploadThumbnail(userId, `admin-${slug}`, draft.cardImage.dataUrl)) ??
-      draft.fallbackImage ?? ""
+    ? (await uploadThumbnail(userId, `admin-${slug}`, draft.cardImage.dataUrl)) ?? ""
     : draft.fallbackImage ?? "";
+  if ((draft.model && !modelUrl) || (draft.cardImage && !imageUrl)) {
+    return null;
+  }
   return { modelUrl, imageUrl };
 }
 
@@ -104,7 +112,7 @@ export async function listAdminProductsServer(): Promise<AdminProduct[]> {
   } catch {
     return [];
   }
-  const rows = await prisma.product.findMany({ orderBy: { createdAt: "asc" } });
+  const rows = await prisma.product.findMany({ orderBy: { createdAt: "asc" }, take: 500 });
   return rows.map(toAdminProduct);
 }
 
@@ -123,6 +131,7 @@ export async function createAdminProductServer(input: unknown): Promise<AdminPro
   const existing = await prisma.product.findUnique({ where: { slug: parsed.data.slug } });
   if (existing) return { ok: false, error: "That slug is already in use." };
   const assets = await assetsFor(userId, parsed.data.slug, parsed.data);
+  if (!assets) return { ok: false, error: "Upload failed. Check your files and try again." };
   const cents = dollarsToCents(parsed.data.price);
   if (!cents.ok) return { ok: false, error: cents.error };
   const row = await prisma.product.create({
@@ -160,6 +169,7 @@ export async function updateAdminProductServer(slug: string, input: unknown): Pr
   const current = await prisma.product.findUnique({ where: { slug }, select: { category: true } });
   if (!current) return { ok: false, error: "That product no longer exists." };
   const assets = await assetsFor(userId, slug, parsed.data);
+  if (!assets) return { ok: false, error: "Upload failed. Check your files and try again." };
   const row = await prisma.product.update({
     where: { slug },
     data: {
@@ -178,7 +188,9 @@ export async function updateAdminProductServer(slug: string, input: unknown): Pr
 }
 
 export async function setProductStatusServer(slug: string, status: AdminProductStatus): Promise<AdminProductResult> {
-  if (!z.string().min(1).safeParse(slug).success) return { ok: false, error: "Invalid product." };
+  if (!z.string().min(1).safeParse(slug).success || !z.enum(["draft", "active", "archived"]).safeParse(status).success) {
+    return { ok: false, error: "Invalid product or status." };
+  }
   let userId: string;
   try {
     userId = (await requireAdmin()).id;
@@ -188,9 +200,15 @@ export async function setProductStatusServer(slug: string, status: AdminProductS
   if (!(await allow(`admin:${userId}`, LIMITS.adminMutation.max, LIMITS.adminMutation.window))) {
     return { ok: false, error: "Too many admin changes. Try again in a minute." };
   }
+  const current = await prisma.product.findUnique({ where: { slug }, select: { customizableZones: true } });
+  if (!current) return { ok: false, error: "That product no longer exists." };
+  const zones = current.customizableZones;
+  if (!zones || Array.isArray(zones) || typeof zones !== "object") {
+    return { ok: false, error: "Check the product customization settings before changing status." };
+  }
   const row = await prisma.product.update({
     where: { slug },
-    data: { active: status === "active" },
+    data: { active: status === "active", customizableZones: { ...zones, draft: status === "draft" } },
   });
   revalidateTag("products");
   return { ok: true, product: toAdminProduct(row) };

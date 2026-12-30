@@ -19,7 +19,7 @@ export default function Page() {
         [
           "what-we-handle",
           "Your account and designs",
-          "Supabase handles sign-in. Saved designs, uploaded artwork, cart items and orders can be linked to your account on the server. An order includes the shipping details you enter.",
+          "Supabase handles sign-in. Saved designs, uploaded artwork, cart items and orders can be linked to your account on the server. Orders include shipping details. Addresses you save in your profile stay in your account. Profile photos have a public URL, so choose an image you are comfortable sharing.",
         ],
         [
           "how-we-use-it",

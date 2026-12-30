@@ -19,16 +19,25 @@ export default function Page() {
           "preview",
           "The model will not load",
           "Check your connection and retry the preview. If your browser cannot show 3D content, try another device with WebGL support.",
+          { href: "/studio", label: "Open the studio" },
         ],
         [
           "designs",
           "A saved design is missing",
           "Check which account you signed in with and reopen Designs. For an unsaved draft, return to the original browser and product before clearing any site data.",
+          { href: "/designs", label: "Check saved designs" },
+        ],
+        [
+          "cart",
+          "Checkout is waiting for my cart",
+          "Reconnect and choose Retry sync in your cart. Review the items and total before placing the order again.",
+          { href: "/cart", label: "Review my cart" },
         ],
         [
           "orders",
           "I lost my confirmation",
           "Open Orders from your account and check the latest order number before trying checkout again. Demo orders do not generate a payment or shipment.",
+          { href: "/orders", label: "Find an order" },
         ],
       ]}
     />

@@ -48,7 +48,7 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { pullAdminProducts } from "@/lib/backend-sync";
 import { selectAdminProducts } from "@/lib/admin/catalog-ops";
-import { catalogAdminService } from "@/lib/admin/catalog-service";
+import { catalogAdminService, type CatalogWriteResult } from "@/lib/admin/catalog-service";
 import {
   ADMIN_CATEGORY_VALUES,
   type AdminCategory,
@@ -141,14 +141,14 @@ function ProductsContent({
       <PageHeader
         eyebrow="Back office"
         title="Products."
-        intro="Everything the storefront can sell, plus the drafts this browser is still shaping."
+        intro="Manage live products, review drafts and restore archived items."
       />
 
       <p
         data-testid="admin-products-banner"
         className="rounded-lg border border-[var(--hairline)] bg-[var(--surface-1)] px-4 py-3 text-sm leading-relaxed text-[var(--muted)]"
       >
-        Changes save in this browser first. Product creation and edits also attempt to sync in the background.
+        Changes need a server connection. Duplicates start as drafts so you can review them before publishing.
       </p>
 
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -246,8 +246,8 @@ function ProductsContent({
         )
       ) : (
         <div className="overflow-hidden rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] [box-shadow:var(--inner-highlight)]">
-          <Table aria-label="Products" className="min-w-[42rem]">
-            <TableHeader>
+          <Table aria-label="Products" className="max-md:[&_tr]:grid max-md:[&_tr]:grid-cols-[minmax(0,1fr)_auto] max-md:[&_td]:whitespace-normal max-md:[&_td]:px-3 max-md:[&_td:first-child]:col-span-2 max-md:[&_td:last-child]:col-span-2 max-md:[&_td:last-child]:pb-4 md:min-w-[42rem]">
+            <TableHeader className="max-md:sr-only">
               <TableRow className="hover:bg-transparent">
                 <TableHead className="lux-mono pl-5 text-[12px] tracking-[0.14em] text-[var(--muted)] uppercase">
                   Product
@@ -306,11 +306,15 @@ function ProductRow({ product, reload }: { product: AdminProduct; reload: () => 
 
   const thumb = product.cardImage?.dataUrl ?? product.fallbackImage ?? null;
 
-  function act(run: () => Promise<unknown>, success: string) {
+  function act(run: () => Promise<CatalogWriteResult>, success: string) {
     setBusy(true);
     run()
-      .then(() => {
-        toast(success);
+      .then((result) => {
+        if (!result.ok) {
+          toast.error(result.error);
+          return;
+        }
+        toast(result.cacheWarning ?? success);
         reload();
       })
       .catch((error: unknown) => {
@@ -326,7 +330,7 @@ function ProductRow({ product, reload }: { product: AdminProduct; reload: () => 
     );
 
   return (
-    <TableRow data-testid="admin-product-row" data-product-id={product.id} className="group">
+    <TableRow data-testid="admin-product-row" aria-busy={busy} data-product-id={product.id} className="group">
       <TableCell className="pl-5">
         <div className="flex items-center gap-3">
           <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-[var(--inner-radius)] border border-[var(--hairline)] bg-[var(--surface-2)]">
@@ -341,12 +345,12 @@ function ProductRow({ product, reload }: { product: AdminProduct; reload: () => 
             <Link
               href={`/admin/products/${product.id}`}
               title={product.name}
-              className="max-w-[14rem] truncate text-[14px] text-[var(--ivory)] underline-offset-4 group-hover:text-[var(--lime)] group-hover:underline"
+              className="max-w-full truncate md:max-w-[14rem] text-[14px] text-[var(--ivory)] underline-offset-4 group-hover:text-[var(--lime)] group-hover:underline"
             >
               {product.name}
             </Link>
             <span
-              className="lux-mono max-w-[14rem] truncate text-[11px] text-[var(--faint)]"
+              className="lux-mono max-w-full truncate md:max-w-[14rem] text-[11px] text-[var(--faint)]"
               title={product.slug}
             >
               /{product.slug}
@@ -371,12 +375,12 @@ function ProductRow({ product, reload }: { product: AdminProduct; reload: () => 
         {formatOrderDate(product.updatedAt)}
       </TableCell>
       <TableCell className="pr-5">
-        <div className="flex items-center justify-end gap-1">
+        <div className="flex flex-wrap items-center justify-end gap-1">
           <Button
             asChild
             variant="ghost"
             size="sm"
-            className="h-8 rounded-full px-2.5 text-[12px] text-[var(--ivory)] hover:bg-[var(--surface-2)]"
+            className="h-11 rounded-full px-2.5 lg:h-9 text-[12px] text-[var(--ivory)] hover:bg-[var(--surface-2)]"
           >
             <Link href={`/admin/products/${product.id}`} aria-label={`Edit ${product.name}`}>
               <Pencil className="size-3.5" strokeWidth={1.5} aria-hidden />
@@ -393,7 +397,7 @@ function ProductRow({ product, reload }: { product: AdminProduct; reload: () => 
                 `Duplicated "${product.name}"`,
               )
             }
-            className="h-8 rounded-full px-2.5 text-[12px] text-[var(--ivory)] hover:bg-[var(--surface-2)]"
+            className="h-11 rounded-full px-2.5 lg:h-9 text-[12px] text-[var(--ivory)] hover:bg-[var(--surface-2)]"
           >
             <Copy className="size-3.5" strokeWidth={1.5} aria-hidden />
             Duplicate
@@ -409,7 +413,7 @@ function ProductRow({ product, reload }: { product: AdminProduct; reload: () => 
                   `Restored "${product.name}"`,
                 )
               }
-              className="h-8 rounded-full px-2.5 text-[12px] text-[var(--muted)] hover:bg-[var(--surface-2)]"
+              className="h-11 rounded-full px-2.5 lg:h-9 text-[12px] text-[var(--muted)] hover:bg-[var(--surface-2)]"
             >
               <ArchiveRestore className="size-3.5" strokeWidth={1.5} aria-hidden />
               Restore
@@ -421,7 +425,7 @@ function ProductRow({ product, reload }: { product: AdminProduct; reload: () => 
               disabled={busy}
               data-testid="admin-archive-button"
               onClick={() => setConfirming(true)}
-              className="h-8 rounded-full px-2.5 text-[12px] text-[var(--muted)] hover:bg-[var(--surface-2)]"
+              className="h-11 rounded-full px-2.5 lg:h-9 text-[12px] text-[var(--muted)] hover:bg-[var(--surface-2)]"
             >
               <Archive className="size-3.5" strokeWidth={1.5} aria-hidden />
               Archive

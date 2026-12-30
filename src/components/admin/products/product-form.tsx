@@ -327,10 +327,10 @@ export function ProductForm({ mode, productId }: { mode: "create" | "edit"; prod
           ? await catalogAdminService.createProduct(draft)
           : await catalogAdminService.updateProduct(productId!, draft);
       if (!result.ok) {
-        toast(result.error);
+        toast.error(result.error);
         return false;
       }
-      toast(mode === "create" ? "Product created" : "Changes saved");
+      toast(result.cacheWarning ?? (mode === "create" ? "Product created" : "Changes saved"));
       router.push("/admin/products");
       return true;
     } catch (error) {
@@ -527,12 +527,13 @@ export function ProductForm({ mode, productId }: { mode: "create" | "edit"; prod
             hint={
               mode === "create" && !slugLocked
                 ? "Auto-built from the name; locks once you edit it."
-                : "Lowercase letters, numbers, dashes."
+                : mode === "edit" ? "The product link stays the same." : "Lowercase letters, numbers, dashes."
             }
           >
             <Input
               id="f-slug"
               data-testid="admin-product-slug"
+              readOnly={mode === "edit"}
               aria-invalid={!!slugError}
               aria-describedby={slugError ? "f-slug-error" : undefined}
               className="h-11 bg-[var(--surface-2)] font-mono text-[13px]"
@@ -968,8 +969,9 @@ export function ProductForm({ mode, productId }: { mode: "create" | "edit"; prod
       </Section>
 
       {/* ------------------------------------------------ sticky bar */}
-      <div className="sticky bottom-5 z-20 flex flex-wrap items-center gap-4 rounded-full border border-[var(--hairline)] bg-[color-mix(in_srgb,var(--surface-1)_88%,transparent)] px-5 py-3 [box-shadow:var(--inner-highlight)] backdrop-blur">
+      <div className="sticky bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 flex flex-wrap items-center gap-2 rounded-[var(--card-radius)] sm:gap-4 border border-[var(--hairline)] bg-[color-mix(in_srgb,var(--surface-1)_88%,transparent)] px-3 py-3 [box-shadow:var(--inner-highlight)] backdrop-blur sm:px-5">
         <span
+          role="status"
           data-testid="admin-product-dirty-state"
           className="lux-mono flex items-center gap-2 text-[11px] tracking-[0.14em] text-[var(--muted)] uppercase"
         >
@@ -982,7 +984,7 @@ export function ProductForm({ mode, productId }: { mode: "create" | "edit"; prod
             "All changes saved"
           )}
         </span>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex flex-wrap items-center gap-2">
           <Button
             type="button"
             variant="ghost"

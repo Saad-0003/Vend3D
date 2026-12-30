@@ -1,4 +1,4 @@
-import type { CatalogProductDraft } from "@/lib/admin/catalog-service";
+import type { CatalogProductDraft, CatalogWriteResult } from "@/lib/admin/catalog-service";
 import type { AdminProduct } from "@/lib/admin/product-schema";
 import { centsToDollars } from "@/lib/admin/product-schema";
 import type { AdminProductStatus } from "@/lib/admin/product-schema";
@@ -137,29 +137,29 @@ export async function pullAdminProducts(): Promise<AdminProduct[] | null> {
   }
 }
 
-export async function pushAdminProductCreate(draft: CatalogProductDraft): Promise<void> {
+export async function pushAdminProductCreate(draft: CatalogProductDraft): Promise<CatalogWriteResult> {
   try {
     const { createAdminProductServer } = await import("@/server/actions/admin-products");
-    await createAdminProductServer(toServerDraft(draft));
+    return await createAdminProductServer(toServerDraft(draft));
   } catch {
-    // The local admin list already shows the row; the next catalog pull reconciles.
+    return { ok: false, error: "Could not confirm this change. Check the product list before retrying." };
   }
 }
 
-export async function pushAdminProductUpdate(id: string, draft: CatalogProductDraft): Promise<void> {
+export async function pushAdminProductUpdate(id: string, draft: CatalogProductDraft): Promise<CatalogWriteResult> {
   try {
     const { updateAdminProductServer } = await import("@/server/actions/admin-products");
-    await updateAdminProductServer(id, toServerDraft(draft));
+    return await updateAdminProductServer(id, toServerDraft(draft));
   } catch {
-    // Same local-first behaviour as create.
+    return { ok: false, error: "Could not confirm this change. Check the product list before retrying." };
   }
 }
 
-export async function pushAdminProductStatus(id: string, status: AdminProductStatus): Promise<void> {
+export async function pushAdminProductStatus(id: string, status: AdminProductStatus): Promise<CatalogWriteResult> {
   try {
     const { setProductStatusServer } = await import("@/server/actions/admin-products");
-    await setProductStatusServer(id, status);
+    return await setProductStatusServer(id, status);
   } catch {
-    // Local status change already applied.
+    return { ok: false, error: "Could not confirm this change. Check the product list before retrying." };
   }
 }

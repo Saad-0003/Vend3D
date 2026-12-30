@@ -43,3 +43,7 @@ Keep copied artwork within the active editor, expose selection state and support
 ## Phase 14
 
 Surface failed cart synchronization on both cart and checkout, support retry, keep quantities and subtotals live and offer owner-scoped removal undo. Block early reorder before catalog hydration. Focus the checkout error after a failed submission.
+
+## Phase 15
+
+Wait for confirmed admin changes, retain editable forms on failure and show a separate cache warning after a successful write. Keep product actions visible in narrow rows. Add direct help links and explain address and avatar visibility.

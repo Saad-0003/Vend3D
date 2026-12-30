@@ -2057,3 +2057,7 @@ Replace optimistic placement and the simulated delay with a server result. Refus
 ### D-138 · Account persistence and guest previews
 
 Reuse the local profile implementation with authenticated avatar storage and a public URL notice. Keep guest preview edits local until protected actions. Separate saved shipping details from orders using a bounded, versioned address book and owner-only server actions. The first address is the default. Require a deliberate autofill click to avoid replacing typed details. Migration is staged for a separate database rollout. Unavailable OAuth is hidden and email recovery remains a preview.
+
+### D-139 · Confirm product administration
+
+Local-first writes could show a published product after a server rejection. Confirm each mutation before updating the browser mirror and keep the isolated in-memory service for tests. Keep draft state and validated editor settings alongside existing zone IDs in product JSON so reopening a draft preserves its controls. The active flag still governs storefront visibility.

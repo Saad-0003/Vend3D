@@ -1,4 +1,4 @@
-import { pushAdminProductCreate, pushAdminProductUpdate } from "@/lib/backend-sync";
+import { pullAdminProducts, pushAdminProductCreate, pushAdminProductUpdate, pushAdminProductStatus } from "@/lib/backend-sync";
 import { ADMIN_PRODUCTS_STORAGE_KEY, notifyCatalogChanged } from "@/lib/catalog-live";
 import type { Product } from "@/lib/catalog";
 import { listProducts } from "@/lib/catalog";
@@ -10,19 +10,7 @@ import {
 } from "@/lib/admin/catalog-ops";
 import { adminProductRecordSchema, type AdminProduct, type AdminProductStatus } from "@/lib/admin/product-schema";
 
-/**
- * The catalog read/write seam for the admin product screens (plan.md Phase
- * 1B U5). One interface, localStorage implementation — the same swap contract
- * as `AdminService` (D-094) and `AuthService` (D-051): the browser-local body
- * stores overrides and admin-created records; edits to the four static
- * catalog products merge over `baseAdminProducts()`, so "Edit" always starts
- * from the truth the storefront actually shows.
- *
- * The storefront is untouched by design (U5): Phase 4's Prisma-backed
- * implementation replaces this file's internals, and Phase 10's server admin
- * keeps every screen.
- */
-
+// The admin screens confirm writes before updating the browser catalog.
 export { ADMIN_PRODUCTS_STORAGE_KEY };
 
 /** Minimal Storage surface — the same shape every admin/auth service takes. */
@@ -31,7 +19,7 @@ export type CatalogAdminStorage = { getItem(key: string): string | null; setItem
 export type CatalogProductDraft = Omit<AdminProduct, "id" | "updatedAt">;
 
 export type CatalogWriteResult =
-  | { ok: true; product: AdminProduct }
+  | { ok: true; product: AdminProduct; cacheWarning?: string }
   | { ok: false; error: string };
 
 export interface CatalogAdminService {
@@ -47,6 +35,7 @@ export interface CatalogAdminService {
 }
 
 export type LocalCatalogAdminServiceInput = {
+  remote?: boolean;
   storage?: CatalogAdminStorage | null;
   /** Defaults to the static catalog; Phase 4's query is a drop-in. */
   readCatalog?: () => Promise<Product[]> | Product[];
@@ -105,6 +94,33 @@ export function createLocalCatalogAdminService(
 ): CatalogAdminService {
   const readCatalog = input.readCatalog ?? listProducts;
 
+  async function findProduct(id: string, records: AdminProduct[]) {
+    const local = storedOrBase(records, id);
+    if (!input.remote) return local;
+    const remote = (await pullAdminProducts())?.find((product) => product.id === id);
+    if (!remote || !local) return remote ?? local;
+    return { ...remote, model: remote.model ?? local.model, cardImage: remote.cardImage ?? local.cardImage };
+  }
+
+  async function save(storage: CatalogAdminStorage, product: AdminProduct, operation: "create" | "update" | "status") {
+    if (input.remote) {
+      const result = operation === "create"
+        ? await pushAdminProductCreate(product)
+        : operation === "status"
+          ? await pushAdminProductStatus(product.id, product.status)
+          : await pushAdminProductUpdate(product.id, product);
+      if (!result.ok) return result;
+    }
+    try {
+      const others = readRecords(storage).filter((record) => record.id !== product.id);
+      writeRecords(storage, [...others, product]);
+      return { ok: true as const, product };
+    } catch (error) {
+      if (!input.remote) throw error;
+      return { ok: true as const, product, cacheWarning: "Saved on the server. Reload to refresh this browser." };
+    }
+  }
+
   return {
     async listProducts() {
       const catalog = await readCatalog();
@@ -120,7 +136,7 @@ export function createLocalCatalogAdminService(
 
     async getProduct(id) {
       const storage = input.storage === undefined ? defaultStorage() : input.storage;
-      return storedOrBase(readRecords(storage), id) ?? null;
+      return (await findProduct(id, readRecords(storage))) ?? null;
     },
 
     async createProduct(draft) {
@@ -136,9 +152,7 @@ export function createLocalCatalogAdminService(
           slug: id,
           updatedAt: new Date().toISOString(),
         };
-        writeRecords(storage, [...records.filter((r) => r.id !== id), product]);
-        void pushAdminProductCreate(draft);
-        return { ok: true, product };
+        return await save(storage, product, "create");
       } catch (error) {
         return { ok: false, error: toWriteError(error) };
       }
@@ -148,7 +162,7 @@ export function createLocalCatalogAdminService(
       try {
         const storage = requireBrowserStorage(input);
         const records = readRecords(storage);
-        const current = storedOrBase(records, id);
+        const current = await findProduct(id, records);
         if (!current) return { ok: false, error: `Product "${id}" no longer exists. Reload the list.` };
         const next: AdminProduct = {
           ...current,
@@ -157,10 +171,7 @@ export function createLocalCatalogAdminService(
           id: current.id,
           updatedAt: new Date().toISOString(),
         };
-        const others = records.filter((r) => r.id !== id);
-        writeRecords(storage, [...others, next]);
-        void pushAdminProductUpdate(id, next as CatalogProductDraft);
-        return { ok: true, product: next };
+        return await save(storage, next, "update");
       } catch (error) {
         return { ok: false, error: toWriteError(error) };
       }
@@ -170,7 +181,7 @@ export function createLocalCatalogAdminService(
       try {
         const storage = requireBrowserStorage(input);
         const records = readRecords(storage);
-        const source = storedOrBase(records, id);
+        const source = await findProduct(id, records);
         if (!source) return { ok: false, error: `Product "${id}" no longer exists. Reload the list.` };
 
         const idCandidates = [...records.map((r) => r.id), ...(await readCatalog()).map((p) => p.id)];
@@ -181,18 +192,24 @@ export function createLocalCatalogAdminService(
           slug: newId,
           name: `${source.name} copy`.slice(0, 60),
           // An archive is not something to re-tweak blind: the copy reopens as a draft.
-          status: source.status === "archived" ? "draft" : source.status,
+          status: input.remote || source.status === "archived" ? "draft" : source.status,
           updatedAt: new Date(Date.parse(source.updatedAt) + 1).toISOString(),
         };
-        writeRecords(storage, [...records, copy]);
-        return { ok: true, product: copy };
+        return await save(storage, copy, "create");
       } catch (error) {
         return { ok: false, error: toWriteError(error) };
       }
     },
 
     async setProductStatus(id, status) {
-      return this.updateProduct(id, { status });
+      try {
+        const storage = requireBrowserStorage(input);
+        const current = await findProduct(id, readRecords(storage));
+        if (!current) return { ok: false, error: "Product unavailable. Reload the list." };
+        return await save(storage, { ...current, status, updatedAt: new Date().toISOString() }, "status");
+      } catch (error) {
+        return { ok: false, error: toWriteError(error) };
+      }
     },
   };
 }
@@ -230,7 +247,7 @@ function defaultStorage(): CatalogAdminStorage | null {
  * otherwise the seeded defaults in `adminPartsFromConfig` are applied at form
  * level (see `product-form.tsx`).
  */
-export const catalogAdminService = createLocalCatalogAdminService();
+export const catalogAdminService = createLocalCatalogAdminService({ remote: true });
 
 /* Re-exports so the screens only ever touch one admin seam module. */
 export { adminPartsFromConfig, adminDecalZonesFromConfig };
