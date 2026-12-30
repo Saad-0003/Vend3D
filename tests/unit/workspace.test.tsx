@@ -24,3 +24,15 @@ it("keeps a single canvas and preserves field edits across panels and dismissal"
   expect(view.container.querySelector("canvas")).toBe(canvas);
   media.mockRestore();
 });
+
+it("keeps an inspector open when Escape belongs to an input method", () => {
+  render(<Workspace header="Studio" tools={[
+    { id: "text", label: "Lettering", icon: Pen, content: <input aria-label="Inscription" /> },
+  ]}><canvas /></Workspace>);
+  fireEvent.click(screen.getByRole("button", { name: "Lettering" }));
+  const input = screen.getByRole("textbox", { name: "Inscription" });
+  fireEvent.keyDown(input, { key: "Escape", isComposing: true });
+  expect(input).toBeVisible();
+  fireEvent.keyDown(input, { key: "Escape" });
+  expect(input).not.toBeVisible();
+});

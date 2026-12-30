@@ -238,7 +238,7 @@ function NumberSlider({
             onKeyDown={(event) => {
               if (event.key === "Enter") settle();
             }}
-            className="lux-mono lux-tabular h-9 w-20 rounded-full bg-[var(--surface-2)] px-3 text-right text-[12px] text-[var(--ivory)] ring-1 ring-[var(--hairline)]"
+            className="lux-mono lux-tabular h-11 w-20 rounded-full bg-[var(--surface-2)] px-3 text-right text-[12px] text-[var(--ivory)] ring-1 ring-[var(--hairline)]"
           />
           {suffix ? (
             <span aria-hidden className="lux-mono w-3 text-[11px] text-[var(--muted)]">

@@ -43,7 +43,7 @@ export function Workspace({ header, children, tools, footer, defaultTool }: {
     <div className={styles.shell} data-workspace data-open={!!active}
       onKeyDown={(event) => {
         if (event.key === "Escape" && active && !event.defaultPrevented &&
-          event.currentTarget.contains(event.target as Node)) {
+          !event.nativeEvent.isComposing && event.currentTarget.contains(event.target as Node)) {
           event.preventDefault();
           close();
         }

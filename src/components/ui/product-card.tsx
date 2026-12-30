@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getProductConfig } from "@/lib/products/config";
@@ -68,6 +68,7 @@ export function ProductCard({
   // Hovering a swatch re-tints the card wash and swaps the media when the
   // catalog ships a per-colourway variant. Pointer-out falls back to the first
   // (default) colourway, matching the landing page's original behaviour.
+  const reduced = !!useReducedMotion();
   const [active, setActive] = useState(0);
   const base = href ?? `/products/${product.id}`;
   const swatch = product.colorways[active];
@@ -75,12 +76,12 @@ export function ProductCard({
 
   return (
     <motion.li
-      layout
-      initial={{ opacity: 0.85, y: 6 }}
+      layout={!reduced}
+      initial={reduced ? false : { opacity: 0.85, y: 6 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-15% 0px -15% 0px" }}
-      transition={{ duration: 0.22, ease: EASE, delay: (index % 4) * 0.04 }}
-      exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.25 } }}
+      transition={{ duration: reduced ? 0 : 0.22, ease: EASE, delay: reduced ? 0 : (index % 4) * 0.04 }}
+      exit={{ opacity: 0, scale: reduced ? 1 : 0.97, transition: { duration: reduced ? 0 : 0.25 } }}
       className={cn(
         // `flex flex-col` + `flex-1` on the meta block keeps every card the same
         // height regardless of how far the product name wraps, so no card can

@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatCents } from "@/lib/format";
 import type { Product } from "@/lib/catalog";
+import { useReducedMotion } from "framer-motion";
 import { useAuthStore } from "@/stores/auth-store";
 import { useLiveCatalog } from "@/stores/catalog-store";
 import { cn } from "@/lib/utils";
@@ -134,6 +135,7 @@ function ResumeRow({ draft }: { draft: Draft }) {
 
 function BlankCard({ product, index }: { product: Product; index: number }) {
   const [active, setActive] = useState(0);
+  const reduced = useReducedMotion();
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const swatch = product.colorways[active] ?? product.colorways[0];
   const glow = swatch?.hex ?? "#c6f135";
@@ -148,10 +150,10 @@ function BlankCard({ product, index }: { product: Product; index: number }) {
 
   return (
     <li
-      onMouseMove={onMove}
+      onMouseMove={reduced ? undefined : onMove}
       onMouseLeave={() => setTilt({ x: 0, y: 0 })}
       style={{
-        transform: `perspective(900px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
+        transform: reduced ? undefined : `perspective(900px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
         animationDelay: `${index * 60}ms`,
       }}
       className="group/blank relative flex flex-col overflow-hidden rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] p-4 transition-[transform,border-color] duration-300 ease-out [box-shadow:var(--inner-highlight)] hover:border-[var(--hairline-strong)]"

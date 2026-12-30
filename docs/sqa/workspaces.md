@@ -74,3 +74,7 @@ The product list waits for the server response, with explicit connection errors.
 ## Phase 31
 
 Remove the illustrative review count, identify sample stories, explain touch and keyboard finish previews, and distinguish private artwork from potentially public thumbnails. Align callouts with the existing support typography and neutral border.
+
+## Phase 32
+
+Respect reduced motion on studio card tilt and product entry, keep touch and hover previews independent, and enlarge engraving and placement targets. Input method composition retains Escape priority over the inspector. Confirm actual device and assistive technology behavior separately.

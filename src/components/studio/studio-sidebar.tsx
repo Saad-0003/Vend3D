@@ -317,7 +317,7 @@ function EngraveSection({
                       aria-pressed={selected}
                       onClick={() => onChange({ ...configuration, engrave: { ...engrave, color: swatch.hex.toUpperCase() } })}
                       className={cn(
-                        "flex size-9 items-center justify-center rounded-full transition-shadow duration-150",
+                        "flex size-11 items-center justify-center rounded-full transition-shadow duration-150",
                         selected
                           ? "ring-2 ring-[var(--lime)] ring-offset-2 ring-offset-[var(--surface-1)]"
                           : "ring-1 ring-[var(--hairline-strong)]",
@@ -352,7 +352,7 @@ function EngraveSection({
               onChange={(e) =>
                 onChange({ ...configuration, engrave: { ...engrave, sizePct: Number(e.target.value) } })
               }
-              className="h-2.5 w-full cursor-pointer touch-none appearance-none rounded-full accent-[var(--lime)]"
+              className="h-11 w-full cursor-pointer touch-none accent-[var(--lime)]"
             />
           </div>
         </>

@@ -33,7 +33,7 @@ export function FinishSphere({
       type="button"
       aria-pressed={showingGloss}
       onClick={() => setPinned((value) => !value)}
-      onPointerEnter={() => setHovered(true)}
+      onPointerEnter={(event) => setHovered(event.pointerType === "mouse")}
       onPointerLeave={() => setHovered(false)}
       className={cn("group/sphere flex items-center gap-3 rounded-full", className)}
     >
