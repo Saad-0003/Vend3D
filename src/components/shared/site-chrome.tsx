@@ -25,7 +25,7 @@ export function SiteChrome({ children }: { children?: ReactNode }) {
 
   return (
     <>
-      {isAdmin ? null : <SiteHeader />}
+      {isAdmin || pathname?.startsWith("/products/") ? null : <SiteHeader />}
       {children}
       {isAdmin || isAuthLanding ? null : <SiteFooter />}
     </>

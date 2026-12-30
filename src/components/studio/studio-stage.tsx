@@ -42,13 +42,9 @@ const ProductCanvas = dynamic(() => import("@/components/studio/three/product-ca
 
 const PRESETS = Object.keys(CAMERA_PRESET_LABELS) as CameraPresetKey[];
 
-/**
- * The left column: a pinned rounded stage card holding the 3D canvas, the
- * "Drag to rotate" pill, the preset chips and the floating glass toolbar.
- * On mobile it is the sticky top block under the navbar.
- */
 export function StudioStage({
   product,
+  image,
   configuration,
   source,
   decalUrl,
@@ -63,6 +59,7 @@ export function StudioStage({
   onInteract,
   handle,
 }: {
+  image?: string;
   product: ProductConfig;
   configuration: Configuration;
   source: Exclude<ModelSource, "checking"> | null;
@@ -78,6 +75,8 @@ export function StudioStage({
   onInteract: () => void;
   handle: MutableRefObject<CanvasHandle | null>;
 }) {
+  const [showTools, setShowTools] = useState(false);
+  const [available, setAvailable] = useState(true);
   const placeholder = source === "placeholder";
   const stageRef = useRef<HTMLElement>(null);
 
@@ -135,7 +134,7 @@ export function StudioStage({
       ref={stageRef}
       aria-label={`${product.name} stage`}
       style={fullscreen ? { height: "100dvh" } : undefined}
-      className="group/stage relative w-full overflow-hidden rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] [box-shadow:var(--inner-highlight)] data-[fullscreen=true]:rounded-none max-lg:sticky max-lg:top-[68px] max-lg:z-10 max-lg:h-[clamp(200px,35svh,380px)] max-lg:[@media(max-height:520px)]:static lg:sticky lg:top-[84px] lg:h-[max(450px,calc(100svh-132px))] lg:min-w-0 lg:flex-1"
+      className="studio-stage relative size-full overflow-hidden bg-[var(--surface-1)]"
       data-fullscreen={fullscreen ? "true" : undefined}
     >
       <div
@@ -143,10 +142,12 @@ export function StudioStage({
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,#797980,#36363c_56%,#202025_78%)]"
       />
 
-      <div className="absolute inset-0 max-lg:bottom-[68px]">
+      <div className="absolute inset-0">
         <Suspense fallback={<Skeleton className="size-full rounded-none" />}>
           {source !== null ? (
             <ProductCanvas
+              image={image}
+              onAvailability={setAvailable}
               product={product}
               configuration={configuration}
               source={source}
@@ -161,40 +162,19 @@ export function StudioStage({
         </Suspense>
       </div>
 
-      <div className="pointer-events-none absolute inset-x-4 top-4 flex items-start justify-between gap-3">
-        {placeholder ? (
-          <span className="lux-mono rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-[11px] tracking-[0.16em] text-[var(--ivory)] uppercase ring-1 ring-[var(--hairline-strong)]">
-            Placeholder model
-          </span>
-        ) : (
-          <span />
-        )}
-        <span className="lux-mono hidden rounded-full bg-[var(--surface-2)] px-3 py-1.5 text-[11px] tracking-[0.14em] text-[var(--ivory)] uppercase ring-1 ring-[var(--hairline-strong)] lg:inline-flex">
-          Drag to rotate
-        </span>
-      </div>
-
-      <div
-        role="group"
-        aria-label="Camera presets"
-        className="absolute top-1/2 left-4 hidden -translate-y-1/2 flex-col gap-2 lg:flex"
-      >
-        {PRESETS.map((key) => (
-          <PresetChip key={key} presetKey={key} onSelect={() => handle.current?.preset(key)} />
-        ))}
-      </div>
-
+      {placeholder && <span className="absolute left-3 top-14 bg-[var(--surface-2)] p-1 text-xs">Sample model</span>}
+      {available &&
       <select
-        className="absolute left-2 top-2 h-11 max-w-28 rounded-full bg-[var(--surface-1)] px-3 text-sm text-white lg:hidden"
+        className="absolute left-2 top-2 h-11 max-w-28 rounded-full bg-[var(--surface-1)] px-3 text-sm text-white"
         aria-label="Camera view"
         value=""
         onChange={(event) => handle.current?.preset(event.target.value as CameraPresetKey)}
       >
         <option value="" disabled>View</option>
         {PRESETS.map((key) => <option key={key} value={key}>{CAMERA_PRESET_LABELS[key]}</option>)}
-      </select>
+      </select>}
       <div role="group" aria-label="Edit history"
-        className="absolute right-2 top-2 flex rounded-full bg-[var(--surface-1)]/95 lg:top-16">
+        className="absolute right-2 top-2 flex rounded-full bg-[var(--surface-1)]/95">
           <ToolButton label="Undo" disabled={!canUndo} onClick={onUndo}>
             <Undo2 className="size-4" strokeWidth={1.5} />
           </ToolButton>
@@ -203,15 +183,21 @@ export function StudioStage({
           </ToolButton>
       </div>
 
-      <div className="absolute inset-x-0 bottom-2 flex flex-col items-center gap-1 px-2 lg:bottom-4 lg:gap-2">
+      <button type="button" aria-expanded={showTools} aria-controls="camera-tools"
+        onClick={() => setShowTools(!showTools)}
+        className="studio-tools-trigger absolute right-2 bottom-2 min-h-11 rounded-full bg-[var(--surface-1)] px-4 text-sm">
+        {showTools ? "Close" : "Tools"}
+      </button>
+      <div className="pointer-events-none absolute inset-x-0 bottom-2 flex flex-col items-center gap-1 px-2 lg:bottom-4 lg:gap-2">
         <div
-          role="toolbar"
-          aria-label="Viewer controls"
-          className="flex max-w-full items-center gap-1 overflow-x-auto rounded-full bg-[var(--surface-2)]/80 p-1 ring-1 ring-[var(--hairline-strong)] backdrop-blur-xl"
+          role="group"
+          id="camera-tools" data-expanded={showTools} aria-label="Viewer controls"
+          className="pointer-events-auto flex max-w-full items-center gap-1 overflow-x-auto rounded-full bg-[var(--surface-2)]/80 p-1 ring-1 ring-[var(--hairline-strong)] backdrop-blur-xl"
         >
           <ToolButton label="Reset" onClick={handleReset}>
             <RotateCcw className="size-4" strokeWidth={1.5} />
           </ToolButton>
+          {available && <>
           {!reduced && <ToolButton
             label={autoRotate ? "Pause auto-rotate" : "Start auto-rotate"}
             pressed={autoRotate}
@@ -255,16 +241,17 @@ export function StudioStage({
               )}
             </ToolButton>
           ) : null}
+          </>}
         </div>
-        <p className="hidden text-sm text-[var(--muted)] lg:block">
+        {available && <p className="hidden text-sm text-white lg:block">
           Drag to rotate · Scroll to zoom
-        </p>
+        </p>}
         {product.model.credit ? (
           <a
             href={product.model.credit.url}
             target="_blank"
             rel="noreferrer"
-            className="text-xs text-white/85 underline-offset-2 hover:underline"
+            className="studio-credit pointer-events-auto text-xs text-white/85 underline-offset-2 hover:underline"
           >
             {product.model.credit.label}
           </a>
@@ -295,18 +282,6 @@ export function StudioStage({
         </AlertDialogContent>
       </AlertDialog>
     </section>
-  );
-}
-
-function PresetChip({ presetKey, onSelect }: { presetKey: CameraPresetKey; onSelect: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onSelect}
-      className="lux-mono min-h-11 rounded-full bg-[var(--surface-2)]/80 px-3 text-[11px] tracking-[0.14em] text-[var(--muted)] uppercase ring-1 ring-[var(--hairline)] transition-colors duration-300 hover:text-[var(--ivory)] hover:ring-[var(--hairline-strong)]"
-    >
-      {CAMERA_PRESET_LABELS[presetKey]}
-    </button>
   );
 }
 

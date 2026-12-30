@@ -83,17 +83,15 @@ export function ShopPageSkeleton() {
  */
 export function StageWithSidebarSkeleton({ className }: { className?: string }) {
   return (
-    <div className={cn("flex flex-col gap-12 lg:gap-16", className)}>
-      <Skeleton className="h-4 w-64 rounded-full" />
-      <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-8">
-        {/* Mobile stage is `max-lg:h-[clamp(200px,35svh,380px)]` in studio-stage (not a 4:5 box):
-            matching it here keeps the sidebar from jumping when the route lands. */}
-        <Skeleton className="h-[clamp(200px,35svh,380px)] w-full rounded-[var(--card-radius)] lg:h-[max(450px,calc(100svh-132px))] lg:flex-1" />
-        <div className="flex w-full flex-col gap-4 lg:h-[max(450px,calc(100svh-132px))] lg:w-[40%] lg:min-w-[386px] lg:max-w-[480px] lg:shrink-0">
-          <Skeleton className="h-64 w-full rounded-[var(--card-radius)]" />
-          <Skeleton className="h-64 w-full rounded-[var(--card-radius)]" />
-          <Skeleton className="h-32 w-full rounded-[var(--card-radius)]" />
+    <div className={cn("flex flex-col gap-8", className)}>
+      <div className="flex h-dvh flex-col gap-1" data-workspace-loading>
+        <Skeleton className="h-12 lg:h-14" />
+        <div className="flex min-h-0 flex-1 flex-col gap-1 landscape:flex-row lg:flex-row">
+          <Skeleton className="order-2 h-14 landscape:order-first landscape:h-full landscape:w-[68px] lg:order-first lg:h-full lg:w-[68px]" />
+          <Skeleton className="flex-1" />
+          <Skeleton className="hidden w-[clamp(19rem,28vw,25rem)] lg:[@media(min-height:580px)]:block" />
         </div>
+        <Skeleton className="h-14 lg:h-16" />
       </div>
       <Skeleton className="h-32 w-full rounded-[var(--card-radius)]" />
       <Skeleton className="h-40 w-full rounded-[var(--card-radius)]" />
@@ -152,7 +150,7 @@ export function StudioHubPageSkeleton() {
  */
 export function StudioProductPageSkeleton() {
   return (
-    <div className="mx-auto w-full max-w-[1280px] px-4 py-6 sm:px-6 lg:px-12">
+    <div className="w-full">
       <div role="status" aria-label="Loading studio">
         <StageWithSidebarSkeleton />
       </div>

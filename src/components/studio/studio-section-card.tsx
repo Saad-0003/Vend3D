@@ -34,7 +34,7 @@ export function SectionCard({
       animate={{ opacity: 1 }}
       transition={{ duration: reduced ? 0 : 0.2 }}
       className={cn(
-        "flex shrink-0 scroll-mt-[calc(68px+clamp(200px,35svh,380px))] flex-col gap-3 px-3 py-5 lg:scroll-mt-0 lg:px-6",
+        "flex shrink-0 flex-col gap-3 px-3 py-3 lg:px-5 lg:py-5",
         className,
       )}
     >

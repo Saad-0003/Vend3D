@@ -17,7 +17,7 @@ for (const [width, height] of [[320, 568], [812, 375], [768, 1024], [1440, 900]]
     await page.evaluate(() => document.fonts.ready);
     const purchase = page.locator("#studio-purchase");
     const add = purchase.getByRole("button", { name: "Add to cart" });
-    if (height <= 520) await add.scrollIntoViewIfNeeded();
+
     await expect(add).toBeInViewport({ ratio: 0.99 });
     await expect(purchase.getByRole("button", { name: "Save design" })).toBeInViewport({ ratio: 0.99 });
     const increase = purchase.getByRole("button", { name: "Increase quantity" });
@@ -25,6 +25,11 @@ for (const [width, height] of [[320, 568], [812, 375], [768, 1024], [1440, 900]]
     await page.keyboard.press("Enter");
     await expect(purchase).toContainText("$72.00");
     await expect(increase).toBeFocused();
+    const color = page.getByRole("group", { name: "Editing tools" }).getByRole("button", { name: "Color" });
+    if (await color.getAttribute("aria-expanded") !== "true") await color.click();
+    await expect(page.getByRole("button", { name: "Done", exact: true })).toBeInViewport();
+    await page.keyboard.press("Escape");
+    await expect(color).toBeFocused();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth))
       .toBeLessThanOrEqual(1);
   });
@@ -59,7 +64,8 @@ test("measure the studio viewport and purchase reach across rotations", async ({
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth))
       .toBeLessThanOrEqual(1);
     measurements.push({ width, height, bounds, viewport, purchase: await add.boundingBox() });
-    await add.scrollIntoViewIfNeeded();
+    expect(bounds!.height / height).toBeGreaterThanOrEqual(0.60);
+    expect(bounds!.width / width).toBeGreaterThanOrEqual(0.62);
     await expect(add).toBeInViewport({ ratio: 0.99 });
   }
   await testInfo.attach("studio-layout", {

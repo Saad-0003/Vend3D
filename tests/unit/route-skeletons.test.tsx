@@ -92,19 +92,11 @@ describe("route skeletons", () => {
     const { container } = render(<StudioProductPageSkeleton />);
     expect(container.querySelectorAll('[role="status"]')).toHaveLength(1);
 
-    const stage = container.querySelector(".lg\\:flex-1");
-    expect(stage).not.toBeNull();
-    expect(classesOf(stage)).toContain("lg:h-[max(450px,calc(100svh-132px))]");
-    // On mobile the real stage is `max-lg:h-[clamp(200px,35svh,380px)]`, so the placeholder has to
-    // reserve that height instead of a 4:5 media box: switching from the route
-    // skeleton to the studio must not move the panel below it.
-    expect(classesOf(stage)).toContain("h-[clamp(200px,35svh,380px)]");
-    expect(classesOf(stage)).not.toContain("aspect-[4/5]");
-
-    const sidebar = stage?.nextElementSibling;
-    expect(sidebar?.classList.contains("lg:w-[40%]")).toBe(true);
-    expect(sidebar?.classList.contains("lg:min-w-[386px]")).toBe(true);
-    expect(sidebar?.classList.contains("lg:max-w-[480px]")).toBe(true);
+    const workspace = container.querySelector("[data-workspace-loading]");
+    expect(classesOf(workspace)).toContain("h-dvh");
+    expect(workspace?.querySelector(".flex-1")).toBeTruthy();
+    expect(workspace?.querySelector('[class*="landscape:flex-row"]')).toBeTruthy();
+    expect(workspace?.querySelector('[class*="28vw"]')).toBeTruthy();
 
     // Four suggestion cards, as the studio's "you may also like" rail shows.
     const rail = container.querySelector('ul[aria-label="Loading suggestions"]');
@@ -115,7 +107,7 @@ describe("route skeletons", () => {
     const { container } = render(<StageWithSidebarSkeleton />);
     // Used by the studio screen while its store hydrates, so no status wrapper.
     expect(container.querySelectorAll('[role="status"]')).toHaveLength(0);
-    expect(container.querySelector(".lg\\:flex-1")).not.toBeNull();
+    expect(container.querySelector("[data-workspace-loading]")).not.toBeNull();
   });
 
   it("no skeleton uses a spinner", () => {

@@ -443,24 +443,6 @@
   }
 }
 
-/* Keep the edited field clear of the pinned model and purchase bar. */
-@media (max-width: 1023px) {
-  .studio-scroll :focus-visible {
-    scroll-margin-block: clamp(200px, 35svh, 380px) 9rem;
-  }
-  .studio-scroll [data-section] {
-    scroll-margin-top: clamp(200px, 35svh, 380px);
-  }
-  body:has(.studio-scroll :is(input, textarea):focus) #studio-purchase {
-    position: static;
-  }
-}
-@media (max-height: 520px) and (max-width: 1023px) {
-  #studio-purchase {
-    position: static;
-  }
-}
-
 /* Faint 64px editorial grid with a radial mask fade (hero backdrop). */
 .home-lux .lux-grid-bg {
   background-image: linear-gradient(to right, var(--hairline) 1px, transparent 1px),
@@ -827,14 +809,11 @@ main:has(.home-lux) + footer {
   [aria-pressed="true"], [aria-selected="true"] { outline: 2px solid SelectedItem; }
 }
 
-@media (max-width: 1023px) {
-  .lux:has(.studio-scroll :is(input, textarea):focus) #studio-purchase {
-    position: static;
-  }
-}
-
-@media (max-width: 1023px) and (max-height: 520px) {
-  .studio-scroll :is([data-section], :focus-visible) {
-    scroll-margin-top: 0;
-  }
+.studio-stage { container-type: size; }
+.studio-tools-trigger { display: none; }
+@container (max-height: 380px) {
+  .studio-tools-trigger { display: block; }
+  #camera-tools { margin-bottom: 44px; background: var(--surface-1); }
+  #camera-tools[data-expanded="false"] { display: none; }
+  .studio-credit { margin-right: auto; max-width: calc(100% - 80px); }
 }

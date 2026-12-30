@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Gauge, Palette, Type } from "lucide-react";
+import { Gauge, Palette, Type, ImagePlus, SlidersHorizontal } from "lucide-react";
 
 import { DecalPanel, OptionsPanel } from "@/components/studio/studio-customization";
 import { EngraveControl } from "@/components/studio/controls/engrave-control";
 import { FinishControl } from "@/components/studio/controls/finish-control";
 import { HueColorControl, hueColor } from "@/components/studio/controls/hue-color-control";
 import { SectionCard } from "@/components/studio/studio-section-card";
-import { sectionsFor, sectionAnchor } from "@/components/studio/section-types";
+import { sectionsFor } from "@/components/studio/section-types";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -18,12 +18,9 @@ import { ENGRAVE_COLORS } from "@/lib/products/config";
 import { clampFinish, hexToHue, isHex, type Configuration } from "@/lib/products/configuration";
 import { cn } from "@/lib/utils";
 
-/**
- * The customization panel beside the stage: every option section the product
- * supports, stacked in one scrolling column whose height matches the stage.
- * Purchase controls live in the footer bar below the two columns.
- */
-export function StudioSidebar({
+import type { WorkspaceTool } from "@/components/ui/workspace";
+
+export function studioTools({
   product,
   configuration,
   onChange,
@@ -38,65 +35,16 @@ export function StudioSidebar({
   onDecalChange: () => void;
   reduced: boolean;
 }) {
-  // Details renders below the purchase bar, not inside this panel.
-  const sections = sectionsFor(product).filter((id) => id !== "details");
-
-  return (
-    <aside className="flex min-h-0 w-full min-w-0 flex-col lg:flex-1">
-      <nav aria-label="Editing tools" className="flex gap-4 overflow-x-auto border-b border-[var(--hairline)] px-3 lg:hidden">
-        {sections.map((id) => (
-          <a className="inline-flex min-h-11 shrink-0 items-center text-sm hover:text-[var(--lime)]"
-            key={id} href={`#${sectionAnchor(id)}`}>
-            {{ colour: "Color", finish: "Finish", engrave: "Text", decal: "Artwork", options: "Options", details: "Details" }[id]}
-          </a>
-        ))}
-      </nav>
-      <div className="studio-scroll flex min-h-0 flex-1 flex-col divide-y divide-white/10 lg:overflow-y-auto lg:overscroll-contain [scrollbar-width:thin]">
-        {sections.includes("colour") ? (
-          <ColourSection
-            product={product}
-            configuration={configuration}
-            onChange={onChange}
-            reduced={reduced}
-          />
-        ) : null}
-        {sections.includes("finish") ? (
-          <FinishSection
-            product={product}
-            configuration={configuration}
-            onChange={onChange}
-            reduced={reduced}
-          />
-        ) : null}
-        {sections.includes("engrave") ? (
-          <EngraveSection
-            product={product}
-            configuration={configuration}
-            onChange={onChange}
-            reduced={reduced}
-          />
-        ) : null}
-        {sections.includes("decal") ? (
-          <DecalPanel
-            product={product}
-            configuration={configuration}
-            onChange={onChange}
-            decalUrl={decalUrl}
-            onDecalChange={onDecalChange}
-            reduced={reduced}
-          />
-        ) : null}
-        {sections.includes("options") ? (
-          <OptionsPanel
-            product={product}
-            configuration={configuration}
-            onChange={onChange}
-            reduced={reduced}
-          />
-        ) : null}
-      </div>
-    </aside>
-  );
+  const common = { product, configuration, onChange, reduced };
+  const tools: WorkspaceTool[] = [
+    { id: "colour", label: "Color", icon: Palette, content: <ColourSection {...common} /> },
+    { id: "finish", label: "Finish", icon: Gauge, content: <FinishSection {...common} /> },
+    { id: "engrave", label: "Text", icon: Type, content: <EngraveSection {...common} /> },
+    { id: "decal", label: "Artwork", icon: ImagePlus,
+      content: <DecalPanel {...common} decalUrl={decalUrl} onDecalChange={onDecalChange} /> },
+    { id: "options", label: "Options", icon: SlidersHorizontal, content: <OptionsPanel {...common} /> },
+  ];
+  return tools.filter(({ id }) => sectionsFor(product).some((key) => id === key));
 }
 
 function ColourSection({

@@ -26,3 +26,7 @@ Use a dedicated disposable Supabase project and three distinct fixtures (two cus
 ## Phase 19
 
 Shared workspace uses one stable editing surface. Side tools move below the stage on narrow portrait screens. Selection survives rotation, inactive controls stay inert and Escape restores focus. Unit coverage checks mounted state and keyboard dismissal.
+
+## Phase 20
+
+Studio now fills the viewport. Product navigation and camera choices collapse into menus. The purchase bar remains visible at rest. Done returns from compact editing to purchase. The 15-size regression requires at least 60% viewport height and 62% width at rest, without scrolling to purchase. WebGL-disabled users see an explicitly static reference.

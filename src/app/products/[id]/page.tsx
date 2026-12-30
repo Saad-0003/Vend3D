@@ -21,7 +21,7 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
   const { id } = await params;
 
   return (
-    <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-12">
+    <div className="w-full">
       {/* The fallback has to be the studio's own shape (stage + sidebar): a
           product grid here would jump the layout when the route resolves. */}
       <Suspense fallback={<StudioProductPageSkeleton />}>

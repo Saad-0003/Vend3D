@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
+import Image from "next/image";
 import { useThree } from "@react-three/fiber";
 import { ContactShadows, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
@@ -68,6 +69,8 @@ let canvasEverShown = false;
 
 export default function ProductCanvas({
   product,
+  image,
+  onAvailability,
   configuration,
   source,
   decalUrl,
@@ -76,6 +79,8 @@ export default function ProductCanvas({
   onInteract,
   handle,
 }: {
+  image?: string;
+  onAvailability?: (available: boolean) => void;
   product: ProductConfig;
   configuration: Configuration;
   source: Exclude<ModelSource, "checking">;
@@ -109,13 +114,20 @@ export default function ProductCanvas({
     setRetryCount((count) => count + 1);
   }, [product.model.glb]);
 
+  useEffect(() => {
+    if (webgl !== null) onAvailability?.(webgl);
+  }, [webgl, onAvailability]);
+
   if (webgl === null) return null;
 
   if (webgl === false) {
     return (
-      <div className="flex h-full w-full items-center justify-center p-8 text-center">
-        <p className="lux-mono text-sm text-white">
-          3D preview needs WebGL. Try a current browser, or open this page on a desktop.
+      <div className="flex h-full flex-col items-center justify-center px-3 pb-16 pt-14 text-center">
+        {image && <div className="relative min-h-0 w-full flex-1">
+          <Image src={image} alt={product.name} fill unoptimized className="object-contain" />
+        </div>}
+        <p className="max-w-md text-sm text-white">
+          3D preview needs WebGL. Edits won’t appear in this static view.
         </p>
       </div>
     );

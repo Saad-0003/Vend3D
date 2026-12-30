@@ -4,7 +4,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useReducedMotion } from "framer-motion";
-import { ArrowLeft } from "lucide-react";
+import { Workspace } from "@/components/ui/workspace";
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
+import { ArrowLeft, Menu } from "lucide-react";
 import { toast } from "sonner";
 
 import { useAuthAction } from "@/components/auth/auth-gate";
@@ -12,7 +14,7 @@ import type { CanvasHandle } from "@/components/studio/three/product-canvas";
 import { useModelSource } from "@/components/studio/three/use-model-source";
 import { DetailsPanel } from "@/components/studio/studio-customization";
 import { StudioFooter } from "@/components/studio/studio-footer";
-import { StudioSidebar } from "@/components/studio/studio-sidebar";
+import { studioTools } from "@/components/studio/studio-sidebar";
 import { StudioStage } from "@/components/studio/studio-stage";
 import { UnsavedChangesDialog } from "@/components/studio/unsaved-changes-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -242,38 +244,54 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
   if (!hydrated) {
     return (
       <div role="status" aria-label="Loading studio">
-        <StageWithSidebarSkeleton className="py-6" />
+        <StageWithSidebarSkeleton />
       </div>
     );
   }
 
   const suggestions = catalog.filter((p) => p.id !== product.slug).slice(0, 4);
 
-  return (
-    <div className="lux flex flex-col gap-4 py-3 lg:gap-6">
-      <nav aria-label="Breadcrumb" className="flex items-center justify-between gap-4">
-        <ol className="lux-mono flex items-center gap-2 text-[11px] tracking-[0.16em] text-[var(--muted)] uppercase">
-          <li>
-            <Link href="/shop" className="transition-colors hover:text-[var(--ivory)]">
-              Shop
-            </Link>
-          </li>
-          <li aria-hidden>/</li>
-          <li aria-current="page" className="line-clamp-2 [overflow-wrap:anywhere] text-[var(--ivory)]">
-            {product.name}
-          </li>
-        </ol>
-        <Link
-          href="/shop"
-          className="lux-mono inline-flex items-center gap-2 text-[11px] tracking-[0.16em] text-[var(--muted)] uppercase transition-colors hover:text-[var(--ivory)]"
-        >
-          <ArrowLeft className="size-3.5" strokeWidth={1.5} aria-hidden />
-          Back
-        </Link>
-      </nav>
+  const tools = studioTools({
+    product, configuration, reduced, decalUrl,
+    onChange: (next) => update(product, next),
+    onDecalChange: () => setDecalUrl(getDecalAsset(product.slug)?.url ?? null),
+  });
 
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:gap-8">
+  return (
+    <div className="lux">
+      <Workspace tools={tools} defaultTool={tools[0]?.id}
+        header={
+          <nav aria-label="Studio navigation" className="flex h-12 items-center gap-2 px-2 lg:h-14 lg:px-5">
+            <Link href="/shop" aria-label="Back to shop" className="grid size-11 shrink-0 place-items-center">
+              <ArrowLeft size={19} aria-hidden />
+            </Link>
+            <Link href="/" className="lux-display hidden text-xl sm:block">Vend3D</Link>
+            <span className="lux-mono mx-3 hidden text-xs uppercase tracking-widest text-[var(--lime)] sm:block">Studio</span>
+            <h1 className="flex-1 truncate text-center font-sans text-sm font-medium sm:text-left sm:text-base" title={product.name}>{product.name}</h1>
+            <Popover>
+              <PopoverTrigger aria-label="Studio menu" className="grid size-11 shrink-0 place-items-center"><Menu size={20} /></PopoverTrigger>
+              <PopoverContent align="end" aria-label="Studio menu" className="flex w-52 flex-col bg-[var(--surface-2)] text-[var(--ivory)]">
+                {([["Home", "/"], ["Product details", "#section-details"], ["All products", "/shop"], ["My designs", "/designs"], ["Cart", "/cart"]] as const).map(([label, href]) =>
+                  <Link key={href} href={href} className="flex min-h-11 items-center hover:text-[var(--lime)]">{label}</Link>)}
+              </PopoverContent>
+            </Popover>
+          </nav>
+        }
+        footer={
+          <StudioFooter
+            name={product.name}
+            description={product.description}
+            quantity={quantity}
+            totalCents={totalCents}
+            onQuantity={setQuantity}
+            onAddToCart={() => run(handleAddToCart)}
+            onSaveDesign={(name) => run(() => handleSaveDesign(name))}
+            saveOpen={saveOpen}
+            onSaveOpenChange={handleSaveOpenChange}
+          />
+        }>
         <StudioStage
+          image={catalog.find((item) => item.id === product.slug)?.image}
           product={product}
           configuration={configuration}
           source={source}
@@ -290,29 +308,8 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
           handle={handle}
         />
 
-        <div className="contents lg:sticky lg:top-[84px] lg:flex lg:h-[max(450px,calc(100svh-132px))] lg:w-[40%] lg:min-w-[386px] lg:max-w-[480px] lg:flex-col lg:overflow-hidden lg:rounded-[var(--card-radius)] lg:border lg:border-[var(--hairline)] lg:bg-[var(--surface-1)]">
-          <StudioSidebar
-            product={product}
-            configuration={configuration}
-            onChange={(next) => update(product, next)}
-            decalUrl={decalUrl}
-            onDecalChange={() => setDecalUrl(getDecalAsset(product.slug)?.url ?? null)}
-            reduced={reduced}
-          />
-          <StudioFooter
-            name={product.name}
-            description={product.description}
-            quantity={quantity}
-            totalCents={totalCents}
-            onQuantity={setQuantity}
-            onAddToCart={() => run(handleAddToCart)}
-            onSaveDesign={(name) => run(() => handleSaveDesign(name))}
-            saveOpen={saveOpen}
-            onSaveOpenChange={handleSaveOpenChange}
-          />
-        </div>
-      </div>
-
+      </Workspace>
+      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 py-6 lg:px-12">
       <DetailsPanel product={product} reduced={reduced} />
 
       <UnsavedChangesDialog
@@ -348,6 +345,7 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
           </ul>
         </section>
       ) : null}
+      </div>
     </div>
   );
 }
