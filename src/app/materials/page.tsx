@@ -34,7 +34,7 @@ const cards = [
   {
     slug: "heavyweight-boxy-tee",
     title: "Heavyweight cotton",
-    body: "Combed cotton at 260 gsm in a boxy cut. Heavy enough to hold a print flat, light enough to wear all day.",
+    body: "Combed cotton at 260 gsm in a relaxed straight cut. Heavy enough to hold a print flat, light enough to wear all day.",
     meta: "Apparel · print or screenprint",
     gloss: teeBody.finishable,
   },

@@ -119,7 +119,7 @@ const bottle = catalogProduct("insulated-steel-bottle");
 const teeConfig: ProductConfig = {
   slug: tee.id,
   name: tee.name,
-  description: "260 gsm combed cotton with a boxy, dropped-shoulder cut.",
+  description: "260 gsm combed cotton with a relaxed straight fit and dropped shoulders.",
   priceCents: tee.priceCents,
   category: tee.category,
   placeholder: "tee",
@@ -184,7 +184,7 @@ const teeConfig: ProductConfig = {
     },
   ],
   details: {
-    materials: "Heavyweight combed cotton, 260 gsm, boxy cut.",
+    materials: "Heavyweight combed cotton, 260 gsm, relaxed straight fit.",
     dimensions: "Chest and length shown on the size chart at checkout.",
     care: "Machine wash cold, inside out. Tumble dry low. Do not bleach.",
     productionTime: PRODUCTION,

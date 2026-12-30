@@ -27,6 +27,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { useActiveTool } from "@/components/ui/workspace";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { CameraPresetKey, ProductConfig } from "@/lib/products/config";
@@ -75,6 +76,8 @@ export function StudioStage({
   onInteract: () => void;
   handle: MutableRefObject<CanvasHandle | null>;
 }) {
+  const tool = useActiveTool();
+  const placingPrint = product.placeholder === "tee" && tool === "decal";
   const [showTools, setShowTools] = useState(false);
   const [available, setAvailable] = useState(true);
   const placeholder = source === "placeholder";
@@ -152,7 +155,8 @@ export function StudioStage({
               configuration={configuration}
               source={source}
               decalUrl={decalUrl}
-              autoRotate={autoRotate && !reduced}
+              pauseCloth={placingPrint}
+              autoRotate={autoRotate && !reduced && !placingPrint}
               onInteract={onInteract}
               handle={handle}
             />
@@ -230,11 +234,12 @@ export function StudioStage({
               </ToolButton>
               {!reduced && (
                 <ToolButton
-                  label={autoRotate ? "Pause auto-rotate" : "Start auto-rotate"}
-                  pressed={autoRotate}
+                  disabled={placingPrint}
+                  label={placingPrint ? "Rotation paused while placing artwork" : autoRotate ? "Pause auto-rotate" : "Start auto-rotate"}
+                  pressed={autoRotate && !placingPrint}
                   onClick={onToggleRotate}
                 >
-                  {autoRotate ? (
+                  {autoRotate && !placingPrint ? (
                     <Pause className="size-4" strokeWidth={1.5} />
                   ) : (
                     <Play className="size-4" strokeWidth={1.5} />

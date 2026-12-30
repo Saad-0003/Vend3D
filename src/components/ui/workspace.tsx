@@ -1,6 +1,8 @@
 "use client";
 
 import {
+  createContext,
+  useContext,
   useLayoutEffect,
   useId,
   useRef,
@@ -20,6 +22,12 @@ function subscribe(listener: () => void) {
 }
 
 export type WorkspaceTool = { id: string; label: string; icon: LucideIcon; content: ReactNode };
+
+const ActiveTool = createContext<string | undefined>(undefined);
+
+export function useActiveTool() {
+  return useContext(ActiveTool);
+}
 
 export function Workspace({
   header,
@@ -81,7 +89,9 @@ export function Workspace({
       }}
     >
       <div className={styles.header}>{header}</div>
-      <div className={styles.stage}>{children}</div>
+      <div className={styles.stage}>
+        <ActiveTool.Provider value={showFooter ? undefined : active?.id}>{children}</ActiveTool.Provider>
+      </div>
       <div className={styles.tools} role="group" aria-label="Editing tools">
         {tools.map(({ id, icon: Icon, label }) => (
           <button

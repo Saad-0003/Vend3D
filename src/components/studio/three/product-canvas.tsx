@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import Image from "next/image";
 import { useThree } from "@react-three/fiber";
 import { ContactShadows, OrbitControls } from "@react-three/drei";
@@ -74,6 +74,7 @@ export default function ProductCanvas({
   configuration,
   source,
   decalUrl,
+  pauseCloth,
   autoRotate,
   onReady,
   onInteract,
@@ -85,6 +86,7 @@ export default function ProductCanvas({
   configuration: Configuration;
   source: Exclude<ModelSource, "checking">;
   decalUrl: string | null;
+  pauseCloth?: boolean;
   autoRotate: boolean;
   onReady?: () => void;
   onInteract?: () => void;
@@ -151,12 +153,14 @@ export default function ProductCanvas({
             configuration={configuration}
             source={source}
             decalUrl={decalUrl}
+            pauseCloth={pauseCloth}
             onReady={handleReady}
           />
         </Suspense>
         <ContactShadows position={[0, -1.15, 0]} opacity={0.5} scale={6} blur={2.4} far={3} />
         <CameraRig
           product={product}
+          placingPrint={pauseCloth}
           autoRotate={autoRotate}
           onInteract={onInteract}
           handle={handle}
@@ -169,11 +173,13 @@ export default function ProductCanvas({
 
 function CameraRig({
   product,
+  placingPrint,
   autoRotate,
   onInteract,
   handle,
 }: {
   product: ProductConfig;
+  placingPrint?: boolean;
   autoRotate: boolean;
   onInteract?: () => void;
   handle: MutableRefObject<CanvasHandle | null>;
@@ -183,6 +189,18 @@ function CameraRig({
   const size = useThree((s) => s.size);
   const controls = useRef<OrbitControlsImpl | null>(null);
   const motion = useRef<number | null>(null);
+
+  useLayoutEffect(() => {
+    const orbit = controls.current;
+    if (!placingPrint || !orbit) return;
+    if (motion.current !== null) cancelAnimationFrame(motion.current);
+    motion.current = null;
+    // Flush the orbit's residual rotation without shifting the placement view.
+    const position = camera.position.clone();
+    orbit.update();
+    camera.position.copy(position);
+    orbit.update();
+  }, [camera, placingPrint]);
 
   const presetDistance = useMemo(
     () =>
@@ -286,7 +304,7 @@ function CameraRig({
       ref={controls}
       makeDefault
       enablePan={false}
-      enableDamping
+      enableDamping={!placingPrint}
       dampingFactor={0.08}
       minDistance={bounds.min}
       maxDistance={bounds.max}

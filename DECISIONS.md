@@ -2113,3 +2113,11 @@ The owner requested new unbranded models under `src/assets/3D`. Keep the editabl
 Use the exported UVs, normals, vertex shading and modeled rims in place of the old runtime geometry repairs. Retain uncompressed GLBs under the 1.5 MiB upload limit for compatibility with both loaders. The optional meshopt pipeline produced copies of 209 KiB (tee), 57 KiB (mug), 108 KiB (cap) and 89 KiB (bottle).
 
 A damped spring drives the tee's Drape shape key in the hero and Studio. This avoids a cloth solver dependency and keeps the chest steady. Hold the rest pose for reduced motion and for projected artwork, which uses static geometry.
+
+### D-150 · Relaxed tee and garment motion
+
+The owner requested a narrower second cut with visible follow-through during rotation. Keep the same catalog slug, product name, parts and configuration so saved designs and links still resolve. The new shirt is the default in Studio and the hero. Preserve the original as shirt-boxy.glb without adding a second shop entry.
+
+This supersedes the single spring and persistent decal pause in D-149. Separate damped springs control torso twist, trailing hem, sleeve swing and fold movement. Blender morph normals preserve lighting as the cloth flexes. Quantizing the export keeps the four deformations under the upload budget without adding a decoder or a runtime cloth solver.
+
+Project ink from the garment's rest pose in the shirt material. A separate rigid decal would slide during motion. Pause automatic motion in the Artwork panel, keep manual camera controls available, and respect reduced motion throughout.

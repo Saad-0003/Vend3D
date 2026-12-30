@@ -3,6 +3,7 @@ import { Box3, Mesh, Raycaster, Vector3 } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { expect, it } from "vitest";
 import { productConfigs } from "@/lib/products/config";
+import { clothModes } from "@/lib/studio/shirt-motion";
 
 it.each(productConfigs)("loads the editable Blender parts for $slug", async (product) => {
   const file = (product.placeholder === "tee" ? "shirt" : product.placeholder) + ".glb";
@@ -11,9 +12,9 @@ it.each(productConfigs)("loads the editable Blender parts for $slug", async (pro
   expect(bytes.equals(readFileSync("public/models/" + file))).toBe(true);
   expect(product.model.credit).toBeUndefined();
   const { scene } = await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer, "");
-  const size = new Box3().setFromObject(scene).getSize(new Vector3());
+  const size = new Box3().setFromObject(scene, true).getSize(new Vector3());
   scene.scale.setScalar((2.2 * product.model.scale) / Math.max(size.x, size.y, size.z));
-  scene.position.sub(new Box3().setFromObject(scene).getCenter(new Vector3()));
+  scene.position.sub(new Box3().setFromObject(scene, true).getCenter(new Vector3()));
   scene.updateMatrixWorld();
 
   for (const part of product.parts) {
@@ -26,8 +27,11 @@ it.each(productConfigs)("loads the editable Blender parts for $slug", async (pro
         expect(attributes[key].count).toBe(attributes.position.count);
       }
       if (product.placeholder === "tee") {
-        expect(mesh.morphTargetDictionary?.Drape).toBe(0);
-        expect(mesh.morphTargetInfluences?.[0]).toBe(0);
+        expect(size.x / size.y).toBeGreaterThan(1);
+        expect(size.x / size.y).toBeLessThan(1.15);
+        expect(Object.keys(mesh.morphTargetDictionary ?? {})).toEqual(clothModes);
+        expect(mesh.morphTargetInfluences).toEqual([0, 0, 0, 0]);
+        expect(mesh.geometry.morphAttributes.normal).toHaveLength(clothModes.length);
       }
     }
   }

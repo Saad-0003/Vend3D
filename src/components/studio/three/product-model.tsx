@@ -20,6 +20,7 @@ import type { ProductConfig } from "@/lib/products/config";
 import { productConfigs } from "@/lib/products/config";
 import type { Configuration } from "@/lib/products/configuration";
 import { metalnessForPart } from "@/lib/products/material";
+import { bindShirtPrint } from "./shirt-print";
 import { fabricTexture } from "./finishing";
 import { useShirtDrape } from "@/components/three/use-shirt-drape";
 import { buildPlaceholder } from "@/components/studio/three/placeholder-models";
@@ -166,6 +167,7 @@ export function ProductModel({
   product,
   configuration,
   source,
+  pauseCloth,
   decalUrl,
   onReady,
 }: {
@@ -173,12 +175,14 @@ export function ProductModel({
   configuration: Configuration;
   source: Exclude<ModelSource, "checking">;
   decalUrl: string | null;
+  pauseCloth?: boolean;
   onReady?: () => void;
 }) {
   return (
     <Suspense fallback={null}>
       {source === "glb" ? (
         <GlbModel
+          pauseCloth={pauseCloth}
           product={product}
           configuration={configuration}
           decalUrl={decalUrl}
@@ -251,6 +255,7 @@ type ModelShellProps = {
   product: ProductConfig;
   configuration: Configuration;
   decalUrl: string | null;
+  pauseCloth?: boolean;
   onReady?: () => void;
 };
 
@@ -303,12 +308,13 @@ function ModelShell({
   configuration,
   decalUrl,
   onReady,
+  pauseCloth,
   root,
 }: ModelShellProps & { root: THREE.Object3D; owned: true }) {
   const groupRef = useRef<THREE.Group>(null);
   const targets = useRef(new Map<string, Target>());
   const reduced = useReducedMotion();
-  useShirtDrape(root, product.placeholder === "tee" && !configuration.decal && !reduced);
+  useShirtDrape(root, product.placeholder === "tee" && !pauseCloth && !reduced);
   const materials = useRef(new Map<string, THREE.MeshStandardMaterial>());
   const decalTexture = useRef<THREE.Texture | null>(null);
   const decalMeshes = useRef<THREE.Mesh[]>([]);
@@ -317,7 +323,7 @@ function ModelShell({
 
   useLayoutEffect(() => {
     root.scale.setScalar(1);
-    const box = new THREE.Box3().setFromObject(root);
+    const box = new THREE.Box3().setFromObject(root, true);
     const size = box.getSize(new THREE.Vector3());
     const longest = Math.max(size.x, size.y, size.z) || 1;
     const fit = (2.2 / longest) * product.model.scale;
@@ -325,7 +331,7 @@ function ModelShell({
     // Centre the mid-box on the origin (no floor resting): the cameras,
     // ContactShadows plane and decal anchors are authored for the placeholder
     // convention — a model centred at the origin with the shadow just beneath.
-    const centred = new THREE.Box3().setFromObject(root).getCenter(new THREE.Vector3());
+    const centred = new THREE.Box3().setFromObject(root, true).getCenter(new THREE.Vector3());
     root.position.sub(centred);
   }, [root, product.model.scale]);
 
@@ -406,6 +412,7 @@ function ModelShell({
     if (!decal || !zone || !decalUrl || !groupRef.current) return;
 
     let cancelled = false;
+    let removePrint: (() => void) | undefined;
     new THREE.TextureLoader().setCrossOrigin("anonymous").load(decalUrl, (t) => {
       if (cancelled) { t.dispose(); return; }
       t.colorSpace = THREE.SRGBColorSpace;
@@ -426,6 +433,13 @@ function ModelShell({
       helper.lookAt(position.clone().add(new THREE.Vector3(...zone.anchor.normal)));
       helper.rotation.z += orientation.z;
 
+      if (product.placeholder === "tee" && target.morphTargetDictionary?.Drape !== undefined) {
+        helper.scale.copy(scale);
+        removePrint = bindShirtPrint(target, helper, t);
+        decalTexture.current = t;
+        return;
+      }
+
       const geometry = new DecalGeometry(target, helper.position, helper.rotation, scale);
       const material = new THREE.MeshStandardMaterial({
         map: t,
@@ -444,6 +458,7 @@ function ModelShell({
 
     return () => {
       cancelled = true;
+      removePrint?.();
     };
   }, [configuration.decal, decalUrl, product.decal.zones, product.parts, product.placeholder, root]);
 

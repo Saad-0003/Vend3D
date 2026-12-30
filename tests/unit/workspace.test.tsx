@@ -1,7 +1,25 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { Pen } from "lucide-react";
 import { expect, it, vi } from "vitest";
-import { Workspace } from "@/components/ui/workspace";
+import { useActiveTool, Workspace } from "@/components/ui/workspace";
+
+it("only signals placement while Artwork is open", () => {
+  function Preview() {
+    return <output>{useActiveTool() === "decal" ? "Still" : "Moving"}</output>;
+  }
+  render(<Workspace header="Studio" tools={[
+    { id: "decal", label: "Artwork", icon: Pen, content: "Print" },
+    { id: "colour", label: "Color", icon: Pen, content: "Swatches" },
+  ]}><Preview /></Workspace>);
+  const artwork = screen.getByRole("button", { name: "Artwork" });
+  fireEvent.click(artwork);
+  expect(screen.getByRole("status")).toHaveTextContent("Still");
+  fireEvent.click(screen.getByRole("button", { name: "Color" }));
+  expect(screen.getByRole("status")).toHaveTextContent("Moving");
+  fireEvent.click(artwork);
+  fireEvent.click(screen.getByRole("button", { name: "Done" }));
+  expect(screen.getByRole("status")).toHaveTextContent("Moving");
+});
 
 it("keeps a single canvas and preserves field edits across panels and dismissal", () => {
   const media = vi.spyOn(window, "matchMedia").mockReturnValue({

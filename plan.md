@@ -550,6 +550,7 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 **Deviations to reconcile (revised Oct 2026)**
 
 - [x] Replace the four catalog models with Blender exports in `src/assets/3D` and check mesh names, fitted decal anchors, seed copies and the 1.5 MiB per-model budget (D-149).
+- [x] Add the relaxed straight tee with rotation-driven movement in Studio and the hero. Hold the shirt still during artwork placement and attach the print to the moving fabric (D-150).
 - The app bundles standard GLBs. `npm run optimize:models` produces optional meshopt copies in `public/models/optimized`.
 - The R3F canvases already load through `next/dynamic` with `ssr: false` (studio stage and hero), which is this phase's code-splitting requirement met early.
 

@@ -122,6 +122,34 @@ test.describe("real 3D models", () => {
     }
   });
 
+  test("the relaxed shirt pauses in Artwork and resumes when closed", async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/products/heavyweight-boxy-tee?color=ivory");
+    const stage = page.locator("section[aria-label*='stage']");
+    const canvas = stage.locator("canvas");
+    await expect(canvas).toBeVisible({ timeout: 30_000 });
+    await expect(stage.getByRole("progressbar")).toHaveCount(0, { timeout: 30_000 });
+
+    // Compare actual frames with a stationary camera. Ignore any panel transition.
+    const moving = () => canvas.evaluate(async (element) => {
+      const next = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      await next();
+      const first = element.toDataURL();
+      for (let i = 0; i < 5; i++) await next();
+      return element.toDataURL() !== first;
+    });
+    await expect.poll(moving, { timeout: 20_000 }).toBe(true);
+    await stage.getByRole("button", { name: "Start auto-rotate" }).click();
+    await page.getByRole("button", { name: "Artwork", exact: true }).click();
+    await expect(stage.getByRole("button", { name: /rotation paused/i })).toBeDisabled();
+    await expect.poll(moving, { timeout: 20_000 }).toBe(false);
+    await page.getByRole("button", { name: "Done", exact: true }).click();
+    await expect(stage.getByRole("button", { name: "Pause auto-rotate" })).toBeEnabled();
+    await expect.poll(moving, { timeout: 20_000 }).toBe(true);
+  });
+
   test("mobile: hero holds the same footprint with no horizontal overflow", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 780 });
     await page.goto("/");

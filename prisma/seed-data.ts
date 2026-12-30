@@ -33,7 +33,7 @@ export const seedProducts: SeedProduct[] = [
   {
     slug: "heavyweight-boxy-tee",
     name: "Heavyweight Boxy Tee",
-    description: "260 gsm combed cotton with a boxy, dropped-shoulder cut.",
+    description: "260 gsm combed cotton with a relaxed straight fit and dropped shoulders.",
     category: "SHIRT",
     basePriceCents: 4800,
     previewImageUrl: "/products/heavyweight-boxy-tee.png",

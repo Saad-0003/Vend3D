@@ -152,13 +152,13 @@ function ShirtRig({ color, onLoaded }: { color: string; onLoaded: () => void }) 
 
   useLayoutEffect(() => {
     model.scale.setScalar(1);
-    const bounds = new THREE.Box3().setFromObject(model);
+    const bounds = new THREE.Box3().setFromObject(model, true);
     const size = bounds.getSize(new THREE.Vector3());
     const longest = Math.max(size.x, size.y, size.z) || 1;
 
     // Fit the raw asset to the hero viewport, then centre it for orbiting.
     model.scale.setScalar(1.1 / longest);
-    const centred = new THREE.Box3().setFromObject(model).getCenter(new THREE.Vector3());
+    const centred = new THREE.Box3().setFromObject(model, true).getCenter(new THREE.Vector3());
     model.position.sub(centred);
   }, [model]);
 
@@ -198,7 +198,6 @@ function ShirtRig({ color, onLoaded }: { color: string; onLoaded: () => void }) 
     );
   });
 
-  // The camera orbits (OrbitControls); the shirt itself stays put.
   return (
     <group position={[0, 0.02, 0]} rotation={[0, -0.15, 0]}>
       <primitive object={model} />
