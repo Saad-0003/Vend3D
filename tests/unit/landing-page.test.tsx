@@ -16,8 +16,7 @@ describe("landing page", () => {
       "href",
       "/products/heavyweight-boxy-tee?color=signal",
     );
-    // "Shop" is now an in-page smooth scroll, not a route.
-    expect(screen.getByRole("button", { name: /^Shop$/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Browse all products" })).toHaveAttribute("href", "/shop");
     // The poster is covered by the shirt outline until the GLB resolves.
     expect(screen.getByTestId("shirt-loader")).toHaveClass("opacity-100");
   });
@@ -78,7 +77,7 @@ describe("landing page", () => {
       "href",
       "/products/heavyweight-boxy-tee?color=signal",
     );
-    expect(screen.getByRole("button", { name: /^Shop$/ })).toHaveAttribute("type", "button");
+    expect(screen.getByRole("link", { name: "Browse all products" })).toHaveAttribute("href", "/shop");
     expect(screen.getByRole("link", { name: "Heavyweight Boxy Tee — Onyx" })).toHaveAttribute(
       "href",
       expect.stringContaining("?color=onyx") as unknown as string,

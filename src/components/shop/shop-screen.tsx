@@ -164,11 +164,11 @@ export function ShopScreen() {
         </p>
 
         {/* Toolbar — one line: category Tabs left, sort + filters right. */}
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 sm:mt-6">
           <Tabs
             value={query.category}
             onValueChange={(v) => update({ category: v as Category })}
-            className="min-w-0 max-w-full"
+            className="hidden min-w-0 max-w-full sm:flex"
           >
             <TabsList className="min-h-12 max-w-full flex-wrap rounded-2xl border border-[var(--hairline)] bg-transparent p-1">
               {CATEGORIES.map((c) => (
@@ -183,12 +183,16 @@ export function ShopScreen() {
             </TabsList>
           </Tabs>
 
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <select aria-label="Product category" className="h-11 w-24 rounded-full border border-[var(--hairline)] bg-[var(--surface-1)] px-2 text-sm sm:hidden"
+              value={query.category} onChange={(event) => update({ category: event.target.value as Category })}>
+              {CATEGORIES.map((category) => <option key={category} value={category}>{category}</option>)}
+            </select>
             <Select
               value={query.sort ?? "featured"}
               onValueChange={(v) => update({ sort: v as Sort })}
             >
-              <SelectTrigger aria-label="Sort products" className="h-11 rounded-full border-[var(--hairline)] bg-transparent px-4 text-[13px] text-[var(--ivory)]">
+              <SelectTrigger aria-label="Sort products" className="h-11 max-w-28 rounded-full border-[var(--hairline)] bg-transparent px-2 sm:max-w-none sm:px-4 text-[13px] text-[var(--ivory)]">
                 <SelectValue>{SORT_LABELS[query.sort ?? "featured"]}</SelectValue>
               </SelectTrigger>
               <SelectContent>
@@ -205,16 +209,17 @@ export function ShopScreen() {
               ref={filtersButtonRef}
               onClick={() => setFiltersOpen(true)}
               aria-expanded={filtersOpen}
+              aria-label="Filters"
               aria-controls="shop-filters"
               className={cn(
-                "h-11 rounded-full px-5 text-[13px] ring-1 duration-300",
+                "h-11 min-w-11 rounded-full px-2 sm:px-5 text-[13px] ring-1 duration-300",
                 chips.length
                   ? "text-[var(--ink)] ring-transparent [background:var(--lime)] hover:brightness-95"
                   : "text-[var(--ivory)] ring-[var(--hairline)] hover:bg-[var(--surface-2)] hover:ring-[var(--hairline-strong)]",
               )}
             >
               <SlidersHorizontal className="size-4" strokeWidth={1.5} aria-hidden />
-              Filters
+              <span className="max-[380px]:sr-only">Filters</span>
               {chips.length ? (
                 <span className="lux-tabular text-[11px]">{chips.length}</span>
               ) : null}

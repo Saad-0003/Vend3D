@@ -54,3 +54,7 @@ Published products use verified settings over old browser data. Keep authored se
 ## Phase 26
 
 Bundled apparel gains a generated weave and stitching, with an independently painted rim on the mug and collars on the bottle. Preserve mesh credits and custom model boundaries. Check modeled detail, dark and bright fabrics, decal positioning and disposal on physical GPUs before sign-off.
+
+## Phase 27
+
+Hero visitors can pause motion, rotate manually or choose a color even on static fallback. Distinguish starting the tee from browsing the catalog. Compact shop category and filter controls on small screens. The Studio introduction explains where to find artwork tools.

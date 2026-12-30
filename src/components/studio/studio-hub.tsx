@@ -228,10 +228,10 @@ function UploadCard() {
         </span>
         <div className="flex flex-col gap-1">
           <h2 id="upload-heading" className="lux-display text-[20px] text-[var(--ivory)]">
-            Upload your own design
+            Add artwork to a product
           </h2>
           <p className="text-[14px] leading-[1.6] text-[var(--muted)]">
-            Start from your artwork. Pick a blank next to place it on.
+            Choose a product, then open Artwork to upload a file or draw a design.
           </p>
         </div>
       </header>

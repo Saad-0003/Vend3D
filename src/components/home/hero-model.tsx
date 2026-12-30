@@ -42,12 +42,14 @@ const CLICK_TOLERANCE_PX = 6;
  * hero mounts this chunk through `next/dynamic` with `ssr: false`.
  */
 export function HeroModel({
+  paused,
   turn,
   onLoaded,
   onFailed,
   color,
   onCycleColor,
 }: {
+  paused?: boolean;
   turn: number;
   onLoaded?: () => void;
   /** Tells the page to fall back to the poster when WebGL or the GLB fails. */
@@ -114,7 +116,7 @@ export function HeroModel({
         camera={{ fov: 30, position: [0.45, 0.22, 2.55] }}
         gl={{ alpha: true, antialias: true }}
         fallback={<NotifyUnavailable onUnavailable={() => onFailedRef.current?.()} />}
-        autoRotate={!interacting}
+        autoRotate={!paused && !interacting}
         autoRotateSpeed={AUTO_ROTATE_SPEED}
         controlsRef={controlsRef}
         controlsProps={{

@@ -9,7 +9,7 @@ import { ArrowRight, RotateCw } from "lucide-react";
 import { CategoryStrip } from "@/components/home/category-strip";
 import { ShirtLoader } from "@/components/home/shirt-loader";
 import { EASE } from "@/components/home/motion";
-import { scrollToSection } from "@/lib/scroll";
+
 
 // three.js lives in its own chunk (AGENTS §6.5): loaded client-side only, over
 // the poster PNG, which stays server-rendered so the LCP image never waits.
@@ -31,6 +31,7 @@ export function Hero() {
   const [modelReady, setModelReady] = useState(false);
   const [modelFailed, setModelFailed] = useState(false);
 
+  const [paused, setPaused] = useState(false);
   const [turn, setTurn] = useState(0);
   useEffect(() => {
     if (modelReady || modelFailed) return;
@@ -51,16 +52,14 @@ export function Hero() {
             {headlineLines[0]} <span className="block text-[var(--lime)]">{headlineLines[1]}</span>
           </motion.h1>
           <p className="max-w-[38ch] text-base leading-relaxed text-[var(--muted)] lg:text-lg">
-            Pick a product, add your artwork and preview it in 3D. Start with a single piece.
+            Customize this heavyweight tee in 3D, or browse the collection to start with another product.
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <Link href={`/products/heavyweight-boxy-tee?color=${swatches[active]?.key ?? "signal"}`} className="group inline-flex h-12 items-center gap-3 rounded-full bg-signal px-6 font-medium text-on-signal transition-colors hover:bg-white">
               Start designing
               <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
             </Link>
-            <button type="button" onClick={() => scrollToSection("shop")} className="h-12 rounded-full px-5 font-medium hover:bg-white/10">
-              Shop
-            </button>
+            <Link href="/shop" className="inline-flex min-h-12 items-center rounded-full px-3 font-medium hover:bg-white/10">Browse all products</Link>
           </div>
         </div>
         <div className="relative flex flex-col items-center gap-3">
@@ -72,11 +71,12 @@ export function Hero() {
               priority
               sizes="(max-width: 1024px) 70vw, 480px"
               className={`object-contain drop-shadow-[0_40px_50px_rgba(0,0,0,0.5)] transition-opacity duration-300 ${
-                modelReady ? "opacity-0" : "opacity-100"
+                modelReady && !modelFailed ? "opacity-0" : "opacity-100"
               }`}
             />
             <ShirtLoader visible={!modelReady && !modelFailed} />
             {!modelFailed && <HeroModel
+              paused={paused || !!reduced}
               turn={turn}
               onLoaded={() => setModelReady(true)}
               onFailed={() => setModelFailed(true)}
@@ -85,15 +85,20 @@ export function Hero() {
             />}
             {/* Attribution for the baked CC BY model (public/models/CREDITS.md). */}
           </div>
-          {modelReady && !modelFailed ? (
+          {modelReady || modelFailed ? (
             <div className="flex flex-wrap items-center justify-center gap-2">
-              <button
+              {!modelFailed && !reduced &&
+                <button type="button" className="min-h-11 rounded-full px-3 text-sm hover:bg-white/10"
+                  onClick={() => setPaused((value) => !value)}>
+                  {paused ? "Resume spin" : "Pause spin"}
+                </button>}
+              {!modelFailed && <button
                 type="button"
-                onClick={() => setTurn((v) => v + 1)}
+                onClick={() => { setPaused(true); setTurn((v) => v + 1); }}
                 className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm hover:bg-white/10"
               >
                 <RotateCw className="size-4" aria-hidden /> Rotate
-              </button>
+              </button>}
               {swatches.map((swatch, i) => (
                 <button key={swatch.name} type="button" aria-label={swatch.name} aria-pressed={active === i}
                   onClick={() => setActive(i)}
@@ -104,7 +109,7 @@ export function Hero() {
             </div>
           ) : null}
           <p role="status" className="text-center text-sm text-[var(--muted)]">
-            {modelFailed ? "Product photo · 3D preview unavailable" : modelReady ? `${swatches[active]?.name} · Drag to rotate or tap to recolor` : "Loading 3D preview…"}
+            {modelFailed ? `Static photo · ${swatches[active]?.name} selected for Studio` : modelReady ? `${swatches[active]?.name} · Drag to rotate or tap to recolor` : "Loading 3D preview…"}
           </p>
           <small className="text-xs text-[var(--faint)]">T-shirt model · Poly by Google · CC BY 3.0</small>
         </div>
