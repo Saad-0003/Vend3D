@@ -103,3 +103,9 @@ export function getConfiguratorStore(product: ProductConfig, owner = "guest") {
 export function selectTotalCents(product: ProductConfig, quantity: number): number {
   return totalCents(product.priceCents, quantity);
 }
+
+export function forgetConfiguratorDrafts(owner: string) {
+  for (const key of stores.keys()) {
+    if (key.startsWith(`${owner}:`)) stores.delete(key);
+  }
+}

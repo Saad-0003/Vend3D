@@ -46,6 +46,8 @@ export function DecalPanel({
   useEffect(() => { if (!editorOpen) onDecalChange(null); }, [editorOpen, onDecalChange]);
   const [saving, setSaving] = useState(false);
   const version = useRef(0);
+  const change = useRef(onChange);
+  useEffect(() => { change.current = onChange; }, [onChange]);
   const latest = useRef(configuration);
   useEffect(() => { latest.current = configuration; }, [configuration]);
   useEffect(() => () => { version.current++; }, []);
@@ -59,7 +61,7 @@ export function DecalPanel({
     try {
       const assetId = await uploadArtwork(file, owner);
       if (request !== version.current || useAuthStore.getState().user?.id !== owner) return false;
-      onChange({
+      change.current({
         ...latest.current,
         decal: {
           zone: zoneId, scale: 1, rotation: 0, offsetX: 0, offsetY: 0, avoidSeams: true,

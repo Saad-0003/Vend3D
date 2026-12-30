@@ -292,7 +292,9 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
     if (!open) leaveAfterSave.current = null;
   }
 
-  if (!hydrated || openedKey !== request) {
+  // Keep guest intent handlers mounted while the verified owner takes over.
+  const signingIn = owner && openedKey.startsWith(`guest:${product.slug}?`);
+  if ((!hydrated || openedKey !== request) && !signingIn) {
     return (
       <div role="status" aria-label="Loading studio">
         <StageWithSidebarSkeleton />
@@ -303,7 +305,6 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
   const suggestions = catalog.filter((p) => p.id !== product.slug).slice(0, 4);
 
   const tools = studioTools({
-    owner,
     product, configuration, reduced, decalUrl,
     onChange: (next) => update(product, next),
     onDecalChange: setPreview,

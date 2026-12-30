@@ -58,3 +58,7 @@ Bundled apparel gains a generated weave and stitching, with an independently pai
 ## Phase 27
 
 Hero visitors can pause motion, rotate manually or choose a color even on static fallback. Distinguish starting the tee from browsing the catalog. Compact shop category and filter controls on small screens. The Studio introduction explains where to find artwork tools.
+
+## Phase 28
+
+Keep guest artwork intent mounted through modal sign-in. Scope profile and address views to the verified account, provide address retry and include editor drafts in the explicit clear-local-copies action. No database change was applied. The existing address migration still needs a controlled rollout.

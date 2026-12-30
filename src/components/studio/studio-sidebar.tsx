@@ -21,7 +21,6 @@ import { cn } from "@/lib/utils";
 import type { WorkspaceTool } from "@/components/ui/workspace";
 
 export function studioTools({
-  owner,
   product,
   configuration,
   onChange,
@@ -29,7 +28,6 @@ export function studioTools({
   onDecalChange,
   reduced,
 }: {
-  owner?: string;
   product: ProductConfig;
   configuration: Configuration;
   onChange: (next: Configuration) => void;
@@ -43,7 +41,7 @@ export function studioTools({
     { id: "finish", label: "Finish", icon: Gauge, content: <FinishSection {...common} /> },
     { id: "engrave", label: "Text", icon: Type, content: <EngraveSection {...common} /> },
     { id: "decal", label: "Artwork", icon: ImagePlus,
-      content: <DecalPanel key={owner ?? "guest"} {...common} decalUrl={decalUrl} onDecalChange={onDecalChange} /> },
+      content: <DecalPanel {...common} decalUrl={decalUrl} onDecalChange={onDecalChange} /> },
     { id: "options", label: "Options", icon: SlidersHorizontal, content: <OptionsPanel {...common} /> },
   ];
   return tools.filter(({ id }) => sectionsFor(product).some((key) => id === key));

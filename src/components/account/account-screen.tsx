@@ -122,7 +122,7 @@ export function AccountScreen() {
 
           <div className="min-w-0 flex-1 rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] p-6 [box-shadow:var(--inner-highlight)] sm:p-8">
             <TabsContent value="profile" className="mt-0">
-              <ProfilePanel user={user} />
+              <ProfilePanel key={user.id} user={user} />
             </TabsContent>
             <TabsContent value="orders" className="mt-0">
               <OrdersPanel />
@@ -131,7 +131,7 @@ export function AccountScreen() {
               <SavedDesignsPanel />
             </TabsContent>
             <TabsContent value="addresses" className="mt-0">
-              <AddressesPanel />
+              <AddressesPanel key={user.id} />
             </TabsContent>
             <TabsContent value="settings" className="mt-0">
               <SettingsPanel />

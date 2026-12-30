@@ -1,5 +1,7 @@
 "use client";
 
+import { clearAccountCopies } from "@/lib/account/browser-data";
+import { forgetConfiguratorDrafts } from "@/stores/configurator-store";
 import { addressSchema, type AddressBook, type Address } from "@/lib/account/addresses";
 import { PROVINCES } from "@/lib/checkout/address";
 import { useLiveCatalog } from "@/stores/catalog-store";
@@ -465,6 +467,7 @@ const BLANK_ADDRESS: Omit<Address, "id"> = {
 
 export function AddressesPanel() {
   const [book, setBook] = useState<AddressBook | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [failed, setFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const addresses = book?.entries ?? [];
@@ -474,7 +477,7 @@ export function AddressesPanel() {
       .then((data) => { if (active) setBook(data); })
       .catch(() => { if (active) setFailed(true); });
     return () => { active = false; };
-  }, []);
+  }, [attempt]);
   const [editing, setEditing] = useState<Address | null>(null);
   const [adding, setAdding] = useState(false);
   const open = adding || editing !== null;
@@ -504,7 +507,13 @@ export function AddressesPanel() {
     return persist(editing ? addresses.map((a) => a.id === editing.id ? result.data : a) : [...addresses, result.data]);
   }
 
-  if (!book) return <p role="status">{failed ? "Saved addresses are unavailable. Reload or enter details at checkout." : "Loading addresses…"}</p>;
+  if (!book) return <div role="status">{failed ? <>
+    <p>Saved addresses are unavailable. You can still type an address at checkout.</p>
+    <Button type="button" className="mt-3 min-h-11" onClick={() => {
+      setFailed(false);
+      setAttempt((value) => value + 1);
+    }}>Retry addresses</Button>
+  </> : "Loading addresses…"}</div>;
 
   return (
     <Panel>
@@ -724,9 +733,8 @@ export function SettingsPanel() {
     }
     if (owner) {
       try {
-        for (const key of ["designs", "orders", "cart", "cart-sync-pending"]) {
-          localStorage.removeItem(`vend3d-${key}:${owner}`);
-        }
+        forgetConfiguratorDrafts(owner);
+        clearAccountCopies(localStorage, owner);
       } catch {
         toast.error("Signed out. Clear site data in your browser to remove local copies.");
         return;
@@ -745,7 +753,7 @@ export function SettingsPanel() {
       <div className="flex flex-col gap-3 border-t border-[var(--hairline)] pt-6">
         <h3 className="lux-display text-[18px] text-[var(--destructive)]">Clear local copies</h3>
         <p className="max-w-[52ch] text-[13px] leading-[1.6] text-[var(--muted)]">
-          Sign out and remove the cart, designs and orders cached in this browser. Your account and
+          Sign out and remove your cart, orders, designs and artwork drafts from this browser. Download any local artwork you want to keep first. Your account and
           server records remain available.
         </p>
         <Button
