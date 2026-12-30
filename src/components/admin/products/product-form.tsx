@@ -504,9 +504,14 @@ export function ProductForm({ mode, productId }: { mode: "create" | "edit"; prod
         data-testid="admin-products-banner"
         className="rounded-lg border border-[var(--hairline)] bg-[var(--surface-1)] px-4 py-3 text-sm leading-relaxed text-[var(--muted)]"
       >
-        Changes save in this browser first. Product creation and edits also attempt to sync in the background.
+        Save requires a connection. Draft products stay hidden until published.
       </p>
 
+      <nav aria-label="Product form sections" className="flex flex-wrap gap-x-5 border-b border-[var(--hairline)]">
+        {["Basics", "3D model", "Customization", "Card image"].map((label, index) =>
+          <a key={label} className="inline-flex min-h-11 items-center text-sm hover:text-[var(--lime)]"
+            href={`#product-0${index + 1}`}>{label}</a>)}
+      </nav>
       {/* -------------------------------------------------------- basics */}
       <Section eyebrow="Section 01" title="Basics">
         <div className="grid gap-6 min-[768px]:grid-cols-2">
@@ -1055,7 +1060,7 @@ export function ProductForm({ mode, productId }: { mode: "create" | "edit"; prod
 
 function Section({ eyebrow, title, children }: { eyebrow: string; title: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-5 rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] p-6 max-[560px]:p-4 [box-shadow:var(--inner-highlight)]">
+    <section id={`product-${eyebrow.slice(-2)}`} tabIndex={-1} className="flex scroll-mt-24 flex-col gap-5 rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] p-6 max-[560px]:p-4 [box-shadow:var(--inner-highlight)]">
       <div className="flex flex-col gap-1">
         <span className="lux-mono text-[10px] tracking-[0.16em] text-[var(--faint)] uppercase">
           {eyebrow}

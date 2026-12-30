@@ -44,7 +44,7 @@ test.describe("admin products list", () => {
     await gotoProducts(page);
 
     await expect(page.getByRole("heading", { name: "Products." })).toBeVisible(SLOW);
-    await expect(page.getByTestId("admin-products-banner")).toContainText("save in this browser first");
+    await expect(page.getByTestId("admin-products-banner")).toContainText("need a server connection");
 
     const rows = page.getByTestId("admin-product-row");
     await expect(rows).toHaveCount(4);

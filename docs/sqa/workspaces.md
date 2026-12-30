@@ -66,3 +66,7 @@ Keep guest artwork intent mounted through modal sign-in. Scope profile and addre
 ## Phase 29
 
 Show failed synchronization before payment, require another review when cart data changes, and explain the USD and Pakistan delivery constraints. Offer manual entry if the address book is unavailable and check before overwriting typed delivery details. Keep card fields ephemeral and leave checkout-key authority on the existing submission path.
+
+## Phase 30
+
+The product list waits for the server response, with explicit connection errors. Form links jump to four focusable sections. Compact order rows put the customer and order link first, keeping totals, status and action controls in the same row group.

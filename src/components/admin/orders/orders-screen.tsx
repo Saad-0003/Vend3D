@@ -249,8 +249,8 @@ function OrdersContent({
         )
       ) : (
         <div className="overflow-hidden rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] [box-shadow:var(--inner-highlight)]">
-          <Table aria-label="Orders" className="min-w-[42rem]">
-            <TableHeader>
+          <Table aria-label="Orders" className="max-md:block max-md:[&_tbody]:block max-md:[&_td]:whitespace-normal max-md:[&_td]:px-3 md:min-w-[42rem]">
+            <TableHeader className="max-md:sr-only">
               <TableRow className="hover:bg-transparent">
                 <TableHead className="lux-mono pl-5 text-[12px] tracking-[0.14em] text-[var(--muted)] uppercase">
                   Order
@@ -326,8 +326,8 @@ function OrderRow({
   }
 
   return (
-    <TableRow data-testid="admin-order-row" data-order-id={order.id} className="group">
-      <TableCell className="pl-5 align-top">
+    <TableRow data-testid="admin-order-row" data-order-id={order.id} className="group max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:py-2">
+      <TableCell className="pl-5 align-top max-md:col-span-2 max-md:break-all">
         <Link
           href={`/admin/orders/${order.id}`}
           className="lux-mono text-[13px] text-[var(--ivory)] underline-offset-4 group-hover:text-[var(--lime)] group-hover:underline"
@@ -335,7 +335,7 @@ function OrderRow({
           {order.id}
         </Link>
       </TableCell>
-      <TableCell className="align-top">
+      <TableCell className="align-top max-md:col-span-2">
         <span className="flex min-w-0 flex-col">
           <span className="truncate text-[14px] text-[var(--ivory)]">{order.address.fullName}</span>
           <span className="truncate text-[12px] text-[var(--muted)]">{order.address.email}</span>
@@ -345,10 +345,10 @@ function OrderRow({
         {formatOrderDate(order.createdAt)}
       </TableCell>
       <TableCell className="text-[13px] text-[var(--muted)] align-top tabular-nums">
-        {order.itemCount}
+        <span className="md:hidden">Items </span>{order.itemCount}
       </TableCell>
       <TableCell className="text-[14px] text-[var(--ivory)] align-top tabular-nums">
-        {formatCents(order.totalCents)}
+        <span className="md:hidden">Total </span>{formatCents(order.totalCents)}
       </TableCell>
       <TableCell className="pr-5 align-top">
         <div className="flex items-center gap-2">

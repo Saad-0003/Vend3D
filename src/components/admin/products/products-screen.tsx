@@ -81,17 +81,11 @@ export function ProductsScreen() {
     let cancelled = false;
     void (async () => {
       try {
-        const local = await catalogAdminService.listProducts();
-        if (cancelled) return;
-        setAll(local);
-        setPhase("ready");
-        // Postgres rows are the durable truth; local-only drafts stay visible
-        // until their mirrored write lands.
         const server = await pullAdminProducts();
-        if (cancelled || !server) return;
-        const byId = new Map(server.map((product) => [product.id, product]));
-        for (const product of local) if (!byId.has(product.id)) byId.set(product.id, product);
-        setAll([...byId.values()]);
+        if (cancelled) return;
+        if (!server) throw new Error("Catalog unavailable");
+        setAll(server);
+        setPhase("ready");
       } catch {
         if (!cancelled) setPhase("error");
       }
@@ -108,7 +102,7 @@ export function ProductsScreen() {
     return (
       <ErrorState
         title="We couldn't read the product list"
-        body="This browser blocked or lost its local stores. Try again — if it keeps happening, reload the page once and check that this browser allows site data."
+        body="Check your connection and admin session, then retry to load current products."
         onRetry={load}
       />
     );
@@ -235,7 +229,7 @@ function ProductsContent({
           <EmptyState
             eyebrow="No products yet"
             title="The list is empty."
-            body="Nothing is loaded in this browser yet. Reload to re-read the catalog seed."
+            body="There are no products in the catalog. Add a product or refresh this list."
             icon={<PackageOpen className="size-7" strokeWidth={1.5} aria-hidden />}
             action={
               <Button className="h-11 rounded-full px-6" onClick={reload}>
