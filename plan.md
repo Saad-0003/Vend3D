@@ -8,6 +8,8 @@
 
 ## Current build status
 
+Track the approved [Phase 18–34 workspace and reliability plan](docs/sqa/workspaces.md) and its verification gates separately.
+
 Track follow-up UI phases 06–17 in [the verification log](docs/sqa/excellence.md).
 
 The storefront uses Supabase Auth, server actions and browser stores. See ARCHITECTURE.md §13 for synchronization and fallback behavior. Checkout is a simulation. The original phase tables below preserve historical milestones and acceptance criteria. A working screen alone does not establish its server-side acceptance criteria.

@@ -29,3 +29,40 @@ for (const [width, height] of [[320, 568], [812, 375], [768, 1024], [1440, 900]]
       .toBeLessThanOrEqual(1);
   });
 }
+
+export const workspaceSizes = [
+  [320, 568], [360, 740], [375, 667], [390, 844], [430, 932],
+  [667, 375], [812, 375], [932, 430], [768, 1024], [1024, 768],
+  [1280, 720], [1366, 768], [1440, 900], [1920, 1080], [2560, 1440],
+] as const;
+
+test("measure the studio viewport and purchase reach across rotations", async ({ page }, testInfo) => {
+  test.slow();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto("/products/structured-6-panel-cap");
+  const stage = page.locator('section[aria-label$=" stage"]');
+  const preview = stage.locator("canvas").first().or(stage.getByText(/3D preview needs WebGL/));
+  await expect(preview).toBeVisible({ timeout: 30_000 });
+  await page.evaluate(() => document.fonts.ready);
+  const measurements = [];
+  for (const [width, height] of workspaceSizes) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.evaluate(() => new Promise<void>((done) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+    const bounds = await stage.boundingBox();
+    const viewport = await preview.boundingBox();
+    const add = page.locator("#studio-purchase").getByRole("button", { name: "Add to cart" });
+    expect(bounds?.width).toBeGreaterThan(200);
+    expect(viewport?.height).toBeGreaterThan(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth))
+      .toBeLessThanOrEqual(1);
+    measurements.push({ width, height, bounds, viewport, purchase: await add.boundingBox() });
+    await add.scrollIntoViewIfNeeded();
+    await expect(add).toBeInViewport({ ratio: 0.99 });
+  }
+  await testInfo.attach("studio-layout", {
+    body: JSON.stringify(measurements), contentType: "application/json",
+  });
+});

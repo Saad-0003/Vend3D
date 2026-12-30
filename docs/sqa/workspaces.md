@@ -1,0 +1,24 @@
+# Vend3D workspace and reliability verification
+
+Start from `6f70c24` on `codex/mega-ui-enhancement`. [Phase 17 evidence](excellence.md) records 518 unit tests, 98 public browser checks, 85.07% line coverage, and first-load JS of 199 kB for Home and 228 kB for Shop. Keep isolated integration and device checks open until observed. Each numbered section records implementation evidence, independent of release sign-off.
+
+## Phase 18
+
+Use the guest production suite with `npm run test:public -- studio-public`. It measures the stage, visible preview surface, control reach and overflow without relying on GPU-specific pixels. The reference phone 375 × 667 reserves 233 px for the stage and about 165 px for the contents after the 68 px toolbar inset. Compare the default view, open tool and keyboard separately. The Phase 17 renders are retained in the ignored local review directory. Compare typography, object occupancy and clipping by hand in software WebGL. Never replace authentication with localStorage flags.
+
+| Scenario | Reproduction at baseline | Required outcome | Phase |
+| --- | --- | --- | --- |
+| Revisit a product | Open a second color or design for the same slug in one tab | Explicit selection wins after hydration | 22 |
+| Same filename | Upload two different images named logo.png | Each design keeps its own asset | 21 |
+| Account switch | Sign out while a draft is open and enter another account | No private draft or delayed response crosses accounts | 21–22 |
+| Device switch | Reopen saved artwork in an empty browser profile | Editable artwork loads or recovery explains missing source | 21 |
+| Undo deletion | Delete, undo, refresh | Design and thumbnail survive | 22 |
+| Cart edit | Edit a line with quantity two, change color and submit | One replacement keeps quantity | 23 |
+| Interrupted writes | Disconnect after save and retry | Pending work survives without duplicates | 22–23 |
+| Server availability | Other admin edits a seeded product | Both customers see current settings and prices | 25 |
+
+Use a dedicated disposable Supabase project and three distinct fixtures (two customers, one admin) for protected tests. Apply reviewed migrations there only, use isolated browser contexts and unique synthetic records, verify access boundaries, and clean up only those test records. No live credentials or test writes to the production service. This environment is not provisioned here. Local tests can use mocked persistence separately.
+
+## Sequence
+
+19 adaptive controls, 20 studio workspace, 21 private artwork, 22 restoration and library, 23 cart, 24 artwork editor, 25 product configuration, 26 rendering, 27 discovery, 28 accounts, 29 checkout, 30 administration, 31 information, 32 accessibility and motion, 33 performance, 34 verification. Run lint, typecheck, tests and build for each implementation commit. Keep missing external evidence explicit.
