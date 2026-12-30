@@ -17,7 +17,7 @@ export type SeedProduct = {
   category: ProductCategory;
   basePriceCents: number;
   previewImageUrl: string;
-  /** File inside `src/assets/models` copied to `public/models` at seed time. */
+  /** File inside `src/assets/3D` copied to `public/models` at seed time. */
   modelFile: string;
   customizableZones: Prisma.InputJsonValue;
 };

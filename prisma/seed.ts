@@ -26,10 +26,10 @@ function copyModels(): void {
   const destDir = path.join(repoRoot, "public", "models");
   mkdirSync(destDir, { recursive: true });
   for (const [slug, file] of Object.entries(REQUIRED_MODELS)) {
-    const source = path.join(repoRoot, "src", "assets", "models", file);
+    const source = path.join(repoRoot, "src", "assets", "3D", file);
     if (!existsSync(source)) {
       throw new Error(
-        `Missing GLB for seeded product "${slug}": src/assets/models/${file}. ` +
+        `Missing GLB for seeded product "${slug}": src/assets/3D/${file}. ` +
           "Ask the human for the model file — never substitute or fabricate one.",
       );
     }

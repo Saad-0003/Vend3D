@@ -1,20 +1,44 @@
-import * as THREE from "three";
+import { readFileSync } from "node:fs";
+import { Box3, Mesh, Raycaster, Vector3 } from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { expect, it } from "vitest";
-import { addFinishing, fabricCoordinates } from "@/components/studio/three/finishing";
-import { disposePlaceholder } from "@/components/studio/three/placeholder-models";
+import { productConfigs } from "@/lib/products/config";
 
-it("adds bounded detail with editable part names and valid fabric coordinates", () => {
-  const model = new THREE.Group();
-  addFinishing(model, "mug");
-  addFinishing(model, "bottle");
-  expect(model.children.map((child) => child.name)).toEqual(["body", "lid", "lid"]);
-  const geometry = new THREE.BoxGeometry(1, 1, 1);
-  for (const cap of [true, false]) {
-    fabricCoordinates(geometry, cap);
-    const uv = geometry.getAttribute("uv");
-    expect(uv.count).toBe(geometry.getAttribute("position").count);
-    expect(Array.from(uv.array).every(Number.isFinite)).toBe(true);
+it.each(productConfigs)("loads the editable Blender parts for $slug", async (product) => {
+  const file = (product.placeholder === "tee" ? "shirt" : product.placeholder) + ".glb";
+  const bytes = readFileSync("src/assets/3D/" + file);
+  expect(bytes.length).toBeLessThan(1.5 * 1024 * 1024);
+  expect(bytes.equals(readFileSync("public/models/" + file))).toBe(true);
+  expect(product.model.credit).toBeUndefined();
+  const { scene } = await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer, "");
+  const size = new Box3().setFromObject(scene).getSize(new Vector3());
+  scene.scale.setScalar((2.2 * product.model.scale) / Math.max(size.x, size.y, size.z));
+  scene.position.sub(new Box3().setFromObject(scene).getCenter(new Vector3()));
+  scene.updateMatrixWorld();
+
+  for (const part of product.parts) {
+    for (const name of part.meshNames) {
+      const mesh = scene.getObjectByName(name);
+      expect(mesh).toBeInstanceOf(Mesh);
+      if (!(mesh instanceof Mesh)) throw new Error("Missing part " + name);
+      const attributes = mesh.geometry.attributes;
+      for (const key of ["normal", "color", "uv"]) {
+        expect(attributes[key].count).toBe(attributes.position.count);
+      }
+      if (product.placeholder === "tee") {
+        expect(mesh.morphTargetDictionary?.Drape).toBe(0);
+        expect(mesh.morphTargetInfluences?.[0]).toBe(0);
+      }
+    }
   }
-  geometry.dispose();
-  disposePlaceholder(model);
+
+  for (const zone of product.decal.zones) {
+    const at = new Vector3(...zone.anchor.position);
+    const normal = new Vector3(...zone.anchor.normal).normalize();
+    const ray = new Raycaster(at.clone().add(normal), normal.negate());
+    const [hit] = ray.intersectObject(scene);
+    if (!hit) throw new Error("Decal misses the model at " + zone.id);
+    expect(hit.object.name).toBe(zone.partId);
+    expect(hit.point.distanceTo(at)).toBeLessThan(0.1);
+  }
 });

@@ -1,10 +1,8 @@
 /**
  * Phase 1 model pipeline. Produces validated `public/models/optimized/*.glb`
- * copies from the four licensed sources in `src/assets/models/`.
+ * copies from the four Blender exports in `src/assets/3D/`.
  *
- * The shipped UI keeps importing the originals (they are 7–177 KB, already
- * normalized, and Draco/meshopt on a 7 KB mesh can make it *larger*). This
- * script is the documented, repeatable optimization path: it applies meshopt
+ * The app loads the uncompressed GLBs directly. This optional pipeline applies
  * geometry compression, a 2048px texture cap, pruning/dedup, preserves the
  * named meshes the studio paints, and refuses any output over 1.5 MB. When a
  * recompressed file is larger, the smaller validated source is copied instead
@@ -18,7 +16,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const cli = path.join(root, "node_modules", "@gltf-transform", "cli", "bin", "cli.js");
-const srcDir = path.join(root, "src", "assets", "models");
+const srcDir = path.join(root, "src", "assets", "3D");
 const outDir = path.join(root, "public", "models", "optimized");
 const MAX_BYTES = 1.5 * 1024 * 1024;
 
@@ -74,7 +72,7 @@ let failed = false;
 for (const [file, names] of Object.entries(NAMED_MESHES)) {
   const source = path.join(srcDir, file);
   if (!statSync(source, { throwIfNoEntry: false })) {
-    console.error(`Missing source model: src/assets/models/${file}`);
+    console.error(`Missing source model: src/assets/3D/${file}`);
     failed = true;
     continue;
   }

@@ -79,7 +79,7 @@ test.describe("real 3D models", () => {
   });
 
   test("studio: every product loads its real GLB (no placeholder badge)", async ({ page }) => {
-    // Five sequential navigations, each of which may cold-compile in dev.
+    // Each product route may cold-compile in dev.
     test.setTimeout(180_000);
     page.on("pageerror", (e) => pageErrors.push("pageerror: " + String(e).slice(0, 300)));
     page.on("console", (m) => {
@@ -116,13 +116,10 @@ test.describe("real 3D models", () => {
           return opaque > w * h * 0.02;
         }),
       );
-      // Source attribution under the stage hint.
-      await expect(stage.locator("a[href*='poly.pizza']")).toBeVisible();
+      await expect(stage.locator("a[href*='poly.pizza']")).toHaveCount(0);
+      await expect(stage.getByRole("progressbar")).toHaveCount(0);
+      await shot(page, "studio-" + slug + ".png");
     }
-    // Visual sample of one stage (bottle).
-    await page.goto("/products/insulated-steel-bottle");
-    await expect(page.locator("canvas")).toBeVisible({ timeout: 30_000 });
-    await shot(page, "studio-bottle.png");
   });
 
   test("mobile: hero holds the same footprint with no horizontal overflow", async ({ page }) => {

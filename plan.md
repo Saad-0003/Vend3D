@@ -219,7 +219,7 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 
 - Write the zod schema for the **shipped Configuration v1** (`version`, `slug`, `parts{color, finish}`, `extras`, one nullable `decal` (name/zone/scale/rotation/offset/avoidSeams), one `engrave` (enabled/text/font/color/depthMm/sizePct)) — `src/lib/products/configuration.ts` is the live contract — and decide whether the DB stores it as JSON as-is.
 - The plan's original `DesignConfig` shape (`baseColor`, `material{roughness, metalness}`, `decals[]`, `texts[]`) is **deferred**, not migrated to.
-- Seed data already exists as static catalog + 4 bundled GLBs; `db:seed` must reproduce the products from `src/lib/catalog.ts` + `src/lib/products/config.ts` (models: Poly by Google CC BY 3.0 ×3 and MilkAndBanana CC0 — see `public/models/CREDITS.md`, D-059/D-060).
+- Seed data already exists as static catalog + 4 bundled GLBs; `db:seed` must reproduce the products from `src/lib/catalog.ts` + `src/lib/products/config.ts` (original Blender models in `src/assets/3D`, D-149).
 - Env validation already ships (`src/env.ts`, D-003) but nothing consumes `getEnv()` yet; the server actions become its consumers.
 
 ---
@@ -549,8 +549,8 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 
 **Deviations to reconcile (revised Oct 2026)**
 
-- `npm run optimize:models` points at `scripts/optimize-models.mjs`, which **does not exist** (D-007) — either create the script or remove the npm script; tracked here until one happens.
-- The four GLBs ship bundled via webpack `asset/resource` from `src/assets/models` (D-072) with **no Draco/meshopt compression** (D-061); run the pipeline over these sources or re-baseline the plan's size budget.
+- [x] Replace the four catalog models with Blender exports in `src/assets/3D` and check mesh names, fitted decal anchors, seed copies and the 1.5 MiB per-model budget (D-149).
+- The app bundles standard GLBs. `npm run optimize:models` produces optional meshopt copies in `public/models/optimized`.
 - The R3F canvases already load through `next/dynamic` with `ssr: false` (studio stage and hero), which is this phase's code-splitting requirement met early.
 
 ---

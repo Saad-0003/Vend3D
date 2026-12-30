@@ -2105,3 +2105,11 @@ The updated brief places the homepage Customize label at the bottom right, remov
 The signed-out header icon links directly to `/login`. Keep the existing sign-in dialog for protected actions so a shopper can finish saving a design or uploading a file without leaving Studio. Signed-in shoppers still use the account menu.
 
 Floating labels overlapped entered values in compact fields. Use native placeholders with associated screen-reader labels across the shared auth forms. Keep one password reveal control in Edge. The cart drawer and cart page now share an open-box illustration and a shop link, removing the catalog fetch and suggested photos from their empty states.
+
+### D-149 · Original Blender models for the four Studio products
+
+The owner requested new unbranded models under `src/assets/3D`. Keep the editable Blender scene there alongside the four original exports. This supersedes the source choice in D-060 and the source directory in D-072. Keep the hashed imports and public seed URLs so existing designs and catalog records use the same parts. The old source labels no longer apply.
+
+Use the exported UVs, normals, vertex shading and modeled rims in place of the old runtime geometry repairs. Retain uncompressed GLBs under the 1.5 MiB upload limit for compatibility with both loaders. The optional meshopt pipeline produced copies of 209 KiB (tee), 57 KiB (mug), 108 KiB (cap) and 89 KiB (bottle).
+
+A damped spring drives the tee's Drape shape key in the hero and Studio. This avoids a cloth solver dependency and keeps the chest steady. Hold the rest pose for reduced motion and for projected artwork, which uses static geometry.

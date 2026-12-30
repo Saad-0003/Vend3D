@@ -1,8 +1,8 @@
 import { products, type Product } from "@/lib/catalog";
-import bottleGlb from "@/assets/models/bottle.glb";
-import capGlb from "@/assets/models/cap.glb";
-import mugGlb from "@/assets/models/mug.glb";
-import shirtGlb from "@/assets/models/shirt.glb";
+import bottleGlb from "@/assets/3D/bottle.glb";
+import capGlb from "@/assets/3D/cap.glb";
+import mugGlb from "@/assets/3D/mug.glb";
+import shirtGlb from "@/assets/3D/shirt.glb";
 
 /**
  * One entry per product. The Studio screen renders every section from this
@@ -14,9 +14,7 @@ import shirtGlb from "@/assets/models/shirt.glb";
  * real mesh, and a broken or malformed file falls back to the placeholder via
  * the component's error boundary.
  *
- * Coordinates (`anchor.position`, `camera` presets) are in the model's own
- * units before the engine auto-fits it to the stage floor. A real GLB exported
- * with different proportions only needs its anchors adjusted here.
+ * Decal anchors use the centred, fitted stage coordinates.
  */
 
 export type Vec3 = [number, number, number];
@@ -138,10 +136,6 @@ const teeConfig: ProductConfig = {
     },
     autoRotateSpeed: 1.2,
     environment: "studio",
-    credit: {
-      label: "T-shirt model — Poly by Google · CC BY 3.0",
-      url: "https://poly.pizza/m/bdOMzzh-fSl",
-    },
   },
   parts: [
     {
@@ -161,7 +155,7 @@ const teeConfig: ProductConfig = {
         id: "chest",
         label: "Chest",
         partId: "body",
-        anchor: { position: [0, 0.2, 0.08], normal: [0, 0, 1] },
+        anchor: { position: [0, 0.2, 0.25], normal: [0, 0, 1] },
         maxSize: [0.9, 0.9],
         method: "print",
       },
@@ -169,7 +163,7 @@ const teeConfig: ProductConfig = {
         id: "back",
         label: "Back",
         partId: "body",
-        anchor: { position: [0, 0.2, -0.08], normal: [0, 0, -1] },
+        anchor: { position: [0, 0.2, -0.25], normal: [0, 0, -1] },
         maxSize: [1.1, 1.2],
         method: "print",
       },
@@ -207,21 +201,16 @@ const mugConfig: ProductConfig = {
   placeholder: "mug",
   model: {
     glb: mugGlb,
-    // Mug is 2.2 wide (body + handle) and its front preset is close (z 3.6):
-    // 0.8 keeps body + handle inside the frame.
+    // Look over the rim while keeping the whole handle in frame.
     scale: 0.8,
     cameraPresets: {
-      front: [0, 0.2, 3.6],
+      front: [0.38, 1.46, 3.6],
       back: [0, 0.2, -3.6],
       side: [3.6, 0.4, 0.5],
       detail: [1, 0.4, 1.5],
     },
     autoRotateSpeed: 1,
     environment: "studio",
-    credit: {
-      label: "Mug model — MilkAndBanana · CC0 1.0",
-      url: "https://poly.pizza/m/54cOZNS04L",
-    },
   },
   parts: [
     {
@@ -250,7 +239,7 @@ const mugConfig: ProductConfig = {
         id: "wrap",
         label: "Wrap",
         partId: "body",
-        anchor: { position: [0, 0, 0.72], normal: [0, 0, 1] },
+        anchor: { position: [-0.255, 0, 0.62], normal: [0, 0, 1] },
         maxSize: [1.0, 0.7],
         method: "print",
       },
@@ -295,9 +284,7 @@ const capConfig: ProductConfig = {
   placeholder: "cap",
   model: {
     glb: capGlb,
-    // The cap's bounding box far exceeds its visual extent (stray vertices in
-    // the source GLB), so the shell under-sizes it; 1.3 pulls it back to frame.
-    scale: 1.3,
+    scale: 1,
     cameraPresets: {
       front: [1.35, 1.5, 2.65],
       back: [0, 0.8, -3.2],
@@ -306,10 +293,6 @@ const capConfig: ProductConfig = {
     },
     autoRotateSpeed: 1,
     environment: "studio",
-    credit: {
-      label: "Cap model — Poly by Google · CC BY 3.0",
-      url: "https://poly.pizza/m/aaC5GgcWEhM",
-    },
   },
   parts: [
     {
@@ -338,8 +321,8 @@ const capConfig: ProductConfig = {
         id: "front-panel",
         label: "Front panel",
         partId: "crown",
-        anchor: { position: [0, 0.35, 0.8], normal: [0, 0.3, 1] },
-        maxSize: [0.6, 0.5],
+        anchor: { position: [0, 0.035, 0.44], normal: [0, 0.3, 1] },
+        maxSize: [0.6, 0.44],
         method: "embroidery",
       },
     ],
@@ -380,10 +363,6 @@ const bottleConfig: ProductConfig = {
     },
     autoRotateSpeed: 1,
     environment: "studio",
-    credit: {
-      label: "Bottle model — Poly by Google · CC BY 3.0",
-      url: "https://poly.pizza/m/dm0ZTuKAs45",
-    },
   },
   parts: [
     {
@@ -412,7 +391,7 @@ const bottleConfig: ProductConfig = {
         id: "front",
         label: "Front",
         partId: "body",
-        anchor: { position: [0, 0, 0.42], normal: [0, 0, 1] },
+        anchor: { position: [0, 0, 0.33], normal: [0, 0, 1] },
         maxSize: [0.6, 0.9],
         method: "etch",
       },

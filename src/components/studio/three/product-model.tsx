@@ -20,7 +20,8 @@ import type { ProductConfig } from "@/lib/products/config";
 import { productConfigs } from "@/lib/products/config";
 import type { Configuration } from "@/lib/products/configuration";
 import { metalnessForPart } from "@/lib/products/material";
-import { addFinishing, fabricCoordinates, fabricTexture } from "./finishing";
+import { fabricTexture } from "./finishing";
+import { useShirtDrape } from "@/components/three/use-shirt-drape";
 import { buildPlaceholder } from "@/components/studio/three/placeholder-models";
 import type { ModelSource } from "@/components/studio/three/use-model-source";
 import {
@@ -230,20 +231,11 @@ function GlbModelInner(props: ModelShellProps) {
   const gltf = useGltfEntry(props.product.model.glb);
   const root = useMemo(() => {
     const model = gltf.scene.clone(true);
-    const bundled = Object.values(productConfigs).some((p) => p.model.glb === props.product.model.glb);
-    // The bundled cap has a constant upward normal, including along the brim.
-    // Clone before repairing it so the shared loader cache stays untouched.
     model.traverse((object) => {
-      if (!(object instanceof THREE.Mesh)) return;
-      object.geometry = object.geometry.clone();
-      if (!bundled) return;
-      const kind = props.product.placeholder;
-      if (kind === "cap") object.geometry.computeVertexNormals();
-      if (kind === "cap" || kind === "tee") fabricCoordinates(object.geometry, kind === "cap");
+      if (object instanceof THREE.Mesh) object.geometry = object.geometry.clone();
     });
-    if (bundled) addFinishing(model, props.product.placeholder);
     return model;
-  }, [gltf, props.product.placeholder, props.product.model.glb]);
+  }, [gltf]);
   return <ModelShell {...props} root={root} owned />;
 }
 
@@ -316,6 +308,7 @@ function ModelShell({
   const groupRef = useRef<THREE.Group>(null);
   const targets = useRef(new Map<string, Target>());
   const reduced = useReducedMotion();
+  useShirtDrape(root, product.placeholder === "tee" && !configuration.decal && !reduced);
   const materials = useRef(new Map<string, THREE.MeshStandardMaterial>());
   const decalTexture = useRef<THREE.Texture | null>(null);
   const decalMeshes = useRef<THREE.Mesh[]>([]);
@@ -323,12 +316,11 @@ function ModelShell({
   const engraveMeshes = useRef<THREE.Mesh[]>([]);
 
   useLayoutEffect(() => {
+    root.scale.setScalar(1);
     const box = new THREE.Box3().setFromObject(root);
     const size = box.getSize(new THREE.Vector3());
     const longest = Math.max(size.x, size.y, size.z) || 1;
     const fit = (2.2 / longest) * product.model.scale;
-    // SETScalar, not multiply: StrictMode re-runs this effect in dev and a
-    // run twice would compound. A fresh clone starts at scale 1.
     root.scale.setScalar(fit);
     // Centre the mid-box on the origin (no floor resting): the cameras,
     // ContactShadows plane and decal anchors are authored for the placeholder
@@ -343,10 +335,12 @@ function ModelShell({
       if (!(obj instanceof THREE.Mesh)) return;
       const part = product.parts.find((p) => p.meshNames.includes(obj.name));
       if (!part) return;
-      const textile = (product.placeholder === "cap" || product.placeholder === "tee") &&
-        Object.values(productConfigs).some((p) => p.model.glb === product.model.glb);
+      const bundled = productConfigs.some((p) => p.model.glb === product.model.glb);
+      const textile = bundled && (product.placeholder === "cap" || product.placeholder === "tee");
       const material = mats.get(part.id) ?? new THREE.MeshStandardMaterial({
-        map: textile ? fabricTexture(product.placeholder, part.id) : null,
+        map: textile ? fabricTexture() : null,
+        vertexColors: bundled && obj.geometry.hasAttribute("color"),
+        side: textile ? THREE.DoubleSide : THREE.FrontSide,
         color: "#ffffff",
         roughness: 0.6,
         metalness: 0,
@@ -422,7 +416,7 @@ function ModelShell({
       if (!(target instanceof THREE.Mesh) || !groupRef.current) { t.dispose(); return; }
 
       const [w, h] = zone.maxSize;
-      const scale = new THREE.Vector3(w * decal.scale, h * decal.scale, 1);
+      const scale = new THREE.Vector3(w * decal.scale, h * decal.scale, product.placeholder === "tee" ? 0.46 : 1);
       const position = new THREE.Vector3(...zone.anchor.position).add(
         new THREE.Vector3(decal.offsetX * w * 0.5, decal.offsetY * h * 0.5, 0),
       );
@@ -451,7 +445,7 @@ function ModelShell({
     return () => {
       cancelled = true;
     };
-  }, [configuration.decal, decalUrl, product.decal.zones, product.parts, root]);
+  }, [configuration.decal, decalUrl, product.decal.zones, product.parts, product.placeholder, root]);
 
   // Engraving: the text is drawn into a transparent texture in the selected
   // font and colour, then projected onto the part's front zone (the decal zone

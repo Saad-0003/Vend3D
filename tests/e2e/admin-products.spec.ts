@@ -187,7 +187,7 @@ test.describe("admin product form", () => {
     await expect(page.getByRole("alert").filter({ hasText: /Wrong file type/i })).toHaveCount(1, SLOW);
 
     // A real, tiny GLB from the repo fixtures is accepted and displayed.
-    await page.getByTestId("admin-model-upload-input").setInputFiles(path.join(__dirname, "..", "..", "src", "assets", "models", "mug.glb"));
+    await page.getByTestId("admin-model-upload-input").setInputFiles(path.join(__dirname, "..", "..", "src", "assets", "3D", "mug.glb"));
     await expect(page.getByText("mug.glb")).toBeVisible(SLOW);
     // The live preview switches from the placeholder to the real viewer.
     await expect(page.getByText("Live preview")).toBeVisible();

@@ -14,14 +14,15 @@ import { canWarmModels } from "@/lib/studio/model-preload";
 import { useFrame } from "@react-three/fiber";
 import { ContactShadows, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
+import { useShirtDrape } from "@/components/three/use-shirt-drape";
 import { StudioLighting } from "@/components/three/studio-lighting";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import ProductViewer3D from "@/components/three/product-viewer-3d";
 
-import capGlb from "@/assets/models/cap.glb";
-import mugGlb from "@/assets/models/mug.glb";
-import shirtGlb from "@/assets/models/shirt.glb";
-import bottleGlb from "@/assets/models/bottle.glb";
+import capGlb from "@/assets/3D/cap.glb";
+import mugGlb from "@/assets/3D/mug.glb";
+import shirtGlb from "@/assets/3D/shirt.glb";
+import bottleGlb from "@/assets/3D/bottle.glb";
 
 const SHIRT_URL = shirtGlb;
 // Hovering the hero preloads the other models so their first studio visit is instant.
@@ -141,7 +142,7 @@ function ShirtRig({ color, onLoaded }: { color: string; onLoaded: () => void }) 
   const { scene } = useGLTF(SHIRT_URL);
   // Clone so unmount-time disposal never poisons drei's loader cache.
   const model = useMemo(() => scene.clone(true), [scene]);
-  const group = useRef<THREE.Group>(null);
+  useShirtDrape(model, !reduced);
 
   const onLoadedRef = useRef(onLoaded);
   onLoadedRef.current = onLoaded;
@@ -150,6 +151,7 @@ function ShirtRig({ color, onLoaded }: { color: string; onLoaded: () => void }) 
   }, [model]);
 
   useLayoutEffect(() => {
+    model.scale.setScalar(1);
     const bounds = new THREE.Box3().setFromObject(model);
     const size = bounds.getSize(new THREE.Vector3());
     const longest = Math.max(size.x, size.y, size.z) || 1;
@@ -170,6 +172,8 @@ function ShirtRig({ color, onLoaded }: { color: string; onLoaded: () => void }) 
       new THREE.MeshStandardMaterial({
         color: latestColor.current,
         roughness: 0.9,
+        vertexColors: true,
+        side: THREE.DoubleSide,
         toneMapped: false,
         metalness: 0,
       }),
@@ -196,7 +200,7 @@ function ShirtRig({ color, onLoaded }: { color: string; onLoaded: () => void }) 
 
   // The camera orbits (OrbitControls); the shirt itself stays put.
   return (
-    <group position={[0, 0.02, 0]} rotation={[0, Math.PI - 0.22, 0]} ref={group}>
+    <group position={[0, 0.02, 0]} rotation={[0, -0.15, 0]}>
       <primitive object={model} />
     </group>
   );
