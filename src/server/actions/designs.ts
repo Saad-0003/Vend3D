@@ -6,6 +6,7 @@ import { Prisma, type Design } from "@prisma/client";
 import { isCartDesignName } from "@/lib/cart/cart-designs";
 import type { DesignDTO } from "@/lib/design-dto";
 import { configurationSchema } from "@/lib/products/configuration";
+import { artworkUrl } from "@/server/artwork";
 import { requireUser } from "@/server/auth";
 import { prisma } from "@/server/db";
 import { allow, LIMITS } from "@/server/rate-limit";
@@ -85,6 +86,8 @@ export async function saveDesignServer(input: {
   if (!(await allow(`design:save:${userId}`, LIMITS.designSave.max, LIMITS.designSave.window))) {
     return { ok: false, error: "Too many saves. Try again in a minute." };
   }
+  const asset = parsed.data.configuration.decal?.assetId;
+  if (asset && !await artworkUrl(userId, asset)) return { ok: false, error: "Reconnect your artwork and try again." };
   const product = await productFor(parsed.data.slug);
   if (!product) return { ok: false, error: "That product is not in the store catalog yet." };
 

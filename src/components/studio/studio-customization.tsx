@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Info, Stamp, SlidersHorizontal } from "lucide-react";
 
 import { DecalControls } from "@/components/studio/decal-controls";
@@ -12,7 +12,8 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { ExtraConfig, ProductConfig } from "@/lib/products/config";
 import type { Configuration } from "@/lib/products/configuration";
 import { useAuthAction } from "@/components/auth/auth-gate";
-import { clearDecalAsset, rememberDecalAsset, setDecalAsset } from "@/lib/products/decal-assets";
+import { useAuthStore } from "@/stores/auth-store";
+import { uploadArtwork } from "@/lib/products/artwork";
 import { SvgEditorDialog } from "@/components/svg-editor/svg-editor-dialog";
 import { sanitizeSvg } from "@/lib/svg-editor/sanitize";
 
@@ -32,7 +33,7 @@ export function DecalPanel({
   configuration: Configuration;
   onChange: (next: Configuration) => void;
   decalUrl: string | null;
-  onDecalChange: () => void;
+  onDecalChange: (preview: string | null) => void;
   reduced: boolean;
 }) {
   const [error, setError] = useState<string | null>(null);
@@ -42,26 +43,51 @@ export function DecalPanel({
   const settings = configuration.decal;
   const zoneId = settings?.zone ?? zones[0]?.id ?? "";
 
-  /** The editor exports an SVG File into the exact same handler as an upload. */
-  function applySvg(svg: string, name: string) {
+  useEffect(() => { if (!editorOpen) onDecalChange(null); }, [editorOpen, onDecalChange]);
+  const [saving, setSaving] = useState(false);
+  const version = useRef(0);
+  const latest = useRef(configuration);
+  useEffect(() => { latest.current = configuration; }, [configuration]);
+  useEffect(() => () => { version.current++; }, []);
+
+  async function attach(file: File) {
+    const owner = useAuthStore.getState().user?.id;
+    if (!owner) return false;
+    const request = ++version.current;
+    setSaving(true);
+    setError(null);
     try {
-      const clean = sanitizeSvg(svg);
-      const safeName = `${product.slug}-${name}`.replace(/[^a-z0-9-]/gi, "-").slice(0, 70) || "design";
-      handleFile(new File([clean], `${safeName}.svg`, { type: "image/svg+xml" }));
-    } catch (problem) {
-      setError(problem instanceof Error ? problem.message : "The design could not be sanitized.");
+      const assetId = await uploadArtwork(file, owner);
+      if (request !== version.current || useAuthStore.getState().user?.id !== owner) return false;
+      onChange({
+        ...latest.current,
+        decal: {
+          zone: zoneId, scale: 1, rotation: 0, offsetX: 0, offsetY: 0, avoidSeams: true,
+          ...latest.current.decal, assetId, name: file.name.slice(0, 80),
+        },
+      });
+      onDecalChange(null);
+      return true;
+    } catch {
+      if (request === version.current) setError("Couldn’t save artwork. Check your connection and retry with a PNG, JPG or SVG under 2 MB.");
+      return false;
+    } finally {
+      if (request === version.current) setSaving(false);
     }
   }
 
-  /** Debounced preview from the editor: same asset store, no persistence churn. */
+  async function applySvg(svg: string, name: string) {
+    const safeName = name.replace(/[^a-z0-9-]/gi, "-").slice(0, 70) || "design";
+    if (!await attach(new File([svg], `${safeName}.svg`, { type: "image/svg+xml" }))) {
+      throw new Error("Couldn’t save artwork. Your draft is still open. Check your connection and retry.");
+    }
+  }
+
   function previewSvg(svg: string) {
     try {
-      const name = settings?.name ?? `${product.slug}-preview.svg`;
-      const blob = new Blob([sanitizeSvg(svg)], { type: "image/svg+xml" });
-      setDecalAsset(product.slug, { url: URL.createObjectURL(blob), name, mime: "image/svg+xml" });
-      onDecalChange();
+      onDecalChange(URL.createObjectURL(new Blob([sanitizeSvg(svg)], { type: "image/svg+xml" })));
     } catch {
-      // A transient preview failure must never replace a working decal.
+      onDecalChange(null);
     }
   }
 
@@ -70,43 +96,15 @@ export function DecalPanel({
   }
 
   function handleFile(file: File | null, problem?: string) {
-    if (!file) {
-      setError(problem ?? null);
-      return;
-    }
-    setError(null);
-    // The chosen File lives in this closure until sign-in succeeds, so the
-    // shopper never has to pick it again.
-    run(() => {
-      const name = file.name.slice(0, 80);
-      setDecalAsset(product.slug, { url: URL.createObjectURL(file), name, mime: file.type });
-      onChange({
-        ...configuration,
-        decal: {
-          name,
-          zone: zones[0]?.id ?? "",
-          scale: 1,
-          rotation: 0,
-          offsetX: 0,
-          offsetY: 0,
-          avoidSeams: true,
-        },
-      });
-      onDecalChange();
-      // Persist the bytes too: a cart line or saved design reopened after a
-      // reload must restore the artwork, not just its transform settings.
-      const reader = new FileReader();
-      reader.onload = () => {
-        rememberDecalAsset(product.slug, name, String(reader.result), file.type);
-      };
-      reader.readAsDataURL(file);
-    });
+    if (!file) return setError(problem ?? null);
+    run(() => { void attach(file); });
   }
 
   function removeDecal() {
-    clearDecalAsset(product.slug);
+    version.current++;
+    setSaving(false);
     onChange({ ...configuration, decal: null });
-    onDecalChange();
+    onDecalChange(null);
   }
 
   return (
@@ -117,6 +115,11 @@ export function DecalPanel({
       description={`Upload artwork for the ${zones.map((z) => z.label.toLowerCase()).join(" or ")}.`}
       reduced={reduced}
     >
+      {saving && <p role="status">Saving private artwork…</p>}
+      {settings && !decalUrl && <div className="text-sm">
+        If {settings.name} doesn’t load, choose the file again to keep its placement.
+        <button type="button" className="min-h-11 underline" onClick={removeDecal}>Remove artwork</button>
+      </div>}
       {decalUrl && settings ? (
         <DecalControls
           zones={zones}

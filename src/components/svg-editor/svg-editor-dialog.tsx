@@ -26,7 +26,7 @@ export function SvgEditorDialog({
   onOpenChange: (open: boolean) => void;
   product: ProductConfig;
   zoneId: string;
-  onApply: (svg: string, name: string) => void;
+  onApply: (svg: string, name: string) => void | Promise<void>;
   onPreview: (svg: string) => void;
 }) {
   const [dirty, setDirty] = useState(false);

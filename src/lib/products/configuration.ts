@@ -40,6 +40,7 @@ export const configurationSchema = z.object({
   }),
   decal: z
     .object({
+      assetId: z.string().uuid().optional(),
       name: z.string().max(80),
       zone: z.string(),
       scale: z.number().min(DECAL_LIMITS.scale.min).max(DECAL_LIMITS.scale.max),

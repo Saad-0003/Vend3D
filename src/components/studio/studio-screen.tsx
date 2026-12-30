@@ -30,7 +30,8 @@ import {
   parseConfiguration,
   type Configuration,
 } from "@/lib/products/configuration";
-import { getDecalAsset } from "@/lib/products/decal-assets";
+import { loadArtwork } from "@/lib/products/artwork";
+import { useAuthStore } from "@/stores/auth-store";
 import { makeCustomization } from "@/lib/products/customization";
 import { isConfigurationDirty } from "@/lib/studio/dirty";
 import { getConfiguratorStore, selectTotalCents } from "@/stores/configurator-store";
@@ -90,7 +91,12 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
   const modelState = useModelSource();
   const source = modelState === "checking" ? null : modelState;
   const [autoRotate, setAutoRotate] = useState(false);
-  const [decalUrl, setDecalUrl] = useState<string | null>(null);
+  const owner = useAuthStore((s) => s.user?.id);
+  const assetId = configuration.decal?.assetId;
+  const [artwork, setArtwork] = useState<{ key: string; url: string } | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const assetKey = owner && assetId ? `${owner}/${assetId}` : null;
+  const decalUrl = artwork && artwork.key === assetKey ? artwork.url : null;
   const handle = useRef<CanvasHandle | null>(null);
 
   /**
@@ -133,8 +139,26 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
   }, [init, product, search, store]);
 
   useEffect(() => {
-    setDecalUrl(getDecalAsset(product.slug, configuration.decal?.name)?.url ?? null);
-  }, [product.slug, configuration.decal]);
+    if (!assetKey || !assetId) {
+      setArtwork(null);
+      return;
+    }
+    const controller = new AbortController();
+    let url: string | undefined;
+    loadArtwork(assetId, controller.signal).then((blob) => {
+      if (controller.signal.aborted) return;
+      url = URL.createObjectURL(blob);
+      setArtwork({ key: assetKey, url });
+    }).catch(() => {
+      if (!controller.signal.aborted) toast.error("Open Artwork to reconnect your missing image.");
+    });
+    return () => {
+      controller.abort();
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [assetId, assetKey]);
+
+  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
   // Tab close or reload: the browser owns the wording, we only ask it to prompt.
   useEffect(() => {
@@ -178,6 +202,10 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
   }
 
   function handleAddToCart() {
+    if (configuration.decal && !decalUrl) {
+      toast.error("Wait for artwork to load or reconnect it in Artwork.");
+      return;
+    }
     const customization = makeCustomization(configuration, quantity);
     useCartStore.getState().addLine({
       slug: product.slug,
@@ -199,6 +227,10 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
   }
 
   function handleSaveDesign(name: string) {
+    if (configuration.decal && !decalUrl) {
+      toast.error("Wait for artwork to load or reconnect it in Artwork.");
+      return;
+    }
     useDesignsStore.getState().saveDesign({
       name,
       slug: product.slug,
@@ -252,9 +284,10 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
   const suggestions = catalog.filter((p) => p.id !== product.slug).slice(0, 4);
 
   const tools = studioTools({
+    owner,
     product, configuration, reduced, decalUrl,
     onChange: (next) => update(product, next),
-    onDecalChange: () => setDecalUrl(getDecalAsset(product.slug)?.url ?? null),
+    onDecalChange: setPreview,
   });
 
   return (
@@ -295,7 +328,7 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
           product={product}
           configuration={configuration}
           source={source}
-          decalUrl={decalUrl}
+          decalUrl={preview ?? decalUrl}
           autoRotate={autoRotate}
           reduced={reduced}
           canUndo={history.past.length > 0}

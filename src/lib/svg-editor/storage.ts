@@ -1,3 +1,4 @@
+import { useAuthStore } from "@/stores/auth-store";
 import { parseDocument } from "@/lib/svg-editor/model";
 import type { DesignDocument } from "@/lib/svg-editor/types";
 
@@ -7,9 +8,12 @@ import type { DesignDocument } from "@/lib/svg-editor/types";
  * backend, no server action, and quota errors degrade to an in-memory session.
  */
 
-const DRAFTS_INDEX = "vend3d-svg-editor:drafts";
-const DRAFT_KEY = (slug: string, id: string) => `vend3d-svg-editor:draft:${slug}:${id}`;
-const DESIGNS_KEY = (slug: string) => `vend3d-svg-editor:designs:${slug}`;
+function scope(key: string) {
+  return `vend3d-svg-editor:${useAuthStore.getState().user?.id ?? "guest"}:${key}`;
+}
+const DRAFTS_INDEX = () => scope("drafts");
+const DRAFT_KEY = (slug: string, id: string) => scope(`draft:${slug}:${id}`);
+const DESIGNS_KEY = (slug: string) => scope(`designs:${slug}`);
 const MAX_SAVED = 30;
 
 export type SavedSvgDesign = {
@@ -46,13 +50,13 @@ export function write(key: string, value: unknown): string | null {
 export function saveDraft(slug: string, document: DesignDocument): string | null {
   const error = write(DRAFT_KEY(slug, document.id), document);
   if (error) return error;
-  const index = (read(DRAFTS_INDEX) as Record<string, string> | null) ?? {};
+  const index = (read(DRAFTS_INDEX()) as Record<string, string> | null) ?? {};
   index[slug] = document.id;
-  return write(DRAFTS_INDEX, index);
+  return write(DRAFTS_INDEX(), index);
 }
 
 export function loadLatestDraft(slug: string): DesignDocument | null {
-  const index = read(DRAFTS_INDEX) as Record<string, string> | null;
+  const index = read(DRAFTS_INDEX()) as Record<string, string> | null;
   const id = index?.[slug];
   if (!id) return null;
   return parseDocument(read(DRAFT_KEY(slug, id)));
@@ -62,10 +66,10 @@ export function clearDraft(slug: string, id: string): void {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.removeItem(DRAFT_KEY(slug, id));
-    const index = (read(DRAFTS_INDEX) as Record<string, string> | null) ?? {};
+    const index = (read(DRAFTS_INDEX()) as Record<string, string> | null) ?? {};
     if (index[slug] === id) {
       delete index[slug];
-      window.localStorage.setItem(DRAFTS_INDEX, JSON.stringify(index));
+      window.localStorage.setItem(DRAFTS_INDEX(), JSON.stringify(index));
     }
   } catch {
     // Best effort: a stale draft is overwritten by the next autosave.

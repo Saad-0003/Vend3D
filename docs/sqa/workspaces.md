@@ -30,3 +30,7 @@ Shared workspace uses one stable editing surface. Side tools move below the stag
 ## Phase 20
 
 Studio now fills the viewport. Product navigation and camera choices collapse into menus. The purchase bar remains visible at rest. Done returns from compact editing to purchase. The 15-size regression requires at least 60% viewport height and 62% width at rest, without scrolling to purchase. WebGL-disabled users see an explicitly static reference.
+
+## Phase 21
+
+Private uploads use a server-assigned UUID, scoped access and bounded PNG representation. Unit checks use a mocked bucket. Verify bucket configuration, CORS, actual owner isolation, persistence across devices and account changes against isolated storage before release. Existing name-only decals require deliberate reconnection. The private PNG preserves placement and appearance, while editable vectors stay in the browser draft.

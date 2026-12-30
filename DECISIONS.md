@@ -2065,3 +2065,7 @@ Local-first writes could show a published product after a server rejection. Conf
 ### D-140 · Separate public browser checks
 
 A dedicated production server on loopback makes the public suite independent of the configured deployment URL. Use bundled products and dummy loopback services in CI. Keep authenticated flows separate until an isolated backend is available. Reusing a browser-local sign-in seed cannot verify a protected server action.
+
+### D-141 · Immutable artwork identity
+
+Keep the v1 transform schema compatible by adding an optional UUID. Rasterize sanitized artwork in the browser, validate bounded PNG headers server-side and upload through an authenticated same-origin endpoint so the server can check the file before storage. Use short-lived signed reads and revoke transient browser URLs. Filename matches cannot establish ownership for legacy drafts. Ask for reconnection instead. Keep private images when a design is removed because orders and duplicates can still reference them.

@@ -53,7 +53,7 @@ type Props = {
   product: ProductConfig;
   zoneId: string;
   onClose: () => void;
-  onApply: (svg: string, name: string) => void;
+  onApply: (svg: string, name: string) => void | Promise<void>;
   onPreview: (svg: string) => void;
   onDirtyChange?: (dirty: boolean) => void;
 };
@@ -262,7 +262,7 @@ export function SvgEditor({ product, zoneId, onClose, onApply, onPreview, onDirt
     run(async () => {
       try {
         const { svg, fontsMissing } = await documentToSvg(doc, { texture: true });
-        onApply(svg, doc.name);
+        await onApply(svg, doc.name);
         setBaseline(JSON.stringify(doc));
         setHasApplied(true);
         if (fontsMissing) toast.warning("A font could not be embedded; a system fallback was used in the export.");

@@ -13,6 +13,7 @@ import {
 import { configurationSchema } from "@/lib/products/configuration";
 import { configurationKey } from "@/lib/products/customization";
 import type { CartLine } from "@/stores/cart-store";
+import { artworkUrl } from "@/server/artwork";
 import { requireUser } from "@/server/auth";
 import { prisma } from "@/server/db";
 import { uploadThumbnail } from "@/server/supabase-admin";
@@ -62,7 +63,7 @@ export async function getCartServer(): Promise<CartLine[] | null> {
  * the configuration because CartItem has no config column in the MVP schema.
  */
 export async function syncCartServer(input: unknown): Promise<CartLine[] | null> {
-  const parsed = z.array(lineSchema).safeParse(input);
+  const parsed = z.array(lineSchema).max(50).safeParse(input);
   if (!parsed.success) return null;
   let userId: string;
   try {
@@ -71,6 +72,10 @@ export async function syncCartServer(input: unknown): Promise<CartLine[] | null>
     return null;
   }
 
+  const assets = new Set(parsed.data.map((line) => line.configuration.decal?.assetId));
+  for (const id of assets) {
+    if (id && !await artworkUrl(userId, id)) return null;
+  }
   // Resolve products and reusable designs outside the transaction. A repeated
   // sync must update the existing "Cart · …" rows, not add new ones.
   const products = new Map<string, Product>();
