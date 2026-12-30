@@ -14,12 +14,13 @@ function subscribe(listener: () => void) {
 
 export type WorkspaceTool = { id: string; label: string; icon: LucideIcon; content: ReactNode };
 
-export function Workspace({ header, children, tools, footer, defaultTool }: {
+export function Workspace({ header, children, tools, footer, defaultTool, showFooter }: {
   header: ReactNode;
   children: ReactNode;
   tools: WorkspaceTool[];
   footer?: ReactNode;
   defaultTool?: string;
+  showFooter?: boolean;
 }) {
   const panel = useId();
   const desktop = useSyncExternalStore(subscribe, () => window.matchMedia(wide).matches, () => false);
@@ -40,7 +41,7 @@ export function Workspace({ header, children, tools, footer, defaultTool }: {
   }
 
   return (
-    <div className={styles.shell} data-workspace data-open={!!active}
+    <div className={styles.shell} data-workspace data-open={!!active && !showFooter}
       onKeyDown={(event) => {
         if (event.key === "Escape" && active && !event.defaultPrevented &&
           !event.nativeEvent.isComposing && event.currentTarget.contains(event.target as Node)) {

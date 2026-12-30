@@ -130,7 +130,7 @@ export function reconcile(product: ProductConfig, input: Configuration): Configu
     enabled: product.engrave.enabled && input.engrave.enabled,
     text: input.engrave.text.slice(0, product.engrave.maxChars || 0),
     font: fontIds.includes(input.engrave.font) ? input.engrave.font : (fontIds[0] ?? ""),
-    color: isHex(input.engrave.color) ? input.engrave.color.toUpperCase() : ENGRAVE_COLOR_DEFAULT,
+    color: (isHex(input.engrave.color) ? input.engrave.color : ENGRAVE_COLOR_DEFAULT).toUpperCase(),
     depthMm: input.engrave.depthMm,
     sizePct: input.engrave.sizePct,
   };

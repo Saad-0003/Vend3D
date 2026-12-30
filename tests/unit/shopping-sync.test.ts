@@ -105,6 +105,48 @@ it("stops invalid, throttled and missing-product saves", async () => {
   expect(design.create).not.toHaveBeenCalled();
 });
 
+it("returns a confirmed save after an interrupted response without re-uploading the image", async () => {
+  const retry = { ...input, requestId: id };
+  design.findFirst.mockResolvedValueOnce(row).mockResolvedValueOnce({ ...row, config: {} });
+  expect(await pushSaveDesign(retry)).toMatchObject({ id, thumbnail: "/preview" });
+  expect(design.findFirst).toHaveBeenCalledWith({ where: { id, userId, productId: item.id } });
+  expect(await pushSaveDesign(retry)).toBeNull();
+  expect(mocks.uploadThumbnail).not.toHaveBeenCalled();
+  expect(design.create).not.toHaveBeenCalled();
+});
+
+it("saves a design without a preview and uses the request ID for future retries", async () => {
+  expect(await pushSaveDesign({ ...input, requestId: id, thumbnail: "" })).toMatchObject({ id, thumbnail: "" });
+  expect(design.create).toHaveBeenCalledWith({ data: expect.objectContaining({ id, userId }) });
+  expect(mocks.uploadThumbnail).not.toHaveBeenCalled();
+});
+
+it("does not confirm renames when the saved row disappears or becomes unreadable", async () => {
+  expect(await pushRenameDesign("invalid", "Test")).toBeNull();
+  expect(design.updateMany).not.toHaveBeenCalled();
+  design.updateMany.mockResolvedValue({ count: 1 });
+  design.findUnique.mockResolvedValueOnce(null).mockResolvedValueOnce({ ...row, config: {} });
+  expect(await pushRenameDesign(id, "Test")).toBeNull();
+  expect(await pushRenameDesign(id, "Test")).toBeNull();
+});
+
+it("leaves the previous cart intact when IDs repeat or a product is unavailable", async () => {
+  expect(await pushCart([line, line])).toBeNull();
+  expect(product.findMany).not.toHaveBeenCalled();
+  product.findMany.mockResolvedValueOnce([]);
+  expect(await pushCart([line])).toBeNull();
+  expect(cartItem.deleteMany).not.toHaveBeenCalled();
+  expect(mocks.uploadThumbnail).not.toHaveBeenCalled();
+});
+
+it("uses a blank preview when the image is missing or the upload fails", async () => {
+  expect(await pushCart([{ ...line, thumbnail: "" }])).toMatchObject([{ thumbnail: "" }]);
+  expect(mocks.uploadThumbnail).not.toHaveBeenCalled();
+  mocks.uploadThumbnail.mockResolvedValueOnce(null);
+  expect(await pushCart([line])).toMatchObject([{ thumbnail: "" }]);
+  expect(mocks.uploadThumbnail).toHaveBeenCalledTimes(1);
+});
+
 it("uses server prices and IDs on cart push, then reads only supported versions", async () => {
   const saved = await pushCart([line]);
   expect(saved).toEqual([{ ...line, id: "server", thumbnail: "/preview", unitCents: item.basePriceCents }]);

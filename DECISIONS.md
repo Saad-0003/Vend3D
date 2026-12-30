@@ -2073,3 +2073,7 @@ Keep the v1 transform schema compatible by adding an optional UUID. Rasterize sa
 ### D-142 · Server catalog precedence
 
 A successful catalog response owns availability, published metadata and prices. Keep browser mirrors only as an offline fallback. Validate extended settings at the server boundary to avoid shipping the admin schema in the storefront. Preserve authored presets for identifier-only seed records.
+
+### D-143 · Viewport allocation supersedes D-133
+
+The former fixed mobile stage left about 165 px of preview at 375 × 667. Let the Studio and editor take the remaining viewport height. Put tools below the canvas in narrow portrait layouts and beside it in landscape. Keep each tool mounted to preserve edits. Hide the phone purchase bar while editing and restore it on Done or when the save form opens. This avoids covering the preview with floating purchase controls.

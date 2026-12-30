@@ -26,12 +26,14 @@ export function studioTools({
   onChange,
   decalUrl,
   onDecalChange,
+  onUploading,
   reduced,
 }: {
   product: ProductConfig;
   configuration: Configuration;
   onChange: (next: Configuration) => void;
   decalUrl: string | null;
+  onUploading: (active: boolean) => void;
   onDecalChange: (preview: string | null) => void;
   reduced: boolean;
 }) {
@@ -41,7 +43,7 @@ export function studioTools({
     { id: "finish", label: "Finish", icon: Gauge, content: <FinishSection {...common} /> },
     { id: "engrave", label: "Text", icon: Type, content: <EngraveSection {...common} /> },
     { id: "decal", label: "Artwork", icon: ImagePlus,
-      content: <DecalPanel {...common} decalUrl={decalUrl} onDecalChange={onDecalChange} /> },
+      content: <DecalPanel {...common} onUploading={onUploading} decalUrl={decalUrl} onDecalChange={onDecalChange} /> },
     { id: "options", label: "Options", icon: SlidersHorizontal, content: <OptionsPanel {...common} /> },
   ];
   return tools.filter(({ id }) => sectionsFor(product).some((key) => id === key));

@@ -111,6 +111,8 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
    */
   const [baseline, setBaseline] = useState<Configuration | null>(null);
   const [pendingHref, setPendingHref] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [saveOpen, setSaveOpen] = useState(false);
   /** Set when the leave dialog's "Save design" was chosen; consumed by save. */
   const leaveAfterSave = useRef<string | null>(null);
@@ -216,7 +218,7 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
 
   const editingId = search.get("line");
   function handleAddToCart() {
-    if (configuration.decal && !decalUrl) {
+    if (uploading || (configuration.decal && !decalUrl)) {
       toast.error("Wait for artwork to load or reconnect it in Artwork.");
       return;
     }
@@ -246,7 +248,7 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
   }
 
   function handleSaveDesign(name: string) {
-    if (configuration.decal && !decalUrl) {
+    if (uploading || (configuration.decal && !decalUrl)) {
       toast.error("Wait for artwork to load or reconnect it in Artwork.");
       return;
     }
@@ -308,11 +310,12 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
     product, configuration, reduced, decalUrl,
     onChange: (next) => update(product, next),
     onDecalChange: setPreview,
+    onUploading: setUploading,
   });
 
   return (
     <div className="lux">
-      <Workspace tools={tools} defaultTool={tools[0]?.id}
+      <Workspace tools={tools} defaultTool={tools[0]?.id} showFooter={saveOpen}
         header={
           <nav aria-label="Studio navigation" className="flex h-12 items-center gap-2 px-2 lg:h-14 lg:px-5">
             <Link href="/shop" aria-label="Back to shop" className="grid size-11 shrink-0 place-items-center">
@@ -321,11 +324,11 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
             <Link href="/" className="lux-display hidden text-xl sm:block">Vend3D</Link>
             <span className="lux-mono mx-3 hidden text-xs uppercase tracking-widest text-[var(--lime)] sm:block">Studio</span>
             <h1 className="flex-1 truncate text-center font-sans text-sm font-medium sm:text-left sm:text-base" title={product.name}>{product.name}</h1>
-            <Popover>
+            <Popover open={menuOpen} onOpenChange={setMenuOpen}>
               <PopoverTrigger aria-label="Studio menu" className="grid size-11 shrink-0 place-items-center"><Menu size={20} /></PopoverTrigger>
               <PopoverContent align="end" aria-label="Studio menu" className="flex w-52 flex-col bg-[var(--surface-2)] text-[var(--ivory)]">
                 {([["Home", "/"], ["Product details", "#section-details"], ["All products", "/shop"], ["My designs", "/designs"], ["Cart", "/cart"]] as const).map(([label, href]) =>
-                  <Link key={href} href={href} className="flex min-h-11 items-center hover:text-[var(--lime)]">{label}</Link>)}
+                  <Link key={href} href={href} onClick={() => setMenuOpen(false)} className="flex min-h-11 items-center hover:text-[var(--lime)]">{label}</Link>)}
               </PopoverContent>
             </Popover>
           </nav>

@@ -1,5 +1,18 @@
 # Coverage report
 
+## Phase 34
+
+All 553 Vitest tests passed in 86 files. The scope remains libraries, stores and server actions. Component and browser behavior is evaluated separately in the [workspace verification report](workspaces.md#phase-34).
+
+| Metric | Phase 17 | Phase 34 covered | Phase 34 | Target |
+| --- | ---: | ---: | ---: | ---: |
+| Statements | 82.44% | 2684 / 2950 | 90.98% | 85% |
+| Branches | 71.42% | 1705 / 2043 | 83.45% | 80% |
+| Functions | 85.43% | 725 / 780 | 92.94% | 90% |
+| Lines | 85.07% | 2298 / 2465 | 93.22% | 90% |
+
+## Earlier baselines
+
 Phase 17 passed 518 Vitest tests in 75 files. The configured scope includes libraries, stores and server actions. Phase 6 measured 456 tests in 63 files. The original pre-enhancement line baseline was 73.22%.
 
 | Metric | Phase 6 | Phase 17 covered | Phase 17 | Target |

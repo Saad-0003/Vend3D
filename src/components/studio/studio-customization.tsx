@@ -27,12 +27,14 @@ export function DecalPanel({
   onChange,
   decalUrl,
   onDecalChange,
+  onUploading,
   reduced,
 }: {
   product: ProductConfig;
   configuration: Configuration;
   onChange: (next: Configuration) => void;
   decalUrl: string | null;
+  onUploading: (active: boolean) => void;
   onDecalChange: (preview: string | null) => void;
   reduced: boolean;
 }) {
@@ -45,6 +47,10 @@ export function DecalPanel({
 
   useEffect(() => { if (!editorOpen) onDecalChange(null); }, [editorOpen, onDecalChange]);
   const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    onUploading(saving);
+    return () => onUploading(false);
+  }, [saving, onUploading]);
   const version = useRef(0);
   const change = useRef(onChange);
   useEffect(() => { change.current = onChange; }, [onChange]);

@@ -82,3 +82,49 @@ Respect reduced motion on studio card tilt and product entry, keep touch and hov
 ## Phase 33
 
 Pause rendering when the viewer is offscreen or the document is hidden. Respect the existing data saver and connection policy for card prefetch. Bounded checkout reads detect oversized carts and the latest catalog request wins after refresh. Recheck route bundle sizes and physically profile memory on mobile.
+
+## Phase 34
+
+### Workspace measurements
+
+Chromium, production build, software WebGL, default zoom. Measurements refer to the visible page canvas element, before opening an inspector on phones. Camera tools overlay that element. The canvas rectangle is larger than the rendered product. A 15 px scrollbar is included in desktop browser viewport widths.
+
+| Viewport | Canvas in CSS pixels | Height used | Layout |
+| --- | --- | ---: | --- |
+| 320 × 568 | 305 × 410 | 72% | Bottom tools, compact purchase |
+| 375 × 667 | 360 × 509 | 76% | Bottom tools, compact purchase |
+| 812 × 375 | 729 × 273 | 73% | Left tools, camera menu |
+| 1080 × 730 | 693 × 612 | 84% | Side tools and open inspector |
+| 1440 × 900 | 957 × 782 | 87% | Side tools and open inspector |
+
+The original 375 × 667 layout left approximately 165 px for the preview, based on a 233 px stage and 68 px toolbar inset. The new default canvas gains 344 px. On short landscape screens the first revision put the camera controls over the brim of the cap. The revised camera menu cleared the brim in a follow-up screenshot.
+
+### Final verification
+
+- Lint, typecheck and production build passed. First-load JavaScript measured 199 kB on Home and 229 kB on Shop against a 250 kB budget.
+- All 553 Vitest tests passed in 86 files. [Coverage](coverage-report.md) reached 93.22% lines, 90.98% statements, 83.45% branches and 92.94% functions.
+- All 102 guest Playwright tests passed across Chromium and WebKit, including Studio checks at 15 viewport sizes. After normalizing the engraving fallback color, all 10 Studio tests passed again on the final build. These 10 are a subset of the 102.
+
+The branch started this sequence at `6f70c24`. The root contract and design references guided each change. The Impeccable detector returned no component findings after the support callout change. Keyboard tests cover Escape focus restoration, composition, editor shortcuts and panel state. Regression tests exercise signed image access, interrupted saves, product settings, cart identity, modal controls and pricing. Final editor checks corrected distribution endpoints, locked layer movement, grouped bounds, hidden exports and multiline text alignment.
+
+### UI review
+
+My provisional assessment is **8.8/10**. This is a weighted design review of the available evidence. Actual shopper research and device testing could change the result.
+
+| Area | Weight | Score | Evidence and limitation |
+| --- | ---: | ---: | --- |
+| Visual hierarchy | 15% | 8.9 | Consistent tool hierarchy and palette. Model finish still needs review on hardware. |
+| Workspace | 20% | 9.3 | Large phone canvas, visible purchase actions at rest and collapsible panels. Test editing with the software keyboard. |
+| Discovery | 10% | 9.0 | Product and color choices remain available through static fallback. |
+| 3D and editing | 20% | 8.4 | Better placement and export consistency. Applied artwork travels as a PNG and the editable source stays local. |
+| Commerce | 15% | 8.5 | Preflight checks and cart continuity have mock-backed tests. Multi-account checkout remains unverified. |
+| Accessibility | 10% | 8.7 | Keyboard and reduced-motion paths tested. Physical assistive technology checks remain open. |
+| Performance | 10% | 8.6 | Route budgets pass. Real mobile GPU cost and battery impact remain unknown. |
+
+### Remaining release checks
+
+- Use the existing migration for the address book in an isolated database. Verify owner-only reads, concurrent edits, unavailable storage, expired sessions and the admin role on that system. No migration was run here.
+- Verify two images with identical filenames on separate devices, including original placement, deletion with Undo and duplicate thumbnail survival. A private PNG is an applied image. Editable vector history remains local. Name-only artwork requires reconnection.
+- Test simultaneous edits from two disconnected tabs and confirm cart totals on reconnect. Idle tabs refresh from storage. Conflicting writes still need explicit verification.
+- Confirm iOS and Android keyboard resizing and safe areas, touch precision, screen reader announcements, battery use and GPU memory on physical hardware. Browser emulation and source checks cannot certify these.
+- Keep branch review and deployment separate. No merge, push, or deployment was performed.

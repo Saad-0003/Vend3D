@@ -148,4 +148,31 @@ describe("supabaseAuthService (Phase 3)", () => {
     const result = await supabaseAuthService.signIn({ email: USER.email, password: "wrong" });
     expect(result).toEqual({ ok: false, error: "Incorrect email or password." });
   });
+
+  it("handles provider errors without caching a new identity", async () => {
+    const input = { email: USER.email, password: "demo-only", name: "Sample" };
+    for (const [error, pattern] of [
+      [new Error("Email not confirmed"), /confirm your account/],
+      [new Error("already registered"), /already exists/],
+      [{ code: "over_email_send_rate_limit" }, /Too many/],
+      [new Error("offline"), /create your account/],
+    ] as const) {
+      mocks.signUp.mockResolvedValue({ data: {}, error });
+      const result = await supabaseAuthService.signUp(input);
+      expect(result.ok).toBe(false);
+      if (!result.ok) expect(result.error).toMatch(pattern);
+    }
+    mocks.signUp.mockResolvedValue({ data: { user: USER, session: {} }, error: null });
+    mocks.ensureProfile.mockResolvedValueOnce({ ok: false, error: "Try again" });
+    expect((await supabaseAuthService.signUp(input)).ok).toBe(false);
+    expect((await supabaseAuthService.signUp(input)).ok).toBe(true);
+    expect(supabaseAuthService.getSessionState().status).toBe("active");
+    mocks.signOut.mockResolvedValueOnce({ error: new Error("offline") });
+    await expect(supabaseAuthService.signOut()).rejects.toThrow();
+    mocks.signOut.mockResolvedValueOnce({ error: null });
+    await supabaseAuthService.signOut();
+    expect(supabaseAuthService.getSessionState().status).toBe("signed-out");
+    mocks.getSession.mockResolvedValue({ data: { session: null } });
+    expect(await supabaseAuthService.hydrateSession?.()).toEqual({ status: "signed-out" });
+  });
 });

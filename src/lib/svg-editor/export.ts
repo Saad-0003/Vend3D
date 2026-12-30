@@ -129,8 +129,7 @@ function shapeMarkup(node: ShapeNode, inlineFont: string | null): string {
     case "image":
       return `<image x="0" y="0" width="${num(node.width)}" height="${num(node.height)}" preserveAspectRatio="xMidYMid meet" href="${esc(node.src)}"${commonAttrs(node)}/>`;
     case "text": {
-      const attrs = `fill="${esc(node.fill)}" font-size="${num(node.fontSize)}" font-family="${esc(inlineFont ?? "sans-serif")}" font-weight="${node.fontStyle === "bold" ? 700 : 400}" text-anchor="${node.align}"${commonAttrs(node)}`;
-      if (inlineFont) return `<text x="${num(node.align === "center" ? node.width / 2 : node.align === "right" ? node.width : 0)}" y="${num(node.fontSize)}" ${attrs}>${esc(node.text)}</text>`;
+      const attrs = `fill="${esc(node.fill)}" font-size="${num(node.fontSize)}" font-family="${esc(inlineFont ?? "sans-serif")}" font-weight="${node.fontStyle === "bold" ? 700 : 400}" text-anchor="${node.align === "right" ? "end" : node.align === "center" ? "middle" : "start"}"${commonAttrs(node)}`;
       return node.text
         .split("\n")
         .map((line, i) => `<text x="${num(node.align === "center" ? node.width / 2 : node.align === "right" ? node.width : 0)}" y="${num(node.fontSize * (1 + i * 1.2))}" ${attrs}>${esc(line)}</text>`)
@@ -146,7 +145,7 @@ async function textToPath(node: Extract<ShapeNode, { type: "text" }>): Promise<s
   node.text.split("\n").forEach((line, i) => {
     if (!line.trim()) return;
     const width = font.getAdvanceWidth(line, node.fontSize);
-    const x = node.align === "center" ? -width / 2 : node.align === "right" ? -width : 0;
+    const x = node.align === "center" ? (node.width - width) / 2 : node.align === "right" ? node.width - width : 0;
     const path = font.getPath(line, x, node.fontSize * (1 + i * 1.2), node.fontSize);
     paths.push(path.toPathData(2));
   });
@@ -155,11 +154,11 @@ async function textToPath(node: Extract<ShapeNode, { type: "text" }>): Promise<s
 }
 
 async function nodeMarkup(node: DesignNode): Promise<string> {
+  if (!node.visible) return "";
   if (node.type === "group") {
     const children = (await Promise.all(node.children.map(nodeMarkup))).join("");
     return `<g transform="translate(${num(node.x)} ${num(node.y)}) rotate(${num(node.rotation)})" opacity="${num(node.opacity)}">${children}</g>`;
   }
-  if (!node.visible) return "";
   // The wrapper owns position, rotation and opacity; children own only shape.
   const wrapped = { ...node, x: 0, y: 0, rotation: 0, opacity: 1 };
   let body: string;

@@ -247,7 +247,7 @@ export function pasteNodes(doc: DesignDocument, sources: DesignNode[]): DesignDo
 export function groupNodes(doc: DesignDocument, ids: string[]): DesignDocument {
   if (ids.length < 2) return doc;
   const selected = doc.nodes.filter((node) => ids.includes(node.id));
-  if (selected.length < 2) return doc;
+  if (selected.length < 2 || selected.some((node) => node.type === "group" || node.locked)) return doc;
   const minX = Math.min(...selected.map((node) => node.x));
   const minY = Math.min(...selected.map((node) => node.y));
   const children = selected.map((node) => ({ ...node, x: node.x - minX, y: node.y - minY })) as ShapeNode[];
@@ -310,11 +310,11 @@ export function boundsOf(node: DesignNode): Bounds {
   }
   if (node.type === "group") {
     const boxes = node.children.map((child) => boundsOf(child));
-    const minX = Math.min(node.x, ...boxes.map((b) => b.x));
-    const minY = Math.min(node.y, ...boxes.map((b) => b.y));
+    const minX = Math.min(0, ...boxes.map((b) => b.x));
+    const minY = Math.min(0, ...boxes.map((b) => b.y));
     return {
-      x: minX,
-      y: minY,
+      x: minX + node.x,
+      y: minY + node.y,
       width: Math.max(1, Math.max(...boxes.map((b) => b.x + b.width)) - minX),
       height: Math.max(1, Math.max(...boxes.map((b) => b.y + b.height)) - minY),
     };
@@ -361,10 +361,11 @@ export function nudge(doc: DesignDocument, ids: string[], dx: number, dy: number
   return {
     ...doc,
     nodes: doc.nodes.map((node) => {
+      if (node.locked) return node;
       if (set.has(node.id)) return { ...node, x: node.x + dx, y: node.y + dy };
       if (node.type !== "group") return node;
       const children = node.children.map((child) =>
-        set.has(child.id) ? { ...child, x: child.x + dx, y: child.y + dy } : child,
+        !child.locked && set.has(child.id) ? { ...child, x: child.x + dx, y: child.y + dy } : child,
       );
       return { ...node, children };
     }),
@@ -401,7 +402,7 @@ export function distributeNodes(doc: DesignDocument, ids: string[], axis: "x" | 
   const last = boxes[boxes.length - 1];
   if (!first || !last) return doc;
   const start = axis === "x" ? first.box.x : first.box.y;
-  const end = axis === "x" ? last.box.x : last.box.y;
+  const end = axis === "x" ? last.box.x + last.box.width : last.box.y + last.box.height;
   const span = boxes.reduce((sum, b) => sum + (axis === "x" ? b.box.width : b.box.height), 0);
   const gap = (end - start - span) / (boxes.length - 1);
   let cursor = start;
