@@ -70,3 +70,7 @@ Show failed synchronization before payment, require another review when cart dat
 ## Phase 30
 
 The product list waits for the server response, with explicit connection errors. Form links jump to four focusable sections. Compact order rows put the customer and order link first, keeping totals, status and action controls in the same row group.
+
+## Phase 31
+
+Remove the illustrative review count, identify sample stories, explain touch and keyboard finish previews, and distinguish private artwork from potentially public thumbnails. Align callouts with the existing support typography and neutral border.

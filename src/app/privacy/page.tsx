@@ -19,7 +19,7 @@ export default function Page() {
         [
           "what-we-handle",
           "Your account and designs",
-          "Supabase handles sign-in. Saved designs, uploaded artwork, cart items and orders can be linked to your account on the server. Orders include shipping details. Addresses you save in your profile stay in your account. Profile photos have a public URL, so choose an image you are comfortable sharing.",
+          "Supabase handles sign-in. Saved designs, uploaded artwork, cart items and orders can be linked to your account on the server. Orders include shipping details. Addresses you save in your profile stay in your account. Uploaded artwork is stored privately. Preview thumbnails and profile photos can have public URLs. Use sample images you are comfortable sharing.",
         ],
         [
           "how-we-use-it",
@@ -29,7 +29,7 @@ export default function Page() {
         [
           "cookies-and-storage",
           "On this device",
-          "Cookies maintain your session. The browser can also keep drafts and local copies of your shopping data. Sign out on shared devices. Clearing browser storage leaves server records in place.",
+          "Cookies maintain your session. The browser can also keep drafts and local copies of your shopping data. Sign out on shared devices. Clearing local copies removes this account’s browser drafts and leaves server records in place. Download editable artwork before clearing it.",
         ],
         [
           "retention-and-contact",

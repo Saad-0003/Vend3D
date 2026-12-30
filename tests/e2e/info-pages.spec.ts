@@ -183,7 +183,7 @@ test.describe("footer wiring", () => {
     await page.getByRole("link", { name: /See all reviews/ }).click();
     await expect(page).toHaveURL(/\/reviews$/, SLOW);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      "Creators launch drops without waiting.",
+      "How a design takes shape.",
     );
     await expect
       .poll(() => page.evaluate(() => window.scrollY))

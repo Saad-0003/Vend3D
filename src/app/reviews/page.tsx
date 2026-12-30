@@ -63,13 +63,13 @@ export default function ReviewsPage() {
           <header className="flex flex-col items-start gap-5">
             <span className="text-signal inline-flex items-center gap-2 text-[11px] tracking-[0.14em] uppercase">
               <StarRow />
-              <span className="font-mono">5.0 (28)</span>
+              <span className="font-mono">Sample reviews</span>
             </span>
             <h1 id="reviews-title" className="lux-display lux-h2 max-w-4xl text-[var(--ivory)]">
-              Creators launch drops without waiting.
+              How a design takes shape.
             </h1>
             <p className="text-muted-foreground max-w-2xl text-sm leading-relaxed sm:text-base">
-              Sample review copy for the demo; the rating and count are illustrative, not verified.
+              These fictional examples show how someone might use Vend3D. The demo collects no ratings.
             </p>
             <ReviewActions />
           </header>

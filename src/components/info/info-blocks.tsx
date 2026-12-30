@@ -56,7 +56,7 @@ export function InfoLink({
  */
 export function InfoNote({ body }: { body: ReactNode }) {
   return (
-    <p className="border-[var(--hairline-strong)] bg-foreground/[0.03] text-[var(--muted)] flex items-start gap-3 rounded-lg border border-l-2 border-l-[var(--lime)]/70 px-4 py-3 text-[13px] leading-[1.6]">
+    <p className="border-[var(--hairline-strong)] bg-foreground/[0.03] text-[var(--muted)] flex items-start gap-3 rounded-lg border px-4 py-3 text-[13px] leading-[1.6]">
       <span className="lux-mono mt-px shrink-0 text-[10px] tracking-[0.16em] text-[var(--faint)] uppercase">
         Note
       </span>

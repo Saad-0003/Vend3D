@@ -72,7 +72,7 @@ const sections: InfoSection[] = [
           <p>
             Four blanks cover the catalog, chosen because they take decoration well: a heavyweight
             combed cotton, a glazed stoneware, a double-wall brushed steel, and a structured cotton
-            twill cap. Hover a sphere to preview how each finish behaves under light.
+            twill cap. Tap a sphere or press Enter to compare finishes under light.
           </p>
         ),
       },
