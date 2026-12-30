@@ -49,7 +49,7 @@ Class helpers: `.glass-panel` (frosted Level-2 panel), `.hairline-t` (1px top ru
 `.tabular` (tabular numerals). `.light` is an opt-in alternative canvas — **do not use it**;
 the app ships `class="dark"` on `<html>`.
 
-### 1.2 Midnight-atelier tokens (`.home-lux` only)
+### 1.2 Midnight-atelier tokens (`.home-lux` and `.lux`)
 
 | Variable | Value | Notes |
 | --- | --- | --- |
@@ -65,16 +65,14 @@ the app ships `class="dark"` on `<html>`.
 | `--lime` | `#c6f135` | identical to `--signal` (deliberate, see globals.css comment) |
 | `--lime-glow` | `rgba(198,241,53,0.18)` | spotlight / dropzone hover / hero orb |
 | `--brass` | `#b9a877` | PMS readout only |
-| `--card-radius` | `28px` | big cards |
-| `--inner-radius` | `16px` | swatch, dropzone, inner modules |
+| `--control-border` | `#85858e` | interactive field boundaries |
+| `--card-radius` | `clamp(16px, 1.6vw, 22px)` | working surfaces |
+| `--inner-radius` | `12px` | swatch, dropzone, inner modules |
 | `--stage-radius` | `36px` | 3D stage |
 | `--soft-shadow` | `0 30px 80px -30px rgba(0,0,0,0.8)` | floating stage |
 | `--inner-highlight` | `inset 0 1px 0 rgba(255,255,255,0.06)` | every card carries this, not a drop shadow |
 
-> **Card radius is `28px`, not 40px.** The "about 40px" figure in the brief does not match
-> the shipped code: `--card-radius: 28px` and the Testimonials card uses `rounded-[28px]`.
-> `--stage-radius: 36px` is the largest radius in the system.
-
+The product stage and control panel share the responsive surface radius. Keep matching loading dimensions. When motion is reduced, update prices and materials immediately and disable automatic rotation. Slow and data-saving connections load the selected model on demand.
 
 ---
 

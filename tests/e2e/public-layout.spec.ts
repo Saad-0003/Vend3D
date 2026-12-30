@@ -12,7 +12,7 @@ for (const width of [320, 375, 768, 1440]) {
     const link = main.getByRole("link", { name: "Start designing" });
     await link.focus();
     await expect(link).toBeInViewport();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
     await testInfo.attach("support", {
       body: await main.screenshot({ animations: "disabled" }),
       contentType: "image/png",

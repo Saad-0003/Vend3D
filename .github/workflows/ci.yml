@@ -31,6 +31,18 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run test
-      # No secrets injected on purpose: instrumentation.ts validates env at
-      # server boot, not at build (D-003), so this is a clean-clone signal.
+      # Public smoke tests use the bundled catalog and guest sessions only.
       - run: npm run build
+        env:
+          NEXT_PUBLIC_APP_URL: http://localhost:3417
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:1
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: public-smoke-placeholder
+      - run: npx --no-install playwright install --with-deps chromium webkit
+      - run: npm run test:public
+        env:
+          NEXT_PUBLIC_APP_URL: http://localhost:3417
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:1
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: public-smoke-placeholder
+          SUPABASE_SERVICE_ROLE_KEY: unused-smoke-placeholder
+          DATABASE_URL: postgresql://127.0.0.1:1/offline
+          DIRECT_URL: postgresql://127.0.0.1:1/offline

@@ -2061,3 +2061,7 @@ Reuse the local profile implementation with authenticated avatar storage and a p
 ### D-139 · Confirm product administration
 
 Local-first writes could show a published product after a server rejection. Confirm each mutation before updating the browser mirror and keep the isolated in-memory service for tests. Keep draft state and validated editor settings alongside existing zone IDs in product JSON so reopening a draft preserves its controls. The active flag still governs storefront visibility.
+
+### D-140 · Separate public browser checks
+
+A dedicated production server on loopback makes the public suite independent of the configured deployment URL. Use bundled products and dummy loopback services in CI. Keep authenticated flows separate until an isolated backend is available. Reusing a browser-local sign-in seed cannot verify a protected server action.

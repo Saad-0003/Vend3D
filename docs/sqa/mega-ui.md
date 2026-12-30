@@ -17,13 +17,9 @@ Local work on `codex/mega-ui-enhancement` from `main` at `7a40096`. Phase number
 - Playwright passed 39 public cases in Chromium and the same 39 in WebKit. The selection covers signed-out redirects, rejection of a legacy browser session, recovery, footer navigation, guide links and layouts. A duplicate main landmark found on the first run was fixed before retesting. An additional 200% CSS zoom test passed in both browsers after the contact action was allowed to wrap. WebKit also passed a 640 × 450 reflow check on Studio, the cap preview and contact when navigation settled.
 - A separate reduced-motion Chromium run disabled WebGL on home, Shop, Studio, contact, privacy, login, password recovery and forbidden pages. There was one main landmark and no document overflow at 360, 375, 390, 720, 768, 812, 1024 and 1440 CSS pixels, including 812 × 375 landscape. The home fallback showed a labeled product photo. Local review screenshots remain untracked.
 
-## Suggested public CI smoke job
+## Public CI smoke job
 
-Run a production server on localhost with an isolated test configuration. Use the existing Playwright projects and a bounded worker count. The checkout agreement case requires a signed-in cart and belongs in the separate integration run.
-
-```sh
-npm run test:e2e -- guest.spec.ts info-pages.spec.ts legal-pages.spec.ts --grep-invert "checkout terms checkbox" --workers=1
-```
+The [follow-up verification record](excellence.md) documents `npm run test:public` against a dedicated local production server. The authenticated checkout agreement case remains in the separate integration run.
 
 ## Pending acceptance
 

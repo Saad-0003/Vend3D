@@ -1,6 +1,8 @@
 # Vend3D
 
-[UI verification and outstanding checks](docs/sqa/mega-ui.md)
+[UI verification and outstanding checks](docs/sqa/excellence.md) · [Initial review](docs/sqa/mega-ui.md)
+
+Run `npm run build` followed by `npm run test:public` for guest, studio, help and policy journeys on local Chromium and WebKit. The public tests start their own server on port 3417. Keep authenticated tests on an isolated project. The saved address book requires the migration in `prisma/migrations/20261221000000_address_book`.
 
 **A 3D print-on-demand storefront** — browse blank products, customise them in a live in-browser 3D studio, save designs, cart & check out. All demo, no real charges.
 

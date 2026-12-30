@@ -53,3 +53,25 @@ Wait for confirmed admin changes, retain editable forms on failure and show a se
 Respect reduced motion in product material transitions. Skip speculative model loading when the connection reports data saving or a slow network. Fit the desktop stage and checkout actions within the initial viewport and match the loading layout. Use a raised three-quarter view to show the cap brim.
 
 The supplied cap normals were constant. Recalculate them on the studio copy of the indexed geometry. Keep the original asset and loader cache unchanged. At short landscape heights the action row scrolls with the content to leave room for editing.
+
+## Phase 17
+
+Run `npm run build` and `npm run test:public` with the existing Playwright browsers. The public configuration starts a dedicated loopback production server on port 3417. The CI workflow uses dummy values and loopback endpoints for guest testing. The workflow itself has not run remotely.
+
+| Check | Local result |
+| --- | --- |
+| Local checks | Lint, typecheck, production build and all 518 Vitest tests passed. Line coverage reached 85.07% |
+| Public journeys | 49 passed per engine in Chromium and WebKit, 98 total |
+| Support | Responsive captures, one main landmark, 200% CSS zoom and help links |
+| Guest | Protected redirects, rejection of obsolete browser credentials, recovery preview and hero-to-product color choice |
+| Studio fallback | Keyboard quantity changes, totals, focus retention and visible purchase actions with WebGL disabled |
+| Production bundles | Home 199 kB, Shop 228 kB first-load JavaScript, both below 250 kB |
+| Baseline and final coverage | [Coverage report](coverage-report.md) |
+
+With Chromium software WebGL and data saving enabled, opening the cap requested only its own GLB. The cap stage had no horizontal overflow at 320, 360, 375, 390, 430, 768, 812, 1024, 1280, 1440, 1920 and 2560 CSS pixels. The desktop purchase row ended 20 px above the viewport edge. At 812 × 375, scrolling exposed the full 44 px purchase action. Screenshots at 375 and 1440 showed visible shading on the crown and brim.
+
+### Before release
+
+- Apply the address book migration to an isolated project. Verify account switching, concurrent address edits, avatar access, cart recovery and sign-out with two accounts.
+- Use a separate admin fixture to verify draft persistence, failed uploads and product status. Exercise a signed-in checkout, interrupted requests, duplicate submissions, receipts and repeat orders. Mock-backed tests cover these server boundaries only in isolation.
+- Check mobile keyboard overlap, assistive technology, real GPU rendering, asset fidelity and Lighthouse results on representative hardware. Recheck any provider configuration and the [commercial decisions](../known-limitations.md) before publishing.

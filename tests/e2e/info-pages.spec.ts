@@ -121,7 +121,10 @@ test.describe("informational pages", () => {
   test("help explains the limits before collecting any data", async ({ page }) => {
     await page.goto("/contact");
     await expect(page.getByText(/no staffed inbox/)).toBeVisible(SLOW);
-    await expect(page.getByRole("main").locator("form")).toHaveCount(0);
+    const main = page.getByRole("main");
+    await expect(main.locator("form")).toHaveCount(0);
+    await expect(main.getByRole("link", { name: "Review my cart" })).toHaveAttribute("href", "/cart");
+    await expect(main.getByRole("link", { name: "Find an order" })).toHaveAttribute("href", "/orders");
     await expect(page.getByRole("main")).not.toContainText("TODO");
   });
 });
