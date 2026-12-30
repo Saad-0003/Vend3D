@@ -13,6 +13,7 @@ export const QTY_MIN = 1;
 export const QTY_MAX = 10;
 
 export function StudioFooter({
+  editing,
   name,
   description,
   quantity,
@@ -25,6 +26,7 @@ export function StudioFooter({
 }: {
   name: string;
   description: string;
+  editing?: boolean;
   quantity: number;
   totalCents: number;
   onQuantity: (qty: number) => void;
@@ -95,7 +97,7 @@ export function StudioFooter({
               borderRadius="999px"
               className="h-11 px-1 text-[13px] min-[350px]:px-2 min-[350px]:text-sm sm:px-5 sm:text-[15px] font-medium text-[var(--ink)]"
             >
-              Add to cart
+              {editing ? "Update cart" : "Add to cart"}
             </ShimmerButton>
           </div>
     </div>

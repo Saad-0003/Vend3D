@@ -46,6 +46,8 @@ export function CartLineItem({ line, compact = false }: { line: CartLine; compac
         </div>
 
         {chips.length > 0 ? (
+          <details>
+          <summary className="flex min-h-11 cursor-pointer items-center text-sm text-[var(--muted)] underline">Design details ({chips.length})</summary>
           <ul aria-label="Configuration" className="flex flex-wrap gap-1.5">
             {chips.map((chip) => (
               <li
@@ -56,6 +58,7 @@ export function CartLineItem({ line, compact = false }: { line: CartLine; compac
               </li>
             ))}
           </ul>
+          </details>
         ) : null}
 
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
@@ -102,7 +105,7 @@ export function CartLineItem({ line, compact = false }: { line: CartLine; compac
                 toast("Removed from cart", {
                   description: line.name,
                   action: { label: "Undo", onClick: () => {
-                    if (owner === useAuthStore.getState().user?.id) useCartStore.getState().addLine(line);
+                    if (owner === useAuthStore.getState().user?.id && !useCartStore.getState().addLine(line)) toast.error("Check the quantity in your cart first.");
                   } },
                 });
               }}

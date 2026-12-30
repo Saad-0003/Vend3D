@@ -38,6 +38,7 @@ type CartState = {
 };
 
 type CartActions = {
+  replaceLine: (id: string, next: Omit<CartLine, "id">) => boolean;
   addLine: (line: Omit<CartLine, "id" | "qty"> & { qty: number }) => string;
   setDrawerOpen: (open: boolean) => void;
   removeLine: (id: string) => void;
@@ -48,12 +49,6 @@ type CartActions = {
   hydrateFromServer: () => Promise<void>;
   syncToServer: () => Promise<void>;
 };
-
-let idSeq = 0;
-function newLineId(slug: string): string {
-  idSeq += 1;
-  return `${slug}-${Date.now().toString(36)}-${idSeq.toString(36)}`;
-}
 
 let writing: Promise<void> = Promise.resolve();
 
@@ -100,6 +95,15 @@ export const useCartStore = create<CartState & CartActions>()(
       pulse: 0,
       hydrated: false,
 
+      replaceLine(id, next) {
+        const current = get().lines.find((line) => line.id === id);
+        if (!current || current.slug !== next.slug || next.qty !== clampQuantity(next.qty) ||
+            get().lines.some((line) => line.id !== id && configurationKey(line.configuration) === configurationKey(next.configuration))) return false;
+        set((s) => ({ lines: s.lines.map((line) => line.id === id ? { ...next, id } : line) }));
+        void mirrorCart();
+        return true;
+      },
+
       addLine(input) {
         const qty = clampQuantity(input.qty);
         // Same product + same design is one line: adding twice increases the
@@ -107,7 +111,8 @@ export const useCartStore = create<CartState & CartActions>()(
         const key = configurationKey(input.configuration);
         const existing = get().lines.find((l) => configurationKey(l.configuration) === key);
         if (existing) {
-          const merged = clampQuantity(existing.qty + qty);
+          if (existing.qty + qty > CART_QTY_MAX) return "";
+          const merged = existing.qty + qty;
           set((s) => ({
             lines: s.lines.map((l) => (l.id === existing.id ? { ...l, qty: merged, unitCents: input.unitCents } : l)),
             pulse: s.pulse + 1,
@@ -115,7 +120,8 @@ export const useCartStore = create<CartState & CartActions>()(
           void mirrorCart();
           return existing.id;
         }
-        const id = newLineId(input.slug);
+        if (get().lines.length >= 50) return "";
+        const id = crypto.randomUUID();
         set((s) => ({
           lines: [...s.lines, { ...input, qty, id }],
           pulse: s.pulse + 1,

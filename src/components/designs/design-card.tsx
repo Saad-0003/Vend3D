@@ -68,14 +68,14 @@ export function DesignCard({ design, now }: { design: SavedDesign; now: number }
 
   function addToCart() {
     if (!config) return;
-    useCartStore.getState().addLine({
+    if (!useCartStore.getState().addLine({
       slug: design.slug,
       name: design.name,
       configuration: design.configuration,
       thumbnail: design.thumbnail,
       qty: 1,
       unitCents: config.priceCents,
-    });
+    })) { toast.error("Cart limit reached. Check your quantities."); return; }
     useCartStore.getState().setDrawerOpen(true);
   }
 

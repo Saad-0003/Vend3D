@@ -214,23 +214,29 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
     setAutoRotate(false);
   }
 
+  const editingId = search.get("line");
   function handleAddToCart() {
     if (configuration.decal && !decalUrl) {
       toast.error("Wait for artwork to load or reconnect it in Artwork.");
       return;
     }
     const customization = makeCustomization(configuration, quantity);
-    useCartStore.getState().addLine({
+    const next = {
       slug: product.slug,
       name: product.name,
       configuration: customization.configuration,
       thumbnail: handle.current?.capture() ?? "",
       qty: customization.quantity,
       unitCents: product.priceCents,
-    });
+    };
+    const cart = useCartStore.getState();
+    if (editingId ? !cart.replaceLine(editingId, next) : !cart.addLine(next)) {
+      toast.error(editingId ? "Check your cart. This item was removed or matches another line." : "Cart limit reached. Check the 10 per design limit or remove another item.");
+      return;
+    }
     // The design now exists in the cart, so a navigation no longer loses work.
     setBaseline(configuration);
-    toast("Added to cart", {
+    toast(editingId ? "Cart updated" : "Added to cart", {
       description: `${product.name} × ${quantity}`,
       action: {
         label: "View cart",
@@ -325,6 +331,7 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
         }
         footer={
           <StudioFooter
+            editing={!!editingId}
             name={product.name}
             description={product.description}
             quantity={quantity}

@@ -68,3 +68,14 @@ describe("cart store", () => {
     expect(useCartStore.getState().lines).toHaveLength(0);
   });
 });
+
+it("updates a cart line in place and refuses a silent overflow", () => {
+  useCartStore.setState({ lines: [] });
+  const cart = useCartStore.getState();
+  const id = cart.addLine({ ...line, qty: 2 });
+  const next = { ...line, qty: 2, configuration: { ...configuration, extras: { handle: true } } };
+  expect(cart.replaceLine(id, next)).toBe(true);
+  expect(cart.addLine({ ...next, qty: 9 })).toBe("");
+  expect(cart.replaceLine("removed", next)).toBe(false);
+  expect(useCartStore.getState().lines).toEqual([{ ...next, id }]);
+});

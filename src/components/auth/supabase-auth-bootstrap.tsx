@@ -39,7 +39,21 @@ export function SupabaseAuthBootstrap() {
       void useOrdersStore.getState().hydrateFromServer();
     }
     void useAuthStore.getState().hydrate(true).then(refresh);
-    return useAuthStore.subscribe(refresh);
+    const unsubscribe = useAuthStore.subscribe(refresh);
+    function receive(event: StorageEvent) {
+      if (!current || event.key !== `vend3d-cart:${current}`) return;
+      const cart = useCartStore.getState();
+      if (cart.syncStatus !== "idle") {
+        if (cart.syncStatus === "saving") useCartStore.setState({ syncStatus: "failed" });
+        return;
+      }
+      void useCartStore.persist.rehydrate();
+    }
+    window.addEventListener("storage", receive);
+    return () => {
+      window.removeEventListener("storage", receive);
+      unsubscribe();
+    };
   }, []);
   return null;
 }

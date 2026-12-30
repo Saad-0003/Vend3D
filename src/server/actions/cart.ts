@@ -38,6 +38,7 @@ export async function getCartServer(): Promise<CartLine[] | null> {
   const rows = await prisma.cartItem.findMany({
     where: { userId },
     orderBy: { addedAt: "asc" },
+    take: 50,
     include: { product: true, design: true },
   });
   const lines: CartLine[] = [];
@@ -63,8 +64,6 @@ export async function getCartServer(): Promise<CartLine[] | null> {
  * the configuration because CartItem has no config column in the MVP schema.
  */
 export async function syncCartServer(input: unknown): Promise<CartLine[] | null> {
-  const parsed = z.array(lineSchema).max(50).safeParse(input);
-  if (!parsed.success) return null;
   let userId: string;
   try {
     userId = (await requireUser()).id;
@@ -72,6 +71,9 @@ export async function syncCartServer(input: unknown): Promise<CartLine[] | null>
     return null;
   }
 
+  const parsed = z.array(lineSchema).max(50).safeParse(input);
+  if (!parsed.success || new Set(parsed.data.map((line) => line.id)).size !== parsed.data.length ||
+    parsed.data.some((line) => line.configuration.slug !== line.slug)) return null;
   const assets = new Set(parsed.data.map((line) => line.configuration.decal?.assetId));
   for (const id of assets) {
     if (id && !await artworkUrl(userId, id)) return null;
@@ -80,10 +82,12 @@ export async function syncCartServer(input: unknown): Promise<CartLine[] | null>
   // sync must update the existing "Cart · …" rows, not add new ones.
   const products = new Map<string, Product>();
   const slugs = [...new Set(parsed.data.map((line) => line.slug))];
-  for (const product of await prisma.product.findMany({ where: { slug: { in: slugs } } })) {
+  for (const product of await prisma.product.findMany({ where: { slug: { in: slugs }, active: true } })) {
     products.set(product.slug, product);
   }
+  if (products.size !== slugs.length) return null;
   const existing = await prisma.design.findMany({
+    take: 100,
     where: { userId, name: { startsWith: CART_DESIGN_PREFIX } },
   });
   const allocations = matchCartDesigns(
@@ -125,7 +129,7 @@ export async function syncCartServer(input: unknown): Promise<CartLine[] | null>
       let design = allocations[index] ?? null;
       if (design) {
         await tx.design.update({
-          where: { id: design.id },
+          where: { id: design.id, userId },
           data: { name: cartDesignName(line.name), config, thumbnailUrl },
         });
       } else {
@@ -143,6 +147,7 @@ export async function syncCartServer(input: unknown): Promise<CartLine[] | null>
       usedDesignIds.add(design.id);
       const item = await tx.cartItem.create({
         data: {
+          ...(z.string().uuid().safeParse(line.id).success ? { id: line.id } : {}),
           userId,
           productId: product.id,
           designId: design.id,

@@ -38,3 +38,7 @@ Private uploads use a server-assigned UUID, scoped access and bounded PNG repres
 ## Phase 22
 
 Explicit links reinitialize their own product, quantity and color after account hydration. Local drafts are owner scoped and sorted by edit time. A save retry reuses the initial UUID. Rename and delete require confirmation from the server. Undo cancels deletion before transmission. Retain shared thumbnails for order and duplicate references. Test two-account continuity, stale tabs and deletion against isolated fixtures.
+
+## Phase 23
+
+Stable cart UUIDs keep explicit edits on one line. Reject missing lines and duplicate edits. Preflight order quantities and review price changes before adding. Cart details collapse, with storage events refreshing idle tabs. Exercise simultaneous offline edits against isolated sessions before release.

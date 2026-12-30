@@ -123,7 +123,7 @@ it("uses server prices and IDs on cart push, then reads only supported versions"
 it("reuses a previous design and removes only obsolete cart designs", async () => {
   design.findMany.mockResolvedValue([row, { ...row, id: "old", productId: "other" }]);
   expect(await pushCart([line])).toHaveLength(1);
-  expect(design.update).toHaveBeenCalledWith(expect.objectContaining({ where: { id } }));
+  expect(design.update).toHaveBeenCalledWith(expect.objectContaining({ where: { id, userId } }));
   expect(design.create).not.toHaveBeenCalled();
   expect(mocks.uploadThumbnail).not.toHaveBeenCalled();
   expect(design.deleteMany).toHaveBeenCalledWith({ where: { userId, id: { in: ["old"] } } });
@@ -156,4 +156,12 @@ it("never accesses shopping rows after sign-out", async () => {
 it("distinguishes an unreachable order history from an empty history", async () => {
   expect(await pullOrders()).toBeNull();
   expect(await pushProfileUpdate({ displayName: "Sample" })).toBeNull();
+});
+
+it("retains a valid cart UUID and rejects mixed product configurations before replacing rows", async () => {
+  await pushCart([{ ...line, id }]);
+  expect(cartItem.create).toHaveBeenCalledWith({ data: expect.objectContaining({ userId, id }) });
+  cartItem.deleteMany.mockClear();
+  expect(await pushCart([{ ...line, slug: "wrong" }])).toBeNull();
+  expect(cartItem.deleteMany).not.toHaveBeenCalled();
 });
