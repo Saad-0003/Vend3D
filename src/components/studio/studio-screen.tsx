@@ -321,12 +321,12 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
             <Link href="/shop" aria-label="Back to shop" className="grid size-11 shrink-0 place-items-center">
               <ArrowLeft size={19} aria-hidden />
             </Link>
-            <Link href="/" className="lux-display hidden text-xl sm:block">Vend3D</Link>
+            <Link href="/" className="hidden text-base font-semibold tracking-tight sm:block">Vend3D</Link>
             <span className="lux-mono mx-3 hidden text-xs uppercase tracking-widest text-[var(--lime)] sm:block">Studio</span>
             <h1 className="flex-1 truncate text-center font-sans text-sm font-medium sm:text-left sm:text-base" title={product.name}>{product.name}</h1>
             <Popover open={menuOpen} onOpenChange={setMenuOpen}>
               <PopoverTrigger aria-label="Studio menu" className="grid size-11 shrink-0 place-items-center"><Menu size={20} /></PopoverTrigger>
-              <PopoverContent align="end" aria-label="Studio menu" className="flex w-52 flex-col bg-[var(--surface-2)] text-[var(--ivory)]">
+              <PopoverContent align="end" aria-label="Studio menu" className="lux flex max-h-[var(--radix-popover-content-available-height)] w-52 flex-col overflow-auto bg-[var(--surface-2)] text-[var(--ivory)]">
                 {([["Home", "/"], ["Product details", "#section-details"], ["All products", "/shop"], ["My designs", "/designs"], ["Cart", "/cart"]] as const).map(([label, href]) =>
                   <Link key={href} href={href} onClick={() => setMenuOpen(false)} className="flex min-h-11 items-center hover:text-[var(--lime)]">{label}</Link>)}
               </PopoverContent>

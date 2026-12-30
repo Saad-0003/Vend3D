@@ -22,12 +22,11 @@ export function Section({
       className={cn(
         "relative w-full",
         band && "bg-[var(--surface-1)]",
-        // Vertical padding: 160px desktop / 80px mobile, per SECTION RHYTHM.
-        "py-20 sm:py-28 lg:py-36",
+        "py-10 sm:py-14 lg:py-20",
         className,
       )}
     >
-      <div className="relative mx-auto w-full max-w-[1280px] px-4 sm:px-6">{children}</div>
+      <div className="relative mx-auto w-full max-w-[1280px] px-4 sm:px-6 md:px-10">{children}</div>
     </section>
   );
 }

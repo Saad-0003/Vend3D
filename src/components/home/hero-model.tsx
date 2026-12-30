@@ -130,7 +130,7 @@ export function HeroModel({
           onEnd: () => setInteracting(false),
         }}
       >
-        <StudioLighting />
+        <StudioLighting environmentIntensity={0.22} />
         <ShirtRig
           color={color}
           onLoaded={() => {
@@ -199,7 +199,7 @@ function ShirtRig({
     const longest = Math.max(size.x, size.y, size.z) || 1;
 
     // Fit the raw asset to the hero viewport, then centre it for orbiting.
-    model.scale.setScalar(1.15 / longest);
+    model.scale.setScalar(1.1 / longest);
     const centred = new THREE.Box3().setFromObject(model).getCenter(new THREE.Vector3());
     model.position.sub(centred);
   }, [model]);
@@ -213,7 +213,8 @@ function ShirtRig({
     () =>
       new THREE.MeshStandardMaterial({
         color: latestColor.current,
-        roughness: 0.84,
+        roughness: 0.9,
+        toneMapped: false,
         metalness: 0,
       }),
     [],
@@ -236,7 +237,7 @@ function ShirtRig({
 
   // The camera orbits (OrbitControls); the shirt itself stays put.
   return (
-    <group position={[0, -0.04, 0]} ref={group}>
+    <group position={[0, 0.02, 0]} rotation={[0, Math.PI - 0.22, 0]} ref={group}>
       <primitive object={model} />
     </group>
   );

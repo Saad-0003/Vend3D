@@ -28,6 +28,20 @@ for (const [width, height] of [[320, 568], [812, 375], [768, 1024], [1440, 900]]
     const color = page.getByRole("group", { name: "Editing tools" }).getByRole("button", { name: "Color" });
     if (await color.getAttribute("aria-expanded") !== "true") await color.click();
     await expect(page.getByRole("button", { name: "Done", exact: true })).toBeInViewport();
+    const warning = page.getByText(/3D preview needs WebGL/);
+    await expect(warning).toBeInViewport({ ratio: 0.99 });
+    await expect(page.getByRole("group", { name: "Viewer controls" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Reset", exact: true })).toBeVisible();
+    if (width === 320) {
+      const before = await page.getByRole("complementary", { name: "Color" }).boundingBox();
+      await page.getByRole("button", { name: "Expand", exact: true }).click();
+      await expect.poll(async () => {
+        const after = await page.getByRole("complementary", { name: "Color" }).boundingBox();
+        return after?.height;
+      }).toBeGreaterThan(before!.height);
+      await expect(warning).toBeInViewport({ ratio: 0.99 });
+      await page.getByRole("button", { name: "Shrink", exact: true }).click();
+    }
     await page.keyboard.press("Escape");
     await expect(color).toBeFocused();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth))
@@ -58,6 +72,11 @@ test("measure the studio viewport and purchase reach across rotations", async ({
       requestAnimationFrame(() => requestAnimationFrame(() => done()))));
     const bounds = await stage.boundingBox();
     const viewport = await preview.boundingBox();
+    await expect.poll(() => stage.evaluate((element) => {
+      const toolbar = element.querySelector("#camera-tools")?.getBoundingClientRect();
+      const canvas = element.querySelector("canvas")?.getBoundingClientRect();
+      return toolbar?.height && canvas ? canvas.bottom - toolbar.top : 0;
+    })).toBeLessThanOrEqual(1);
     const add = page.locator("#studio-purchase").getByRole("button", { name: "Add to cart" });
     expect(bounds?.width).toBeGreaterThan(200);
     expect(viewport?.height).toBeGreaterThan(0);

@@ -39,13 +39,13 @@ export function CollectionGrid() {
     // `scroll-mt` clears the sticky navbar (h-14) + 24px so an in-page jump to
     // #shop never hides the section header behind it.
     <Section id="shop" className="scroll-mt-[80px] py-10 sm:py-14 lg:py-20">
-      <header className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <header className="flex flex-wrap items-center justify-between gap-2 md:flex-row md:items-end md:justify-between">
         <div className="flex flex-col gap-3">
           <h2 className="lux-h2 lux-display text-[var(--ivory)]">Choose your product.</h2>
         </div>
         <Link
           href="/shop"
-          className="group inline-flex items-center gap-1.5 self-start text-[15px] font-medium text-[var(--lime)] md:self-auto"
+          className="group inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-medium text-[var(--lime)] md:self-auto"
         >
           <span className="relative">
             Shop all products
@@ -58,18 +58,18 @@ export function CollectionGrid() {
         </Link>
       </header>
 
-      <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="mt-10 w-full gap-6">
-        <TabsList className="h-11 gap-1 rounded-full border border-[var(--hairline)] bg-transparent p-1">
+      <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="mt-3 w-full">
+        <TabsList aria-label="Product category" className="min-h-11 max-w-full flex-wrap gap-0 rounded-none bg-transparent p-0 group-data-horizontal/tabs:h-auto">
           {tabs.map((t) => (
             <TabsTrigger
               key={t}
               value={t}
-              className="relative rounded-full px-2 sm:px-4 text-[13px] text-[var(--muted)] data-active:bg-transparent data-active:shadow-none"
+              className="relative min-h-11 rounded-xl px-1.5 sm:px-4 text-xs sm:text-[13px] after:hidden text-[var(--muted)] data-active:bg-transparent data-active:shadow-none"
             >
               {tab === t && (
                 <motion.span
                   layoutId="tab-pill"
-                  className="absolute inset-0 rounded-full bg-[var(--surface-2)] ring-1 ring-[var(--hairline-strong)]"
+                  className="absolute inset-0 rounded-xl bg-[var(--surface-2)] ring-1 ring-[var(--hairline-strong)]"
                   transition={{ type: "spring", stiffness: 260, damping: 30 }}
                 />
               )}
@@ -81,7 +81,7 @@ export function CollectionGrid() {
 
       <motion.ul
         layout
-        className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 md:gap-5 lg:grid-cols-4"
+        className="product-grid mt-4"
       >
         <AnimatePresence mode="popLayout">
           {filtered.map((product, i) => (

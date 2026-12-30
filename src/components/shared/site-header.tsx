@@ -12,15 +12,15 @@ import { NavAuthButton } from "@/components/shared/nav-auth-button";
  */
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-50 w-full px-4 pt-1 sm:px-6">
-      <div className="bg-background/95 ring-foreground/10 mx-auto flex h-14 w-full max-w-[1400px] items-center justify-between gap-2 rounded-full pl-4 pr-2 ring-1 backdrop-blur-xl sm:px-5">
-        <Logo />
+    <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-xl">
+      <div className="mx-auto flex h-[59px] max-w-[1280px] items-center justify-between gap-2 pl-4 pr-2 sm:pl-6 sm:pr-4 md:grid md:grid-cols-[1fr_auto_1fr] md:px-10">
+        <Logo className="min-h-11 justify-self-start" />
 
-        <nav aria-label="Main">
+        <nav className="hidden md:block" aria-label="Main">
           <NavLinks />
         </nav>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center justify-self-end gap-1 min-[360px]:gap-2">
           <CartButton />
           <NavAuthButton />
           <div className="md:hidden">

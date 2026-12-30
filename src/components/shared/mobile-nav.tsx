@@ -35,9 +35,9 @@ export function MobileNav() {
           <Menu className="size-[18px]" strokeWidth={1.5} />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-48">
+      <DropdownMenuContent align="end" className="w-56 p-2">
         {links.map((link) => (
-          <DropdownMenuItem key={link.href} asChild>
+          <DropdownMenuItem key={link.href} className="min-h-11 px-3 text-sm aria-[current=page]:text-signal" asChild>
             <Link href={link.href} aria-current={isNavActive(link.href, pathname) ? "page" : undefined}>
               {link.label}
             </Link>

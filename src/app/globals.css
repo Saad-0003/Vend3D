@@ -247,12 +247,16 @@
   }
   html {
     scroll-padding-top: 5rem;
-    scrollbar-gutter: stable;
+    scrollbar-color: var(--control-border) var(--background);
   }
   body {
     @apply bg-background text-foreground font-sans;
     font-weight: 400;
     -webkit-font-smoothing: antialiased;
+  }
+  :where(button, a) {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: rgba(198, 241, 53, .12);
   }
   /* Pricing, dimensions and coordinates must not shift while they recompute. */
   .tabular {
@@ -307,7 +311,7 @@
   --lime-glow: rgba(198, 241, 53, 0.18);
   --brass: #b9a877;
 
-  --card-radius: clamp(16px, 1.6vw, 22px);
+  --card-radius: clamp(12px, 1vw, 16px);
   --inner-radius: 12px;
   --stage-radius: 36px;
   --soft-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.8);
@@ -321,7 +325,7 @@
  * target stays at 44px or taller at the smallest tested desktop.
  */
 :root {
-  /* site-header.tsx: 4px top padding + the 56px bar (h-14). */
+  /* site-header.tsx: 59px row and hairline. */
   --site-header-height: 3.75rem;
 }
 
@@ -366,14 +370,14 @@
  * D-030's "nothing leaks" guarantee still holds.
  */
 :is(.home-lux, .lux) .lux-display,
-:is(.home-lux, .lux) h1,
-:is(.home-lux, .lux) h2 {
+:is(.home-lux, .lux) h1:not(.font-sans),
+:is(.home-lux, .lux) h2:not(.font-sans) {
   font-family: var(--font-instrument), Georgia, "Times New Roman", serif;
   font-weight: 400;
   letter-spacing: -0.03em;
 }
 :is(.home-lux, .lux) .lux-h1 {
-  font-size: clamp(2.75rem, 6vw, 5.5rem);
+  font-size: clamp(2.25rem, 5vw, 4rem);
   line-height: 0.95;
 }
 /* Hero headline is more compact than the global H1 so the fold stays
@@ -383,7 +387,7 @@
   line-height: 0.95;
 }
 :is(.home-lux, .lux) .lux-h2 {
-  font-size: clamp(2.25rem, 4.5vw, 4.5rem);
+  font-size: clamp(2rem, 3.8vw, 3.25rem);
   line-height: 1;
 }
 :is(.home-lux, .lux) .lux-eyebrow {
@@ -398,19 +402,6 @@
 }
 :is(.home-lux, .lux) .lux-tabular {
   font-variant-numeric: tabular-nums;
-}
-
-/* 3% grain overlay — hero stage + benefits strip only. */
-.home-lux .lux-grain {
-  position: relative;
-}
-.home-lux .lux-grain::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.03;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 ::selection {
@@ -441,15 +432,6 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-}
-
-/* Faint 64px editorial grid with a radial mask fade (hero backdrop). */
-.home-lux .lux-grid-bg {
-  background-image: linear-gradient(to right, var(--hairline) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--hairline) 1px, transparent 1px);
-  background-size: 64px 64px;
-  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 75%);
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 75%);
 }
 
 /* Marquee: slow to 25% speed on hover (4x duration) rather than pausing. */
@@ -794,6 +776,33 @@ main:has(.home-lux) + footer {
 
 .lux :where(p) { text-wrap: pretty; }
 
+/* Fixed-height actions still need room for a wrapped label. */
+[data-slot="button"]:is([data-size="default"], [data-size="lg"], [data-size="sm"]) {
+  height: auto;
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem clamp(.625rem, 1.5vw, 1.25rem);
+}
+.product-photo { aspect-ratio: 1; }
+@media (max-width: 480px) and (max-height: 720px) {
+  .shop-catalog { padding-top: .625rem; }
+  .shop-catalog .shop-toolbar { margin-top: .625rem; }
+  .shop-catalog .product-grid { margin-top: .875rem; row-gap: .75rem; }
+  .product-photo { aspect-ratio: 1.12; }
+}
+@media (max-width: 359px) and (max-height: 600px) {
+  .shop-catalog .product-photo { aspect-ratio: 1.25; }
+}
+@media (min-width: 720px) {
+  .product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1000px) and (min-height: 800px) {
+  .product-photo { aspect-ratio: 4 / 5; }
+}
+
 .lux [data-slot="select-trigger"]:not([aria-invalid="true"]) {
   min-height: 2.75rem;
   border-color: var(--control-border);
@@ -810,9 +819,16 @@ main:has(.home-lux) + footer {
 }
 
 .studio-stage { container-type: size; }
+@container (max-height: 220px) {
+  .studio-credit { font-size: .6875rem; }
+}
 .studio-tools-trigger { display: none; }
+@container (max-height: 480px) {
+  .studio-hint { display: none; }
+}
 @container (max-height: 380px) {
   .studio-tools-trigger { display: block; }
+  .studio-camera-bar { position: absolute; inset: auto 0 0; }
   #camera-tools { margin-bottom: 44px; background: var(--surface-1); }
   #camera-tools[data-expanded="false"] { display: none; }
   .studio-credit { margin-right: auto; max-width: calc(100% - 80px); }

@@ -6,7 +6,6 @@ import { Minus, Plus, Bookmark } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { ShimmerButton } from "@/components/ui/shimmer-button";
 import { formatCents } from "@/lib/format";
 
 export const QTY_MIN = 1;
@@ -39,67 +38,67 @@ export function StudioFooter({
   return (
     <div
       id="studio-purchase"
-      className="flex flex-wrap items-center justify-between gap-x-1 bg-[var(--surface-1)] px-1 min-[350px]:px-2 py-1 sm:gap-x-4 sm:px-5 lg:py-2"
+      className="flex flex-wrap items-center justify-between gap-x-1 gap-y-2 bg-[var(--surface-1)] px-2 py-1.5 min-[360px]:gap-x-3 min-[375px]:px-3 sm:gap-x-4 sm:px-5 lg:py-2"
     >
-          <span className="sr-only">{name} · {description}</span>
-          <div className="flex flex-col gap-1">
-            <span
-              className="lux-mono lux-tabular flex items-baseline text-sm sm:text-xl text-[var(--ivory)]"
-              aria-live="polite"
-              aria-label={`Total ${formatCents(totalCents)}`}
-            >
-              <span key={totalCents} className="price-change">{formatCents(totalCents)}</span>
-            </span>
-          </div>
+      <span className="sr-only">
+        {name} · {description}
+      </span>
+      <div className="flex flex-col gap-1">
+        <span
+          className="lux-tabular flex items-baseline text-sm font-medium text-[var(--ivory)] sm:text-lg"
+          aria-live="polite"
+          aria-label={`Total ${formatCents(totalCents)}`}
+        >
+          <span key={totalCents} className="price-change">
+            {formatCents(totalCents)}
+          </span>
+        </span>
+      </div>
 
-          <div className="flex items-center sm:gap-2" role="group" aria-label="Quantity">
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              aria-label="Decrease quantity"
-              disabled={quantity <= QTY_MIN}
-              onClick={() => onQuantity(quantity - 1)}
-              className="size-11 rounded-full"
-            >
-              <Minus className="size-4" strokeWidth={1.5} />
-            </Button>
-            <span
-              className="lux-mono lux-tabular w-4 sm:w-8 text-center text-[15px] text-[var(--ivory)]"
-              aria-live="polite"
-            >
-              {quantity}
-            </span>
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              aria-label="Increase quantity"
-              disabled={quantity >= QTY_MAX}
-              onClick={() => onQuantity(quantity + 1)}
-              className="size-11 rounded-full"
-            >
-              <Plus className="size-4" strokeWidth={1.5} />
-            </Button>
-          </div>
+      <div
+        className="border-border flex items-center rounded-full border sm:gap-2"
+        role="group"
+        aria-label="Quantity"
+      >
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label="Decrease quantity"
+          disabled={quantity <= QTY_MIN}
+          onClick={() => onQuantity(quantity - 1)}
+          className="size-9 rounded-full min-[375px]:size-10 sm:size-11"
+        >
+          <Minus className="size-4" strokeWidth={1.5} />
+        </Button>
+        <span
+          className="lux-mono lux-tabular w-4 text-center text-[15px] text-[var(--ivory)] sm:w-8"
+          aria-live="polite"
+        >
+          {quantity}
+        </span>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label="Increase quantity"
+          disabled={quantity >= QTY_MAX}
+          onClick={() => onQuantity(quantity + 1)}
+          className="size-9 rounded-full min-[375px]:size-10 sm:size-11"
+        >
+          <Plus className="size-4" strokeWidth={1.5} />
+        </Button>
+      </div>
 
-          <div className="ml-auto flex items-center gap-1 sm:gap-3">
-            <SaveDesignButton
-              onSave={onSaveDesign}
-              open={saveOpen}
-              onOpenChange={onSaveOpenChange}
-            />
-            <ShimmerButton
-              onClick={onAddToCart}
-              shimmerColor="#0a0a0b"
-              shimmerDuration="4s"
-              background="#c6f135"
-              borderRadius="999px"
-              className="h-11 px-1 text-[13px] min-[350px]:px-2 min-[350px]:text-sm sm:px-5 sm:text-[15px] font-medium text-[var(--ink)]"
-            >
-              {editing ? "Update cart" : "Add to cart"}
-            </ShimmerButton>
-          </div>
+      <div className="ml-auto flex items-center gap-1 min-[375px]:gap-2 sm:gap-3">
+        <SaveDesignButton onSave={onSaveDesign} open={saveOpen} onOpenChange={onSaveOpenChange} />
+        <Button
+          onClick={onAddToCart}
+          className="bg-signal text-on-signal hover:bg-signal/90 rounded-full px-2 text-[13px] font-medium min-[375px]:px-3 sm:px-5 sm:text-sm"
+        >
+          {editing ? "Update cart" : "Add to cart"}
+        </Button>
+      </div>
     </div>
   );
 }
@@ -131,9 +130,13 @@ function SaveDesignButton({
         <Button
           type="button"
           variant="ghost"
-          className="size-11 rounded-full px-0 sm:w-auto sm:px-6 text-[15px] text-[var(--ivory)] ring-1 ring-[var(--hairline-strong)] hover:bg-[var(--surface-2)]"
+          aria-label="Save design"
+          className="min-w-11 rounded-full px-1 text-[13px] text-[var(--ivory)] hover:bg-[var(--surface-2)] sm:px-4 sm:text-sm"
         >
-          <Bookmark size={18} aria-hidden /><span className="max-sm:sr-only">Save design</span>
+          <Bookmark className="hidden min-[410px]:block" size={17} aria-hidden />
+          <span>
+            Save<span className="hidden sm:inline"> design</span>
+          </span>
         </Button>
       </PopoverTrigger>
       <PopoverContent

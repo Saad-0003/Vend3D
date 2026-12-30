@@ -41,8 +41,8 @@ export function FilterPanel({
   return (
     <div className="flex flex-col gap-7">
       {/* Colourways — multi-select swatch dots with the 2px lime active ring. */}
-      <fieldset className="border-0 p-0">
-        <legend className="lux-eyebrow mb-3 text-[var(--muted)]">Colour</legend>
+      <fieldset className="min-w-0 border-0 p-0">
+        <legend className="lux-eyebrow mb-3 text-[var(--muted)]">Color</legend>
         <div className="flex flex-wrap items-center gap-3">
           {allColorways.map((c: Colorway) => {
             const on = colors.includes(c.name);
@@ -67,7 +67,7 @@ export function FilterPanel({
       </fieldset>
 
       {/* Price — the landing page's slider, reskinned via `.lux-slider`. */}
-      <fieldset className="border-0 p-0">
+      <fieldset className="min-w-0 border-0 p-0">
         <legend className="lux-eyebrow mb-3 text-[var(--muted)]">Price</legend>
         <Slider
           className="lux-slider mt-1"
@@ -93,7 +93,7 @@ export function FilterPanel({
 
       {/* Material — a radio group styled as pills; a Select inside a small
           popover re-mounts a portal and traps scroll, so rows read better. */}
-      <fieldset className="border-0 p-0">
+      <fieldset className="min-w-0 border-0 p-0">
         <legend className="lux-eyebrow mb-3 text-[var(--muted)]">Material</legend>
         <div className="flex flex-wrap gap-2">
           {MATERIALS.map((m: Material) => {
@@ -106,7 +106,7 @@ export function FilterPanel({
                 aria-pressed={on}
                 onClick={() => onChange({ materials: toggle(materials, m) })}
                 className={cn(
-                  "h-9 rounded-full px-4 text-[13px] transition-colors duration-300",
+                  "min-h-10 rounded-lg px-3 text-[13px] transition-colors duration-300",
                   on
                     ? "bg-[var(--surface-2)] text-[var(--ivory)] ring-1 ring-[var(--lime)]"
                     : "text-[var(--muted)] ring-1 ring-[var(--hairline)] hover:text-[var(--ivory)] hover:ring-[var(--hairline-strong)]",

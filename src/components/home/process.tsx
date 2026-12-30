@@ -56,7 +56,7 @@ function useSceneProgress() {
   const [desktop, setDesktop] = useState(false);
 
   useEffect(() => {
-    const media = window.matchMedia("(min-width: 1024px)");
+    const media = window.matchMedia("(min-width: 1024px) and (min-height: 640px)");
     const update = () => setDesktop(media.matches);
     update();
     media.addEventListener("change", update);

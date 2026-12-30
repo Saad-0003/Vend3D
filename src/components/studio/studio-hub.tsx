@@ -1,9 +1,18 @@
 "use client";
 
-import { useEffect, useState, type MouseEvent } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Droplets, Layers, Palette, Stamp, Type, Upload, RotateCcw } from "lucide-react";
+import {
+  ArrowRight,
+  Droplets,
+  Layers,
+  Palette,
+  Stamp,
+  Type,
+  Upload,
+  RotateCcw,
+} from "lucide-react";
 
 import { PageHeader } from "@/components/ui/page-header";
 import { PageShell } from "@/components/ui/page-shell";
@@ -11,25 +20,21 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatCents } from "@/lib/format";
 import type { Product } from "@/lib/catalog";
-import { useReducedMotion } from "framer-motion";
 import { useAuthStore } from "@/stores/auth-store";
 import { useLiveCatalog } from "@/stores/catalog-store";
-import { cn } from "@/lib/utils";
 
 /** Local draft found under `vend3d-configurator:<slug>`, read defensively. */
 type Draft = { updatedAt: number; slug: string; name: string; image: string };
 
 const STRIP = [
-  { icon: Palette, label: "Colour", caption: "Pick a hue or preset. Live on the product." },
-  { icon: Droplets, label: "Finish", caption: "Matte to glossy, driving the real surface." },
-  { icon: Stamp, label: "Decal", caption: "Upload artwork and place it on a zone." },
-  { icon: Type, label: "Engrave", caption: "Text and depth, where the product allows it." },
+  { icon: Palette, label: "Color", caption: "Choose a preset or mix your own." },
+  { icon: Droplets, label: "Finish", caption: "Adjust the surface from matte to gloss." },
+  { icon: Stamp, label: "Artwork", caption: "Place a logo or draw a design." },
+  { icon: Type, label: "Engrave", caption: "Add text on supported products." },
 ] as const;
 
 /**
- * Entry point for `/studio`. Lists the blanks, offers a custom upload, and
- * resumes the last unfinished configuration found in this browser. Everything
- * here is UI only: the cards open the real studio at `/products/[slug]`.
+ * Resume this browser’s latest draft or start a new product configuration.
  */
 export function StudioHub() {
   const { products } = useLiveCatalog();
@@ -43,11 +48,11 @@ export function StudioHub() {
   const latest = drafts?.[0] ?? null;
 
   return (
-    <PageShell aria-label="Studio" className="lux flex flex-col gap-14">
+    <PageShell aria-label="Studio" className="lux flex flex-col gap-6 md:gap-8">
       <PageHeader
         eyebrow="Studio"
         title="What will you design?"
-        intro="Choose a starting color, then try a finish or add artwork. Your draft stays in this browser."
+        intro="Select a starting color and open the 3D editor. Drafts stay in this browser."
       />
 
       {drafts === null ? (
@@ -56,27 +61,20 @@ export function StudioHub() {
         <ResumeRow draft={latest} />
       ) : null}
 
-      <section aria-labelledby="blanks-heading" className="flex flex-col gap-6">
-        <div className="flex items-end justify-between gap-4">
-          <h2 id="blanks-heading" className="lux-h2 lux-display text-[28px] text-[var(--ivory)] md:text-[36px]">
-            Blanks
-          </h2>
-          <span className="lux-mono text-[11px] tracking-[0.16em] text-[var(--muted)] uppercase">
-            {products.length} products
-          </span>
-        </div>
-
-        <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          {products.map((product, i) => (
-            <BlankCard key={product.id} product={product} index={i} />
+      <div className="grid items-start gap-8 lg:grid-cols-[1.7fr_1fr] lg:gap-12">
+        <ul
+          aria-label="Start a new design"
+          className="divide-border border-border min-w-0 divide-y border-y"
+        >
+          {products.map((product) => (
+            <BlankCard key={product.id} product={product} />
           ))}
         </ul>
-      </section>
-
-      <section aria-labelledby="upload-heading" className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_1.2fr]">
-        <UploadCard />
-        <FeatureStrip />
-      </section>
+        <div className="flex min-w-0 flex-col gap-6">
+          <FeatureStrip />
+          <UploadCard />
+        </div>
+      </div>
     </PageShell>
   );
 }
@@ -94,10 +92,17 @@ function readDrafts(products: Product[], owner: string): Draft[] {
       if (!product) continue;
       const raw = window.localStorage.getItem(key);
       if (!raw) continue;
-      const parsed = JSON.parse(raw) as { state?: { updatedAt?: number; history?: { present?: unknown } } };
+      const parsed = JSON.parse(raw) as {
+        state?: { updatedAt?: number; history?: { present?: unknown } };
+      };
       if (!parsed.state?.history?.present) continue;
       if (!parsed.state.updatedAt) continue;
-      found.push({ updatedAt: parsed.state.updatedAt, slug, name: product.name, image: product.image });
+      found.push({
+        updatedAt: parsed.state.updatedAt,
+        slug,
+        name: product.name,
+        image: product.image,
+      });
     }
   } catch {
     return [];
@@ -109,21 +114,21 @@ function ResumeRow({ draft }: { draft: Draft }) {
   return (
     <section
       aria-labelledby="resume-heading"
-      className="flex flex-col gap-4 rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] p-4 [box-shadow:var(--inner-highlight)] sm:flex-row sm:items-center sm:gap-5 sm:p-5"
+      className="flex flex-wrap items-center gap-3 rounded-[var(--card-radius)] bg-[var(--surface-1)] p-3 sm:gap-5 sm:p-4"
     >
-      <div className="relative aspect-[4/5] w-20 shrink-0 overflow-hidden rounded-[var(--inner-radius)] bg-[var(--surface-2)]">
+      <div className="relative aspect-square w-14 shrink-0 overflow-hidden rounded-[var(--inner-radius)] bg-[var(--surface-2)]">
         <Image src={draft.image} alt="" fill sizes="80px" className="object-cover" />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="lux-eyebrow text-[var(--lime)]" id="resume-heading">
-          Continue where you left off
+          Latest draft
         </span>
-        <span className="lux-display truncate text-[20px] text-[var(--ivory)]">{draft.name}</span>
-        <span className="lux-mono text-[11px] tracking-[0.14em] text-[var(--muted)] uppercase">
-          Saved in this browser
-        </span>
+        <span className="truncate text-sm text-[var(--ivory)]">{draft.name}</span>
       </div>
-      <Button asChild className="h-11 rounded-full bg-[var(--ivory)] px-6 text-[var(--ink)] hover:bg-[var(--ivory)]/90">
+      <Button
+        asChild
+        className="min-h-11 rounded-full bg-[var(--ivory)] px-3 text-[var(--ink)] hover:bg-[var(--ivory)]/90"
+      >
         <Link href={`/products/${draft.slug}`}>
           <RotateCcw className="size-4" strokeWidth={1.5} aria-hidden />
           Resume
@@ -133,103 +138,79 @@ function ResumeRow({ draft }: { draft: Draft }) {
   );
 }
 
-function BlankCard({ product, index }: { product: Product; index: number }) {
+function BlankCard({ product }: { product: Product }) {
   const [active, setActive] = useState(0);
-  const reduced = useReducedMotion();
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const swatch = product.colorways[active] ?? product.colorways[0];
-  const glow = swatch?.hex ?? "#c6f135";
   const slug = colorSlug(swatch?.name ?? "");
-
-  function onMove(e: MouseEvent<HTMLLIElement>) {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width - 0.5;
-    const py = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ x: py * -6, y: px * 6 });
-  }
+  const href = `/products/${product.id}${slug ? `?color=${slug}` : ""}`;
 
   return (
-    <li
-      onMouseMove={reduced ? undefined : onMove}
-      onMouseLeave={() => setTilt({ x: 0, y: 0 })}
-      style={{
-        transform: reduced ? undefined : `perspective(900px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
-        animationDelay: `${index * 60}ms`,
-      }}
-      className="group/blank relative flex flex-col overflow-hidden rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] p-4 transition-[transform,border-color] duration-300 ease-out [box-shadow:var(--inner-highlight)] hover:border-[var(--hairline-strong)]"
-    >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-70 transition-opacity duration-300 group-hover/blank:opacity-100"
-        style={{
-          background: `radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, ${glow} 26%, transparent), transparent 70%)`,
-        }}
-      />
-
+    <li className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 py-3 sm:gap-5 sm:py-4">
       <Link
-        href={`/products/${product.id}${slug ? `?color=${slug}` : ""}`}
+        href={href}
         aria-label={`Start designing ${product.name}`}
-        className="relative flex flex-1 flex-col gap-4 rounded-[var(--inner-radius)] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lime)]"
+        className="relative size-[clamp(4rem,19vw,6rem)] overflow-hidden rounded-xl bg-[var(--surface-2)]"
       >
-        <div className="relative aspect-[1.8] sm:aspect-[4/5] w-full overflow-hidden rounded-[var(--inner-radius)] bg-[var(--surface-2)]">
-          <Image
-            src={product.image}
-            alt={product.name}
-            fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 25vw"
-            className="object-cover transition-transform duration-300 ease-out group-hover/blank:scale-[1.04]"
-          />
-        </div>
-
-        <div className="flex items-baseline justify-between gap-3 px-1">
-          <span className="lux-display text-[20px] text-[var(--ivory)]">{product.name}</span>
-          <span className="lux-mono lux-tabular text-[14px] text-[var(--muted)]">{formatCents(product.priceCents)}</span>
-        </div>
+        <Image src={product.image} alt="" fill sizes="96px" className="object-cover" />
       </Link>
-
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-3 sm:flex-col">
-        <ul aria-label={`${product.name} colours`} className="flex flex-wrap items-center gap-2">
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-baseline gap-x-3">
+          <span className="text-sm font-medium tracking-tight [overflow-wrap:anywhere] sm:text-base">
+            {product.name}
+          </span>
+          <span className="lux-tabular text-[13px] text-[var(--muted)]">
+            {formatCents(product.priceCents)}
+          </span>
+        </div>
+        <div
+          className="-ml-1.5 flex flex-wrap items-center gap-x-1"
+          role="group"
+          aria-label={`${product.name} colors`}
+        >
           {product.colorways.map((c, i) => (
-            <li key={c.name}>
-              <button
-                type="button"
-                aria-label={`${c.name}`}
-                aria-pressed={active === i}
-                onClick={() => setActive(i)}
-                onMouseEnter={() => setActive(i)}
-                className={cn(
-                  "flex size-11 items-center justify-center rounded-full transition-shadow duration-300",
-                  active === i ? "ring-2 ring-[var(--lime)] ring-offset-2 ring-offset-[var(--surface-1)]" : "ring-1 ring-[var(--hairline-strong)]",
-                )}
-              >
-                <span className="block size-5 rounded-full" style={{ backgroundColor: c.hex }} />
-              </button>
-            </li>
+            <button
+              key={c.name}
+              type="button"
+              aria-label={c.name}
+              aria-pressed={active === i}
+              onClick={() => setActive(i)}
+              className="group grid h-11 w-9 place-items-center rounded-full"
+            >
+              <span
+                className="group-aria-pressed:ring-signal size-4 rounded-full ring-1 ring-white/40 ring-offset-[var(--ink)] group-aria-pressed:ring-offset-3"
+                style={{ backgroundColor: c.hex }}
+              />
+            </button>
           ))}
-        </ul>
-        <Button asChild variant="ghost" className="h-11 sm:w-full rounded-full px-3 text-[var(--ivory)] ring-1 ring-[var(--hairline-strong)] hover:bg-[var(--surface-2)]">
-          <Link href={`/products/${product.id}${slug ? `?color=${slug}` : ""}`}>
-            Start designing
-            <ArrowRight className="size-4" strokeWidth={1.5} aria-hidden />
-          </Link>
-        </Button>
+          <span className="hidden text-xs text-[var(--muted)] sm:inline">{swatch?.name}</span>
+        </div>
       </div>
+      <Button
+        asChild
+        variant="ghost"
+        className="border-border hover:border-signal min-w-11 rounded-full px-2 sm:px-4"
+      >
+        <Link
+          href={href}
+          aria-label={`Open ${product.name} in Studio${swatch ? ` in ${swatch.name}` : ""}`}
+        >
+          <span className="hidden sm:inline">Open</span>
+          <ArrowRight className="size-4" strokeWidth={1.5} aria-hidden />
+        </Link>
+      </Button>
     </li>
   );
 }
 
 function UploadCard() {
   return (
-    <section
-      aria-labelledby="upload-heading"
-      className="flex flex-col justify-between gap-6 rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] p-6 [box-shadow:var(--inner-highlight)]"
-    >
+    <section aria-labelledby="upload-heading" className="flex flex-col gap-3 px-2">
       <header className="flex items-start gap-3">
         <span className="mt-0.5 shrink-0 text-[var(--lime)]">
           <Upload className="size-5" strokeWidth={1.5} aria-hidden />
         </span>
         <div className="flex flex-col gap-1">
-          <h2 id="upload-heading" className="lux-display text-[20px] text-[var(--ivory)]">
+          <h2 id="upload-heading" className="font-sans text-base font-medium text-[var(--ivory)]">
             Add artwork to a product
           </h2>
           <p className="text-[14px] leading-[1.6] text-[var(--muted)]">
@@ -237,7 +218,11 @@ function UploadCard() {
           </p>
         </div>
       </header>
-      <Button asChild variant="ghost" className="h-11 w-fit rounded-full px-5 text-[var(--ivory)] ring-1 ring-[var(--hairline-strong)] hover:bg-[var(--surface-2)]">
+      <Button
+        asChild
+        variant="ghost"
+        className="h-11 w-fit rounded-full px-5 text-[var(--ivory)] ring-1 ring-[var(--hairline-strong)] hover:bg-[var(--surface-2)]"
+      >
         <Link href="/shop">Choose a product</Link>
       </Button>
     </section>
@@ -248,25 +233,25 @@ function FeatureStrip() {
   return (
     <section
       aria-labelledby="features-heading"
-      className="flex flex-col gap-6 rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] p-6 [box-shadow:var(--inner-highlight)]"
+      className="flex flex-col gap-5 rounded-[var(--card-radius)] bg-[var(--surface-1)] p-5"
     >
       <h2 id="features-heading" className="sr-only">
         What you can adjust
       </h2>
-      <ul className="grid grid-cols-2 gap-x-6 gap-y-6">
+      <ul className="grid grid-cols-2 gap-5">
         {STRIP.map(({ icon: Icon, label, caption }) => (
           <li key={label} className="flex flex-col gap-2">
-            <span className="flex size-10 items-center justify-center rounded-full bg-[var(--surface-2)] text-[var(--lime)] ring-1 ring-[var(--hairline)]">
+            <span className="text-signal">
               <Icon className="size-4" strokeWidth={1.5} aria-hidden />
             </span>
-            <span className="lux-mono text-[11px] tracking-[0.16em] text-[var(--ivory)] uppercase">{label}</span>
+            <span className="text-sm font-medium">{label}</span>
             <span className="text-[13px] leading-[1.5] text-[var(--muted)]">{caption}</span>
           </li>
         ))}
       </ul>
       <div className="flex items-center gap-2 text-[var(--muted)]">
         <Layers className="size-4" strokeWidth={1.5} aria-hidden />
-        <span className="lux-mono text-[11px] tracking-[0.14em] uppercase">Every blank opens in the same studio</span>
+        <span className="text-xs">Available tools vary by product</span>
       </div>
     </section>
   );

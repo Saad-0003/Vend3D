@@ -37,12 +37,11 @@ describe("route skeletons", () => {
     );
 
     // Same grid geometry as the shop screen's `motion.ul`.
-    const grid = container.querySelector('ul[aria-label="Loading archive"]');
+    const grid = container.querySelector('ul[aria-label="Loading products"]');
     expect(grid).not.toBeNull();
-    expect(classesOf(grid)).toContain("grid-cols-2");
-    expect(classesOf(grid)).toContain("lg:grid-cols-4");
-    // Eight placeholders, matching the count the screen shows.
-    expect(grid?.querySelectorAll(":scope > li")).toHaveLength(8);
+    expect(classesOf(grid)).toContain("product-grid");
+    expect(grid?.querySelectorAll(":scope > li")).toHaveLength(4);
+    expect(grid?.querySelectorAll(".product-photo")).toHaveLength(4);
 
     // The toolbar row is reserved too: count line, tabs, sort, filters.
     expect(classesOf(container.querySelector('[role="status"]'))).toBeTruthy();
@@ -72,20 +71,14 @@ describe("route skeletons", () => {
     expect(container.querySelector(".min-h-\\[26rem\\]")).not.toBeNull();
   });
 
-  it("the studio hub skeleton reserves the blanks grid, not the stage", () => {
+  it("the studio hub skeleton reserves a product list beside the guide", () => {
     const { container } = render(<StudioHubPageSkeleton />);
     expect(container.querySelectorAll('[role="status"]')).toHaveLength(1);
 
-    const grid = container.querySelector('ul[aria-label="Loading blanks"]');
-    expect(grid).not.toBeNull();
-    expect(classesOf(grid)).toContain("sm:grid-cols-2");
-    expect(classesOf(grid)).toContain("xl:grid-cols-4");
-    expect(grid?.querySelectorAll(":scope > li")).toHaveLength(4);
-
-    // The hub has no stage, so the stage's full-height desktop box must not
-    // appear here. (The blank cards *do* carry 4:5 media, like the real cards.)
-    expect(container.querySelector(".lg\\:h-\\[calc\\(100svh-150px\\)\\]")).toBeNull();
-    expect(container.querySelector(".lg\\:h-\\[calc\\(100svh-108px\\)\\]")).toBeNull();
+    const list = container.querySelector('[role="status"] > ul');
+    expect(list?.querySelectorAll(":scope > li")).toHaveLength(4);
+    expect(classesOf(list?.parentElement ?? null)).toContain("lg:grid-cols-[1.7fr_1fr]");
+    expect(container.querySelector("[data-workspace-loading]")).toBeNull();
   });
 
   it("the product skeleton reserves the stage beside its sidebar", () => {

@@ -38,10 +38,10 @@ const COPY: Record<
 
 /**
  * The one auth-page layout: the shared 3D stage beside the form card, sized to
- * the viewport minus the floating navbar. Login and signup pass only their mode
+ * the viewport minus the navbar. Login and signup pass only their mode
  * and sanitised `?next=`, so the two screens cannot drift.
  *
- * `--site-header-height` is the header's 4px top padding plus its 56px bar
+ * `--site-header-height` is the 59px header plus its bottom border
  * (`site-header.tsx`); the card and stage below it fill the rest of 100dvh.
  */
 export function AuthScreen({ mode, next }: { mode: Mode; next: string }) {
@@ -67,8 +67,7 @@ export function AuthScreen({ mode, next }: { mode: Mode; next: string }) {
             className="mx-auto flex w-full max-w-[400px] flex-col gap-[var(--auth-card-gap)] rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] p-[var(--auth-card-pad)] [box-shadow:var(--inner-highlight)]"
           >
             <header className="flex flex-col gap-[var(--auth-header-gap)]">
-              <span className="lux-eyebrow text-[var(--lime)]">Account</span>
-              <h1 className="lux-display text-[clamp(1.375rem,3.6vh,1.75rem)] leading-[1.05] text-[var(--ivory)]">
+              <h1 className="lux-display text-[clamp(2rem,4vh,2.5rem)] leading-[1.05] text-[var(--ivory)]">
                 {copy.title}
               </h1>
               <p className="text-[14px] leading-[1.6] text-[var(--muted)]">{copy.description}</p>
@@ -86,7 +85,7 @@ export function AuthScreen({ mode, next }: { mode: Mode; next: string }) {
                   all. A document load always yields an interactive page. */}
               <a
                 href={otherHref}
-                className="text-[var(--ivory)] underline underline-offset-2 hover:text-[var(--lime)]"
+                className="inline-flex min-h-11 items-center px-1 text-[var(--ivory)] underline underline-offset-2 hover:text-[var(--lime)]"
               >
                 {copy.otherLabel}
               </a>

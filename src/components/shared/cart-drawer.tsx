@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect } from "react";
 import { Dialog as DialogPrimitive } from "radix-ui";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -65,14 +65,14 @@ export function CartDrawer() {
                 <CartLineList lines={lines} compact />
               </div>
 
-              <footer className="flex flex-col gap-4 border-t border-[var(--hairline)] pt-5">
+              <footer className="flex flex-col gap-2 border-t border-[var(--hairline)] pt-3">
                 <div className="flex items-baseline justify-between">
                   <span className="lux-mono text-[11px] tracking-[0.16em] text-[var(--muted)] uppercase">Subtotal</span>
                   <span className="lux-mono lux-tabular text-[20px] text-[var(--ivory)]" aria-live="polite">
                     {formatCents(subtotal)}
                   </span>
                 </div>
-                <p className="lux-mono text-[10px] tracking-[0.14em] text-[var(--muted)] uppercase">
+                <p className="text-[13px] text-[var(--muted)]">
                   Shipping calculated at checkout
                 </p>
                 <div className="grid grid-cols-2 gap-3">
@@ -95,18 +95,19 @@ export function CartDrawer() {
 /** Empty state with two suggestions, so the drawer is never a dead end. */
 function DrawerEmpty({ onBrowse }: { onBrowse: () => void }) {
   const { products } = useLiveCatalog();
+  const reduced = useReducedMotion();
   const suggestions = products.slice(0, 2);
   return (
     <motion.div
-      initial={{ opacity: 0, y: 8 }}
+      initial={reduced ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-      className="flex flex-1 flex-col gap-6"
+      className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain"
     >
         <div className="flex flex-col gap-3">
           <p className="lux-display text-[24px] text-[var(--ivory)]">Your cart is empty.</p>
           <p className="max-w-xs text-[14px] leading-[1.6] text-[var(--muted)]">
-            Shape a blank in the studio and it will wait for you here.
+            Choose a product and customize it in Studio to get started.
           </p>
           <Button asChild className="h-11 w-fit rounded-full bg-[var(--ivory)] px-6 text-[var(--ink)] hover:bg-[var(--ivory)]/90">
             <Link href="/shop" onClick={onBrowse}>Browse the shop</Link>
@@ -118,13 +119,13 @@ function DrawerEmpty({ onBrowse }: { onBrowse: () => void }) {
               <Link
                 href={`/products/${p.id}`}
                 onClick={onBrowse}
-                className="flex flex-col gap-2 rounded-[var(--inner-radius)] border border-[var(--hairline)] bg-[var(--surface-2)] p-2 transition-colors duration-300 hover:border-[var(--hairline-strong)]"
+                className="flex h-full flex-col gap-2 rounded-[var(--inner-radius)] transition-colors hover:text-signal"
               >
-                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[12px] bg-[var(--surface-3)]">
+                <div className="relative aspect-square w-full overflow-hidden rounded-[12px] bg-[var(--surface-3)]">
                   <Image src={p.image} alt="" fill sizes="200px" className="object-cover" />
                 </div>
-                <span className="lux-display truncate px-1 text-[15px] text-[var(--ivory)]">{p.name}</span>
-                <span className="lux-mono px-1 pb-1 text-[12px] text-[var(--muted)]">{formatCents(p.priceCents)}</span>
+                <span className="text-sm font-medium [overflow-wrap:anywhere]">{p.name}</span>
+                <span className="mt-auto pb-1 text-[13px] text-[var(--muted)]">{formatCents(p.priceCents)}</span>
               </Link>
             </li>
           ))}

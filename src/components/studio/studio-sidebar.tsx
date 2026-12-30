@@ -80,8 +80,8 @@ function ColourSection({
       description="Choose a swatch or drag the slider to preview a color."
       reduced={reduced}
     >
-      {choices.length > 1 && <label className="flex flex-col gap-1 text-sm">Product part
-        <select className="h-11 rounded-lg bg-[var(--surface-2)] px-2" value={part.id} onChange={(event) => setChoice(event.target.value)}>
+      {choices.length > 1 && <label className="flex items-center justify-between gap-2 text-sm">Product part
+        <select className="h-11 min-w-0 max-w-[65%] rounded-lg bg-[var(--surface-2)] px-2" value={part.id} onChange={(event) => setChoice(event.target.value)}>
           {choices.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
         </select>
       </label>}
@@ -196,8 +196,8 @@ function FinishSection({
       description={`Adjust the ${part.label.toLowerCase()} from matte to glossy.`}
       reduced={reduced}
     >
-      {choices.length > 1 && <label className="flex flex-col gap-1 text-sm">Product part
-        <select className="h-11 rounded-lg bg-[var(--surface-2)] px-2" value={part.id} onChange={(event) => setChoice(event.target.value)}>
+      {choices.length > 1 && <label className="flex items-center justify-between gap-2 text-sm">Product part
+        <select className="h-11 min-w-0 max-w-[65%] rounded-lg bg-[var(--surface-2)] px-2" value={part.id} onChange={(event) => setChoice(event.target.value)}>
           {choices.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
         </select>
       </label>}

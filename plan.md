@@ -11,6 +11,7 @@
 Track the approved [Phase 18–34 workspace and reliability plan](docs/sqa/workspaces.md) and its verification gates separately.
 
 - [x] Implement the Phase 18–34 changes and run local lint, type, unit, production build and public browser checks. See [Phase 34 evidence](docs/sqa/workspaces.md#phase-34).
+- [x] Phase 35 — Refine responsive navigation, product discovery, text actions and Studio controls. See [responsive review](docs/sqa/workspaces.md#phase-35).
 - [ ] Verify authenticated and cross-device workflows on an isolated backend, then complete physical device and assistive technology checks before release sign-off.
 
 Track follow-up UI phases 06–17 in [the verification log](docs/sqa/excellence.md).

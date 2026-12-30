@@ -1,3 +1,4 @@
+import { ProductCardSkeleton } from "@/components/ui/section-skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageShell } from "@/components/ui/page-shell";
 import { PageHeaderSkeleton } from "@/components/ui/page-header-skeleton";
@@ -18,45 +19,20 @@ import { cn } from "@/lib/utils";
  * real card geometry instead of a near-miss.
  */
 
-/** One placeholder in the shape of the shared `ProductCard`. */
-function ProductCardSkeleton() {
-  return (
-    <div className="overflow-hidden rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] [box-shadow:var(--inner-highlight)]">
-      <Skeleton className="aspect-[4/5] w-full rounded-none" />
-      <div className="flex flex-col gap-3 p-5">
-        <div className="flex items-baseline justify-between gap-3">
-          <Skeleton className="h-5 w-2/3 rounded-full" />
-          <Skeleton className="h-4 w-12 rounded-full" />
-        </div>
-        <div className="flex items-center gap-2">
-          <Skeleton className="size-4 rounded-full" />
-          <Skeleton className="size-4 rounded-full" />
-          <Skeleton className="size-4 rounded-full" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /* -------------------------------------------------------------------- shop */
 
 /** Shop body: count line, toolbar, then the archive grid (2 → 4 columns). */
 export function ShopBodySkeleton({ className }: { className?: string }) {
   return (
-    <div className={cn("flex flex-col gap-6", className)}>
-      <Skeleton className="h-3 w-28 rounded-full" />
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Skeleton className="h-11 w-64 rounded-full" />
-        <div className="flex items-center gap-2">
-          <Skeleton className="h-11 w-32 rounded-full" />
-          <Skeleton className="h-11 w-24 rounded-full" />
-        </div>
+    <div className={cn("flex flex-col gap-5", className)}>
+      <Skeleton className="h-5 w-56 rounded-full" />
+      <div className="flex items-center justify-between gap-3">
+        <Skeleton className="h-11 w-64 rounded-xl" />
+        <Skeleton className="hidden h-11 w-52 rounded-xl md:block" />
       </div>
-      <ul className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4" aria-label="Loading archive">
-        {Array.from({ length: 8 }, (_, i) => (
-          <li key={i}>
-            <ProductCardSkeleton />
-          </li>
+      <ul className="product-grid" aria-label="Loading products">
+        {Array.from({ length: 4 }, (_, i) => (
+          <li key={i}><ProductCardSkeleton /></li>
         ))}
       </ul>
     </div>
@@ -65,9 +41,9 @@ export function ShopBodySkeleton({ className }: { className?: string }) {
 
 export function ShopPageSkeleton() {
   return (
-    <PageShell aria-label="Loading shop" className="lux">
-      <PageHeaderSkeleton />
-      <div className="mt-12" role="status" aria-label="Loading shop">
+    <PageShell aria-label="Loading shop" className="lux shop-catalog pt-5 md:pt-10">
+      <Skeleton className="h-11 w-44 rounded-xl md:h-13 md:w-64" />
+      <div className="mt-1" role="status" aria-label="Loading shop">
         <ShopBodySkeleton />
       </div>
     </PageShell>
@@ -86,10 +62,10 @@ export function StageWithSidebarSkeleton({ className }: { className?: string }) 
     <div className={cn("flex flex-col gap-8", className)}>
       <div className="flex h-dvh flex-col gap-1" data-workspace-loading>
         <Skeleton className="h-12 lg:h-14" />
-        <div className="flex min-h-0 flex-1 flex-col gap-1 landscape:flex-row lg:flex-row">
-          <Skeleton className="order-2 h-14 landscape:order-first landscape:h-full landscape:w-[68px] lg:order-first lg:h-full lg:w-[68px]" />
+        <div className="flex min-h-0 flex-1 flex-col gap-1 landscape:flex-row min-[760px]:flex-row">
+          <Skeleton className="order-2 h-14 landscape:order-first landscape:h-full landscape:w-[68px] min-[760px]:order-first min-[760px]:h-full min-[760px]:w-[68px]" />
           <Skeleton className="flex-1" />
-          <Skeleton className="hidden w-[clamp(19rem,28vw,25rem)] lg:[@media(min-height:580px)]:block" />
+          <Skeleton className="hidden w-[clamp(19rem,28vw,23rem)] lg:[@media(min-height:580px)]:block" />
         </div>
         <Skeleton className="h-14 lg:h-16" />
       </div>
@@ -109,36 +85,20 @@ export function StageWithSidebarSkeleton({ className }: { className?: string }) 
   );
 }
 
-/**
- * `/studio` — the hub: header, the blanks grid, then the upload strip.
- * Distinct from the stage skeleton because `/studio` is a chooser, not the
- * customizer.
- */
 export function StudioHubPageSkeleton() {
   return (
-    <PageShell aria-label="Loading studio" className="lux flex flex-col gap-14">
+    <PageShell aria-label="Loading studio" className="lux flex flex-col gap-6 md:gap-8">
       <PageHeaderSkeleton />
-      <div role="status" aria-label="Loading studio" className="flex flex-col gap-14">
-        <section className="flex flex-col gap-6">
-          <div className="flex items-end justify-between gap-4">
-            <Skeleton className="h-9 w-32 rounded-[var(--inner-radius)] md:h-11 md:w-40" />
-            <Skeleton className="h-3 w-20 rounded-full" />
-          </div>
-          <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4" aria-label="Loading blanks">
-            {Array.from({ length: 4 }, (_, i) => (
-              <li key={i}>
-                <div className="flex flex-col gap-3">
-                  <Skeleton className="aspect-[4/5] w-full rounded-[var(--card-radius)]" />
-                  <Skeleton className="h-5 w-2/3 rounded-full" />
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_1.2fr]">
-          <Skeleton className="h-56 w-full rounded-[var(--card-radius)]" />
-          <Skeleton className="h-56 w-full rounded-[var(--card-radius)]" />
-        </div>
+      <div role="status" aria-label="Loading studio" className="grid items-start gap-8 lg:grid-cols-[1.7fr_1fr] lg:gap-12">
+        <ul className="divide-y divide-border">
+          {Array.from({ length: 4 }, (_, i) => (
+            <li key={i} className="flex items-center gap-3 py-3 sm:py-4">
+              <Skeleton className="size-[clamp(4rem,19vw,6rem)] rounded-xl" />
+              <Skeleton className="h-12 w-1/2 rounded-xl" />
+            </li>
+          ))}
+        </ul>
+        <Skeleton className="h-72 rounded-xl" />
       </div>
     </PageShell>
   );
@@ -215,7 +175,7 @@ export function DesignsPageSkeleton() {
 /** Chip row + the panel card. Also used by `/account` while its store hydrates. */
 export function AccountBodySkeleton({ className }: { className?: string }) {
   return (
-    <div className={cn("flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-10", className)}>
+    <div className={cn("flex flex-col gap-6 min-[760px]:flex-row lg:items-start lg:gap-10", className)}>
       <div className="flex gap-1 overflow-hidden lg:w-56 lg:shrink-0 lg:flex-col">
         {Array.from({ length: 5 }, (_, i) => (
           <Skeleton key={i} className="h-9 w-28 shrink-0 rounded-full lg:w-full" />
@@ -243,7 +203,7 @@ export function AccountPageSkeleton() {
 export function OrdersBodySkeleton({ className }: { className?: string }) {
   return (
     <div className={cn("flex flex-col gap-5", className)}>
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 min-[760px]:flex-row lg:items-center lg:justify-between">
         <Skeleton className="h-11 w-64 rounded-full" />
         <Skeleton className="h-11 w-full rounded-full lg:w-[19rem]" />
       </div>

@@ -43,7 +43,7 @@ export function InfoLink({
     <a
       href={href}
       {...(newTab ? { target: "_blank", rel: "noreferrer noopener" } : {})}
-      className="text-[var(--ivory)] underline-offset-4 transition-colors hover:text-[var(--lime)] hover:underline hover:decoration-[var(--lime)]/60"
+      className="text-[var(--ivory)] underline decoration-white/40 underline-offset-4 transition-colors hover:text-[var(--lime)] hover:underline hover:decoration-[var(--lime)]/60"
     >
       {children}
     </a>
@@ -68,7 +68,7 @@ export function InfoNote({ body }: { body: ReactNode }) {
 /** Body copy column. Callers pass real `<p>` elements so links stay inline. */
 export function InfoProse({ body }: { body: ReactNode }) {
   return (
-    <div className="flex max-w-[68ch] flex-col gap-4 text-[15px] leading-[1.7] text-[var(--muted)] [&_strong]:font-medium [&_strong]:text-[var(--ivory)]">
+    <div className="flex max-w-[68ch] flex-col gap-4 text-[15px] leading-[1.7] text-[var(--muted)] [&>a]:inline-flex [&>a]:min-h-11 [&>a]:items-center [&>a]:self-start [&_strong]:font-medium [&_strong]:text-[var(--ivory)]">
       {body}
     </div>
   );

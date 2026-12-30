@@ -5,7 +5,7 @@ import { useThree } from "@react-three/fiber";
 import { PMREMGenerator } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
-export function StudioLighting() {
+export function StudioLighting({ environmentIntensity = 0.66 }: { environmentIntensity?: number }) {
   const { gl, scene } = useThree();
   useEffect(() => {
     const previous = scene.environment;
@@ -16,13 +16,13 @@ export function StudioLighting() {
     room.dispose();
     generator.dispose();
     scene.environment = target.texture;
-    scene.environmentIntensity = 0.66;
+    scene.environmentIntensity = environmentIntensity;
     return () => {
       scene.environment = previous;
       scene.environmentIntensity = intensity;
       target.dispose();
     };
-  }, [gl, scene]);
+  }, [gl, scene, environmentIntensity]);
 
   return (
     <>

@@ -62,12 +62,12 @@ export function InfoPage({
 
         {notice ? <div className="mt-8 flex flex-col gap-3">{notice}</div> : null}
 
-        <div className="mt-12 flex flex-col gap-10 lg:mt-16 lg:flex-row lg:gap-16">
+        <div className="mt-6 flex flex-col gap-7 lg:mt-10 lg:flex-row lg:gap-12">
           <InfoToc sections={sections} />
 
-          <div className="flex min-w-0 flex-1 flex-col gap-14">
+          <div className="flex min-w-0 flex-1 flex-col gap-9 md:gap-12">
             {sections.map((section) => (
-              <section key={section.id} id={section.id} className="flex scroll-mt-24 flex-col gap-6">
+              <section key={section.id} id={section.id} className="flex scroll-mt-4 flex-col gap-4">
                 <h2 className="lux-display text-[26px] leading-[1.2] text-[var(--ivory)] md:text-[30px]">
                   {section.title}
                 </h2>
@@ -170,7 +170,7 @@ function ClosingBand({
   href: string;
 }) {
   return (
-    <div className="flex flex-col items-start gap-6 rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] p-8 [box-shadow:var(--inner-highlight)] md:flex-row md:flex-wrap md:items-center md:justify-between md:p-8">
+    <div className="flex flex-col items-start gap-4 rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] p-5 md:flex-row md:flex-wrap md:items-center md:justify-between md:p-8">
       <div className="flex min-w-0 flex-col gap-2 md:flex-[1_1_18rem]">
         <h2 className="lux-display text-[24px] leading-[1.2] text-[var(--ivory)]">{title}</h2>
         <p className="max-w-[52ch] text-[15px] leading-[1.6] text-[var(--muted)]">{body}</p>

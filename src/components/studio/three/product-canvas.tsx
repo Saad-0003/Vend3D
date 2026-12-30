@@ -122,11 +122,11 @@ export default function ProductCanvas({
 
   if (webgl === false) {
     return (
-      <div className="flex h-full flex-col items-center justify-center px-3 pb-16 pt-14 text-center">
+      <div className="flex h-full flex-col items-center justify-center gap-2 px-3 pb-3 pt-14 text-center">
         {image && <div className="relative min-h-0 w-full flex-1">
           <Image src={image} alt={product.name} fill unoptimized className="object-contain" />
         </div>}
-        <p className="max-w-md text-sm text-white">
+        <p className="max-w-md shrink-0 text-[13px] leading-snug text-white sm:text-sm">
           3D preview needs WebGL. Edits won’t appear in this static view.
         </p>
       </div>

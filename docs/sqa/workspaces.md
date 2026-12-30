@@ -128,3 +128,15 @@ My provisional assessment is **8.8/10**. This is a weighted design review of the
 - Test simultaneous edits from two disconnected tabs and confirm cart totals on reconnect. Idle tabs refresh from storage. Conflicting writes still need explicit verification.
 - Confirm iOS and Android keyboard resizing and safe areas, touch precision, screen reader announcements, battery use and GPU memory on physical hardware. Browser emulation and source checks cannot certify these.
 - Keep branch review and deployment separate. No merge, push, or deployment was performed.
+
+## Phase 35
+
+The responsive review covers the guest storefront, sign-in and signup pages, cart drawer, information pages and the public 3D editor. The original Phase 34 audit remains separate. The shared button and page changes also reach protected routes. Authenticated checkout, account and administrative screens still need isolated testing.
+
+- The header keeps individual controls at least 44 px wide. Desktop navigation uses a centered row. The phone menu keeps the cart and account actions within reach.
+- The four bundled products fit in the Shop viewport at 320 × 568, 375 × 667, 390 × 844, 768 × 1024 and 1440 × 900. Longer names, additional products or text enlargement may require scrolling.
+- The public catalog tests exercise filter clearing with a category and sort applied, opening and dismissing filters, keyboard focus, search, the mobile menu and button overflow.
+- The Studio matrix checks 15 viewport sizes, including landscape and tablet. The expanded controls and WebGL warning have separate checks. A supplementary Chromium inspection opened Color, Artwork, Finish and Options at widths of 320, 375, 540, 550, 667, 768 and 1366 px.
+- Software rendering and emulated touch cannot establish physical GPU performance, screen-reader behavior or the way a phone keyboard covers content. Product photography remains fixed when no variant image is available. The live editor shows the chosen color.
+
+Lint, typecheck and the production build passed. All 553 Vitest tests and 110 public Playwright checks passed in the final runs. V8 line coverage remained 93.22% for libraries, stores and server actions. The browser suite checks that the visible camera bar clears the canvas and that Escape returns focus after resizing the inspector.

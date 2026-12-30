@@ -1,5 +1,52 @@
 import { expect, test } from "@playwright/test";
 
+for (const [width, height] of [
+  [320, 568],
+  [390, 844],
+  [768, 1024],
+  [1366, 768],
+] as const) {
+  test(`catalog controls and product grid at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/shop?category=Apparel&q=tee&sort=price-desc");
+    const grid = page.getByRole("list", { name: "Archive" });
+    await expect(grid).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    await page.getByRole("button", { name: "Clear all" }).click();
+    await expect(page).toHaveURL(/\/shop\?sort=price-desc$/);
+    const items = grid.locator(":scope > li");
+    await expect(items).toHaveCount(4);
+    const first = await items.first().boundingBox();
+    const second = await items.nth(1).boundingBox();
+    expect(second!.x).toBeGreaterThanOrEqual(first!.x + first!.width);
+    await expect(items.last()).toBeInViewport({ ratio: 0.99 });
+    const overflows = await page
+      .locator("header a, button, [role=tab]")
+      .evaluateAll((nodes) =>
+        nodes
+          .filter((node) => node.clientWidth > 2 && node.scrollWidth > node.clientWidth + 2)
+          .map((node) => node.getAttribute("aria-label") ?? node.textContent),
+      );
+    expect(overflows).toEqual([]);
+    const filters = page.getByRole("button", { name: "Filters", exact: true });
+    await filters.click();
+    await expect(page.getByRole("button", { name: /Filter by/ }).first()).toBeInViewport();
+    await page.keyboard.press("Escape");
+    await expect(filters).toBeFocused();
+    await page.getByRole("button", { name: "Search products" }).click();
+    const search = page.getByRole("combobox", { name: "Search products" });
+    await search.fill("mug");
+    await expect(page.getByRole("option", { name: /Luna/ })).toBeInViewport();
+    await page.keyboard.press("Escape");
+    await expect(search).toBeHidden();
+    if (width < 768) {
+      await page.getByRole("button", { name: "Open navigation" }).click();
+      await expect(page.getByRole("menuitem", { name: "Studio" })).toBeInViewport();
+    }
+  });
+}
+
 for (const width of [320, 375, 768, 1440]) {
   test(`support layout stays stable at ${width}px`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: width < 500 ? 667 : 900 });
@@ -12,7 +59,11 @@ for (const width of [320, 375, 768, 1440]) {
     const link = main.getByRole("link", { name: "Start designing" });
     await link.focus();
     await expect(link).toBeInViewport();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      ),
+    ).toBeLessThanOrEqual(1);
     await testInfo.attach("support", {
       body: await main.screenshot({ animations: "disabled" }),
       contentType: "image/png",

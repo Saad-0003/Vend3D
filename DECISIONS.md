@@ -2077,3 +2077,13 @@ A successful catalog response owns availability, published metadata and prices. 
 ### D-143 · Viewport allocation supersedes D-133
 
 The former fixed mobile stage left about 165 px of preview at 375 × 667. Let the Studio and editor take the remaining viewport height. Put tools below the canvas in narrow portrait layouts and beside it in landscape. Keep each tool mounted to preserve edits. Hide the phone purchase bar while editing and restore it on Done or when the save form opens. This avoids covering the preview with floating purchase controls.
+
+### D-144 · Responsive storefront and product selection
+
+The Phase 35 design brief replaces the floating pill header with a single aligned row. Keep the logo, navigation destinations, cart and account actions. Use the shared text-button minimum heights and allow labels to wrap when space runs out. Scaling the page down would also shrink the touch targets.
+
+Shop and the home collection share a two-column phone grid, four columns from 720 px and matching loading placeholders. The Studio chooser uses compact rows and an explicit starting color. A Shop swatch opens the selected color in Studio. Keep the original product photograph when no variant exists because tinting the whole image would also recolor the background.
+
+### D-145 · Adjustable phone controls and static previews
+
+Extend D-143 with an Expand or Shrink control in the portrait inspector and a side inspector on tablets from 760 px. Use discrete sizes to keep the operation accessible by keyboard and avoid competing with canvas drag gestures. With WebGL unavailable, put Reset beside the history controls and reserve the bottom of the preview for the warning. Camera tools apply only to an interactive model.

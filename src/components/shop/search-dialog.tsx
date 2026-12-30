@@ -61,13 +61,12 @@ export function SearchDialog({
           event.preventDefault();
           document.getElementById("shop-search-trigger")?.focus();
         }}
-        showCloseButton={false}
-        className="lux top-4 sm:top-24 max-w-[calc(100%-2rem)] -translate-y-0 gap-0 overflow-hidden rounded-[var(--card-radius)] border-[var(--hairline)] bg-[var(--surface-1)] p-0 ring-0 [box-shadow:var(--soft-shadow)] sm:max-w-lg"
-        aria-label="Search the archive"
+        className="lux top-4 sm:top-[min(10dvh,6rem)] max-w-[calc(100%-2rem)] -translate-y-0 gap-0 overflow-y-auto rounded-[var(--card-radius)] border-[var(--hairline)] bg-[var(--surface-1)] p-0 ring-0 [box-shadow:var(--soft-shadow)] sm:max-w-lg"
+        aria-label="Search products"
       >
-        <DialogTitle className="sr-only">Search the archive</DialogTitle>
+        <DialogTitle className="sr-only">Search products</DialogTitle>
 
-        <div className="flex items-center gap-3 border-b border-[var(--hairline)] px-4 py-3.5">
+        <div className="flex items-center gap-3 border-b border-[var(--hairline)] py-3.5 pr-12 pl-4 focus-within:border-signal">
           <Search className="size-4 shrink-0 text-[var(--muted)]" strokeWidth={1.5} aria-hidden />
           <input
             ref={inputRef}
@@ -88,13 +87,15 @@ export function SearchDialog({
               }
             }}
             type="search"
+            name="product-search"
+            autoComplete="off"
             role="combobox"
             aria-expanded
             aria-controls="shop-search-results"
             aria-activedescendant={results[cursor] ? `shop-search-${results[cursor].id}` : undefined}
             aria-label="Search products"
-            placeholder="Search blanks…"
-            className="w-full bg-transparent text-[15px] text-[var(--ivory)] outline-none placeholder:text-[var(--faint)]"
+            placeholder="Search products…"
+            className="min-w-0 w-full bg-transparent text-[15px] text-[var(--ivory)] outline-none placeholder:text-[var(--faint)]"
           />
           <kbd className="lux-mono hidden text-[10px] tracking-[0.14em] text-[var(--faint)] sm:block">
             ESC
@@ -123,8 +124,8 @@ export function SearchDialog({
                     i === cursor ? "bg-[var(--surface-2)]" : "bg-transparent",
                   )}
                 >
-                  <span className="lux-display text-[15px] text-[var(--ivory)]">{p.name}</span>
-                  <span className="lux-mono text-[11px] tracking-[0.14em] uppercase text-[var(--faint)]">
+                  <span className="text-sm font-medium text-[var(--ivory)] [overflow-wrap:anywhere]">{p.name}</span>
+                  <span className="hidden text-xs text-[var(--faint)] sm:inline">
                     {p.category}
                   </span>
                   <span className="lux-mono lux-tabular ml-auto text-[13px] text-[var(--muted)]">
@@ -141,7 +142,7 @@ export function SearchDialog({
             <motion.div
               exit={{ opacity: 0 }}
               transition={{ duration: 0.15, ease: EASE }}
-              className="lux-mono border-t border-[var(--hairline)] px-4 py-2.5 text-[10px] tracking-[0.16em] uppercase text-[var(--faint)]"
+              className="hidden border-t border-[var(--hairline)] px-4 py-2.5 text-xs sm:block text-[var(--faint)]"
             >
               ↑ ↓ to browse · ↵ to open
             </motion.div>

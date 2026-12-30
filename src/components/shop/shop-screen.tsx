@@ -60,7 +60,6 @@ function useMediaQuery(q: string) {
 /** One removable chip per active constraint, with the patch that clears it. */
 type Chip = { key: string; label: string; clear: Partial<CatalogQuery> };
 
-
 /**
  * `/shop` — the full archive. Same header, toolbar, card and closing band language
  * as the landing page; the only new controls are the URL-backed filter chips.
@@ -139,43 +138,76 @@ export function ShopScreen() {
     return out;
   }, [query, priceBounds]);
 
+  const clearFilters = () =>
+    update({
+      category: "All",
+      colors: [],
+      materials: [],
+      minPrice: undefined,
+      maxPrice: undefined,
+      query: "",
+    });
+
+  const filterButton = (
+    <Button
+      variant="ghost"
+      ref={filtersButtonRef}
+      onClick={isDesktop ? undefined : () => setFiltersOpen(true)}
+      aria-expanded={filtersOpen}
+      aria-label="Filters"
+      aria-controls="shop-filters"
+      className={cn(
+        "min-w-11 shrink-0 gap-1.5 rounded-xl border px-2 text-[13px] sm:px-4",
+        chips.length ? "border-signal text-signal" : "border-[var(--control-border)]",
+      )}
+    >
+      <SlidersHorizontal className="size-4" strokeWidth={1.5} aria-hidden />
+      <span className="max-[399px]:sr-only">Filters</span>
+      {chips.length ? <span className="lux-tabular">{chips.length}</span> : null}
+    </Button>
+  );
+
   return (
-    <div className="lux flex min-h-dvh flex-col bg-[var(--ink)] text-[var(--ivory)]">
-      <PageShell aria-label="Shop" className="flex-1 pt-8 md:pt-14">
-        <header className="flex flex-wrap items-center justify-between gap-3">
+    <div className="lux flex flex-col bg-[var(--ink)] text-[var(--ivory)]">
+      <PageShell aria-label="Shop" className="shop-catalog pt-5 md:pt-10">
+        <header className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="lux-h2 lux-display">Shop products.</h1>
-            <Button
-              variant="ghost"
-              onClick={() => setSearchOpen(true)}
-              id="shop-search-trigger"
-              aria-label="Search the archive"
-              aria-keyshortcuts="Meta+K Control+K"
-              className="h-11 rounded-full px-5 text-[13px] text-[var(--ivory)] ring-1 ring-[var(--hairline)] duration-300 hover:bg-[var(--surface-2)] hover:ring-[var(--hairline-strong)]"
-            >
-              <Search className="size-4" strokeWidth={1.5} aria-hidden />
-              Search
-              <kbd className="lux-mono ml-1 hidden text-[10px] tracking-[0.14em] text-[var(--faint)] lg:block">
-                {shortcut}
-              </kbd>
-            </Button>
+          <Button
+            variant="ghost"
+            onClick={() => setSearchOpen(true)}
+            id="shop-search-trigger"
+            aria-label="Search products"
+            aria-keyshortcuts="Meta+K Control+K"
+            className="rounded-xl px-2 text-[13px] sm:px-4"
+          >
+            <Search className="size-4" strokeWidth={1.5} aria-hidden />
+            Search
+            <kbd className="border-border ml-1 hidden rounded border px-1.5 py-0.5 text-xs text-[var(--muted)] lg:block">
+              {shortcut}
+            </kbd>
+          </Button>
         </header>
-        <p className="mt-3 text-sm text-[var(--muted)]" role="status">
-          {hydrated ? `${visible.length} ${visible.length === 1 ? "product" : "products"} · Pick a color to start designing.` : "Loading archive…"}
+        <p className="mt-1 text-[13px] text-[var(--muted)] sm:text-sm" role="status">
+          {hydrated
+            ? `${visible.length} ${visible.length === 1 ? "product" : "products"} · Pick a color to open Studio.`
+            : "Loading products…"}
         </p>
 
-        {/* Toolbar — one line: category Tabs left, sort + filters right. */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 sm:mt-6">
+        <div className="shop-toolbar mt-4 flex flex-wrap items-center justify-between gap-3 md:mt-6">
           <Tabs
             value={query.category}
             onValueChange={(v) => update({ category: v as Category })}
-            className="hidden min-w-0 max-w-full sm:flex"
+            className="hidden max-w-full min-w-0 md:flex"
           >
-            <TabsList className="min-h-12 max-w-full flex-wrap rounded-2xl border border-[var(--hairline)] bg-transparent p-1">
+            <TabsList
+              aria-label="Product category"
+              className="min-h-11 max-w-full flex-wrap gap-1 bg-transparent p-0 group-data-horizontal/tabs:h-auto"
+            >
               {CATEGORIES.map((c) => (
                 <TabsTrigger
                   key={c}
                   value={c}
-                  className="rounded-full px-2 sm:px-4 text-[13px] text-[var(--muted)] data-[state=active]:text-[var(--ivory)]"
+                  className="min-h-11 rounded-xl px-3 text-[13px] text-[var(--muted)] after:hidden data-active:bg-[var(--surface-3)] data-active:text-[var(--ivory)] lg:px-4"
                 >
                   {c}
                 </TabsTrigger>
@@ -183,17 +215,37 @@ export function ShopScreen() {
             </TabsList>
           </Tabs>
 
-          <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <select aria-label="Product category" className="h-11 w-24 rounded-full border border-[var(--hairline)] bg-[var(--surface-1)] px-2 text-sm sm:hidden"
-              value={query.category} onChange={(event) => update({ category: event.target.value as Category })}>
-              {CATEGORIES.map((category) => <option key={category} value={category}>{category}</option>)}
+          <div className="flex w-full items-center gap-2 md:w-auto">
+            <select
+              aria-label="Product category"
+              className="h-11 min-w-0 flex-1 rounded-xl border border-[var(--control-border)] bg-[var(--surface-1)] px-1.5 text-[13px] md:hidden"
+              value={query.category}
+              onChange={(event) => update({ category: event.target.value as Category })}
+            >
+              {CATEGORIES.map((category) => (
+                <option key={category} value={category}>
+                  {category}
+                </option>
+              ))}
             </select>
             <Select
               value={query.sort ?? "featured"}
               onValueChange={(v) => update({ sort: v as Sort })}
             >
-              <SelectTrigger aria-label="Sort products" className="h-11 max-w-28 rounded-full border-[var(--hairline)] bg-transparent px-2 sm:max-w-none sm:px-4 text-[13px] text-[var(--ivory)]">
-                <SelectValue>{SORT_LABELS[query.sort ?? "featured"]}</SelectValue>
+              <SelectTrigger
+                aria-label="Sort products"
+                className="min-w-0 flex-1 gap-1 rounded-xl px-2 text-[13px] md:flex-none md:px-4"
+              >
+                <SelectValue>
+                  <span className="md:hidden">
+                    {query.sort === "price-asc"
+                      ? "Price ↑"
+                      : query.sort === "price-desc"
+                        ? "Price ↓"
+                        : SORT_LABELS[query.sort ?? "featured"]}
+                  </span>
+                  <span className="hidden md:inline">{SORT_LABELS[query.sort ?? "featured"]}</span>
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {SORTS.map((s) => (
@@ -203,30 +255,23 @@ export function ShopScreen() {
                 ))}
               </SelectContent>
             </Select>
-
-            <Button
-              variant="ghost"
-              ref={filtersButtonRef}
-              onClick={() => setFiltersOpen(true)}
-              aria-expanded={filtersOpen}
-              aria-label="Filters"
-              aria-controls="shop-filters"
-              className={cn(
-                "h-11 min-w-11 rounded-full px-2 sm:px-5 text-[13px] ring-1 duration-300",
-                chips.length
-                  ? "text-[var(--ink)] ring-transparent [background:var(--lime)] hover:brightness-95"
-                  : "text-[var(--ivory)] ring-[var(--hairline)] hover:bg-[var(--surface-2)] hover:ring-[var(--hairline-strong)]",
-              )}
-            >
-              <SlidersHorizontal className="size-4" strokeWidth={1.5} aria-hidden />
-              <span className="max-[380px]:sr-only">Filters</span>
-              {chips.length ? (
-                <span className="lux-tabular text-[11px]">{chips.length}</span>
-              ) : null}
-            </Button>
+            {isDesktop ? (
+              <Popover open={filtersOpen} onOpenChange={setFiltersOpen}>
+                <PopoverTrigger asChild>{filterButton}</PopoverTrigger>
+                <PopoverContent
+                  id="shop-filters"
+                  align="end"
+                  className="lux max-h-[var(--radix-popover-content-available-height)] w-[22rem] overflow-y-auto overscroll-contain p-5"
+                  aria-label="Filters"
+                >
+                  <FilterPanel query={query} onChange={update} idPrefix="pop" />
+                </PopoverContent>
+              </Popover>
+            ) : (
+              filterButton
+            )}
           </div>
         </div>
-
 
         {/* Active filters — removable, animated in and out. */}
         <AnimatePresence initial={false}>
@@ -248,14 +293,14 @@ export function ShopScreen() {
                     animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                     exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.2 } }}
                     transition={{ duration: 0.3, ease: EASE }}
-                    className="inline-flex items-center gap-2 rounded-full border border-[var(--hairline)] bg-[var(--surface-2)] py-1.5 pr-1.5 pl-3 text-[12px] text-[var(--ivory)]"
+                    className="inline-flex max-w-full items-center gap-1 rounded-xl border border-[var(--hairline)] bg-[var(--surface-2)] pr-0.5 pl-3 text-[12px] text-[var(--ivory)]"
                   >
-                    <span className="lux-mono tracking-[0.08em] uppercase">{chip.label}</span>
+                    <span className="[overflow-wrap:anywhere]">{chip.label}</span>
                     <button
                       type="button"
                       onClick={() => update(chip.clear)}
                       aria-label={`Remove filter ${chip.label}`}
-                      className="flex size-5 items-center justify-center rounded-full text-[var(--muted)] transition-colors duration-300 hover:bg-[var(--glass)] hover:text-[var(--ivory)]"
+                      className="flex size-10 shrink-0 items-center justify-center rounded-full text-[var(--muted)] transition-colors duration-300 hover:bg-[var(--glass)] hover:text-[var(--ivory)]"
                     >
                       <X className="size-3.5" strokeWidth={1.5} aria-hidden />
                     </button>
@@ -264,9 +309,7 @@ export function ShopScreen() {
               </AnimatePresence>
               <Button
                 variant="ghost"
-                onClick={() =>
-                  update({ colors: [], materials: [], minPrice: undefined, maxPrice: undefined, query: "" })
-                }
+                onClick={clearFilters}
                 className="h-8 rounded-full px-3 text-[12px] text-[var(--muted)] hover:text-[var(--ivory)]"
               >
                 Clear all
@@ -277,28 +320,19 @@ export function ShopScreen() {
 
         {/* States. */}
         {!hydrated ? (
-          <div className="mt-8">
-            <SectionSkeletons variant="product-grid" count={8} />
+          <div className="mt-5">
+            <SectionSkeletons variant="product-grid" />
           </div>
         ) : visible.length === 0 ? (
           <div className="mt-8">
             <EmptyState
               eyebrow="No matches"
               title="Nothing matches."
-              body="Loosen a filter or two — the archive is bigger than this view."
+              body="Try another search or clear your filters."
               action={
                 <Button
                   variant="secondary"
-                  onClick={() =>
-                    update({
-                      category: "All",
-                      colors: [],
-                      materials: [],
-                      minPrice: undefined,
-                      maxPrice: undefined,
-                      query: "",
-                    })
-                  }
+                  onClick={clearFilters}
                   className="h-11 rounded-full px-6 text-[13px]"
                 >
                   Clear filters
@@ -307,11 +341,7 @@ export function ShopScreen() {
             />
           </div>
         ) : (
-          <motion.ul
-            layout
-            className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4"
-            aria-label="Archive"
-          >
+          <motion.ul layout className="product-grid mt-5" aria-label="Archive">
             <AnimatePresence mode="popLayout">
               {visible.map((product, i) => (
                 <ProductCard
@@ -332,49 +362,17 @@ export function ShopScreen() {
           </motion.ul>
         )}
 
-        {/* Closing band. */}
-        <div className="mt-20 flex flex-col items-start justify-between gap-6 rounded-2xl border border-[var(--hairline)] bg-[var(--surface-1)] p-8 sm:flex-row sm:items-center sm:p-12">
-          <div className="flex max-w-xl flex-col gap-2">
-            <span className="lux-eyebrow text-[var(--lime)]">Custom</span>
-            <h2 className="lux-display text-[26px] text-[var(--ivory)] sm:text-[30px]">
-              Can&rsquo;t find a blank?
-            </h2>
-            <p className="text-[15px] leading-[1.6] text-[var(--muted)]">
-              Choose a product and add your artwork.
-            </p>
-          </div>
-          <Button
-            asChild
-            className="h-12 shrink-0 rounded-full bg-signal px-7 text-[15px] text-on-signal hover:bg-signal/90"
-          >
+        <aside className="border-border mt-9 flex flex-wrap items-center justify-between gap-3 border-t pt-6 md:mt-12">
+          <h2 className="lux-display text-2xl sm:text-3xl">Returning to a design?</h2>
+          <Button asChild variant="ghost" className="text-signal rounded-xl px-2">
             <Link href="/studio">
-              Start from the studio
-              <ArrowRight className="size-4" strokeWidth={1.5} aria-hidden />
+              Open Studio <ArrowRight className="size-4" aria-hidden />
             </Link>
           </Button>
-        </div>
+        </aside>
       </PageShell>
 
-      {/* Filters: Popover on desktop, bottom sheet on mobile. */}
-      {isDesktop ? (
-        <Popover open={filtersOpen} onOpenChange={setFiltersOpen}>
-          <PopoverTrigger className="sr-only">Filters</PopoverTrigger>
-          <PopoverContent
-            id="shop-filters"
-            align="end"
-            onCloseAutoFocus={(event) => {
-              // Radix would restore focus to the invisible sr-only trigger at
-              // the end of the DOM — return it to the visible Filters button.
-              event.preventDefault();
-              filtersButtonRef.current?.focus();
-            }}
-            className="w-[22rem] rounded-2xl p-5"
-            aria-label="Filters"
-          >
-            <FilterPanel query={query} onChange={update} idPrefix="pop" />
-          </PopoverContent>
-        </Popover>
-      ) : (
+      {!isDesktop && (
         <Dialog open={filtersOpen} onOpenChange={setFiltersOpen}>
           <DialogContent
             id="shop-filters"
@@ -384,15 +382,15 @@ export function ShopScreen() {
               event.preventDefault();
               filtersButtonRef.current?.focus();
             }}
-            className="lux bottom-0 top-auto max-w-none translate-y-0 gap-0 rounded-b-none rounded-t-[var(--card-radius)] border-b-0 p-6"
+            className="lux top-auto bottom-0 max-w-none translate-y-0 gap-0 rounded-t-[var(--card-radius)] rounded-b-none border-b-0 p-6 sm:max-w-none"
           >
             <DialogTitle className="sr-only">Filters</DialogTitle>
             <FilterPanel query={query} onChange={update} idPrefix="sheet" />
             <Button
               onClick={() => setFiltersOpen(false)}
-              className="mt-6 h-12 w-full rounded-full bg-signal text-[15px] text-on-signal hover:bg-signal/90"
+              className="bg-signal text-on-signal hover:bg-signal/90 mt-6 h-12 w-full rounded-full text-[15px]"
             >
-              Show {visible.length} {visible.length === 1 ? "blank" : "blanks"}
+              Show {visible.length} {visible.length === 1 ? "product" : "products"}
             </Button>
           </DialogContent>
         </Dialog>
@@ -402,4 +400,3 @@ export function ShopScreen() {
     </div>
   );
 }
-

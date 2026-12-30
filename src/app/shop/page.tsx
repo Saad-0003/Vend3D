@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { SectionSkeletons } from "@/components/ui/section-skeletons";
+import { ShopPageSkeleton } from "@/components/ui/route-skeletons";
 import { ShopScreen } from "@/components/shop/shop-screen";
 
-export const metadata: Metadata = { title: "Shop — All blanks" };
+export const metadata: Metadata = { title: "Shop — All products" };
 
 /**
  * `/shop` — the full archive. A Server Component shell that suspends on the
@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Shop — All blanks" };
  */
 export default function ShopPage() {
   return (
-    <Suspense fallback={<SectionSkeletons variant="product-grid" count={8} />}>
+    <Suspense fallback={<ShopPageSkeleton />}>
       <ShopScreen />
     </Suspense>
   );

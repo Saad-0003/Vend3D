@@ -20,7 +20,7 @@ export function PageShell({
       id={id}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy}
-      className={cn("page-enter mx-auto w-full max-w-[1280px] px-4 sm:px-6 md:px-12 py-12 md:py-20", className)}
+      className={cn("page-enter mx-auto w-full max-w-[1280px] px-4 sm:px-6 md:px-10 py-7 md:py-12", className)}
     >
       {children}
     </section>

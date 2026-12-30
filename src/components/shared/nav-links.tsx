@@ -38,7 +38,7 @@ export function NavLinks() {
   const pathname = usePathname();
 
   return (
-    <ul className="bg-foreground/[0.04] hidden items-center gap-1 rounded-full p-1 md:flex">
+    <ul className="flex items-center gap-6 lg:gap-9">
       {links.map((link) => {
         const active = isNavActive(link.href, pathname);
         return (
@@ -46,9 +46,9 @@ export function NavLinks() {
             <Link
               href={link.href}
               aria-current={active ? "page" : undefined}
-              className={`type-label-md flex min-h-11 items-center rounded-full px-5 transition-colors duration-150 ${
+              className={`flex min-h-11 items-center px-1 text-sm font-medium transition-colors duration-150 ${
                 active
-                  ? "bg-foreground/[0.09] text-signal"
+                  ? "text-signal underline decoration-2 underline-offset-8"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >

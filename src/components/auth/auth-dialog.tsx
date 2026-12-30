@@ -51,7 +51,7 @@ export function AuthDialog({
         <Tabs defaultValue="signin" className="gap-5">
           <TabsList
             variant="line"
-            className="w-full justify-start gap-5 border-b border-[var(--hairline)] p-0"
+            className="min-h-11 w-full justify-start gap-3 border-b border-[var(--hairline)] p-0"
           >
             <TabsTrigger value="signin" className="px-0 text-[13px]">
               Sign in
@@ -78,7 +78,7 @@ export function AuthDialog({
           Prefer more room?{" "}
           <Link
             href="/login"
-            className="text-[var(--ivory)] underline underline-offset-2 hover:text-[var(--lime)]"
+            className="inline-flex min-h-11 items-center text-[var(--ivory)] underline underline-offset-2 hover:text-[var(--lime)]"
           >
             Open full page
           </Link>

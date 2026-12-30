@@ -38,13 +38,13 @@ export function SectionCard({
         className,
       )}
     >
-      <header className="flex items-start gap-3">
+      <header className={cn("flex items-start gap-3", id === "colour" && "max-lg:sr-only")}>
         <span className="mt-0.5 shrink-0 text-[var(--lime)]">{icon}</span>
         <div className="flex min-w-0 flex-col gap-1">
-          <h2 id={`${anchor}-title`} className="lux-display text-[24px] text-[var(--ivory)]">
+          <h2 id={`${anchor}-title`} className="font-sans text-base font-medium text-[var(--ivory)]">
             {title}
           </h2>
-          <p className={cn("text-sm leading-relaxed text-[var(--muted)]", id === "colour" && "max-lg:sr-only")}>{description}</p>
+          <p className="text-sm leading-relaxed text-[var(--muted)]">{description}</p>
         </div>
       </header>
       {children}
