@@ -101,6 +101,7 @@ describe("CheckoutScreen", () => {
       "Payment",
       "Review",
     ]);
+    expect(screen.getByText(/Delivery is limited to Pakistan/)).toBeVisible();
     expect(within(progress).getByText("Details").closest("li")).toHaveAttribute("aria-current", "step");
   });
 

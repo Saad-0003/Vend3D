@@ -48,14 +48,17 @@ export function DetailsStep({
     resolver: zodResolver(detailsSchema),
     defaultValues,
   });
+  const [addressFailed, setAddressFailed] = useState(false);
   const [saved, setSaved] = useState<Address[]>([]);
   const userId = useAuthStore((s) => s.user?.id);
   useEffect(() => {
+    setSaved([]);
+    setAddressFailed(false);
     if (!userId) return;
     let active = true;
     void import("@/server/actions/addresses").then((mod) => mod.readAddressBook())
       .then(({ entries }) => { if (active) setSaved(entries); })
-      .catch(() => { if (active) setSaved([]); });
+      .catch(() => { if (active) setAddressFailed(true); });
     return () => { active = false; };
   }, [userId]);
   const shippingMethodId = form.watch("shippingMethodId");
@@ -69,7 +72,7 @@ export function DetailsStep({
       >
         <StepFrame
           title="Where should it go?"
-          description="Use sample delivery details for this demo order."
+          description="Delivery is limited to Pakistan. Prices are in US dollars. Use sample details for this demo."
           error={<StepErrorBanner error={error} />}
           actions={
             <>
@@ -82,11 +85,17 @@ export function DetailsStep({
             </>
           }
         >
+          {addressFailed && <p role="status" className="text-sm text-[var(--muted)]">
+            Saved addresses couldn’t load. Enter delivery details below to continue.
+          </p>}
           {saved.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {saved.map(({ id, label, ...address }, index) => (
                 <Button key={id} type="button" variant="outline" className="min-h-11"
-                  onClick={() => form.reset({ ...form.getValues(), ...address })}>
+                  onClick={() => {
+                    if (form.formState.isDirty && !window.confirm("Replace the delivery details you typed with this address?")) return;
+                    form.reset({ ...form.getValues(), ...address });
+                  }}>
                   Use {label}{index === 0 ? " (default)" : ""}
                 </Button>
               ))}

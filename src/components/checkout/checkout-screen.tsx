@@ -43,6 +43,8 @@ export function CheckoutScreen() {
   const reduced = useReducedMotion();
 
   const lines = useCartStore((s) => s.lines);
+  const sync = useCartStore((s) => s.syncStatus);
+  const [reviewed, setReviewed] = useState<typeof lines | null>(null);
   const hydrated = useCartStore((s) => s.hydrated);
   const hydrate = useCartStore((s) => s.hydrate);
 
@@ -107,6 +109,10 @@ export function CheckoutScreen() {
   }, [step, reduced]);
 
   function handleDetailsNext(values: DetailsValues) {
+    if (sync !== "idle") {
+      fail("Finish syncing your cart before continuing to payment.");
+      return;
+    }
     setDetails(values);
     goTo(1);
   }
@@ -117,12 +123,19 @@ export function CheckoutScreen() {
   }
 
   function handlePaymentNext(next: { brand: CardBrand; last4: string }) {
+    setReviewed(lines);
     setCard(next);
     goTo(2);
   }
 
   async function handlePlaceOrder() {
     if (submitting.current || placedRef.current || !card) return;
+
+    if (reviewed !== lines) {
+      fail("Your cart changed. Review the updated items and total, then place the order again.");
+      setReviewed(lines);
+      return;
+    }
 
     // Never queue an order: a disconnected attempt is refused, not stored.
     if (useOfflineStore.getState().status !== "online") {
@@ -194,8 +207,8 @@ export function CheckoutScreen() {
   const totals = orderTotals(lines, details.shippingMethodId);
 
   return (
-    <PageShell aria-label="Checkout" className="lux flex flex-col gap-6 py-6 md:py-10">
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-5">
+    <PageShell aria-label="Checkout" className="lux flex flex-col gap-4 py-3 md:gap-6 md:py-8">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3 md:gap-4 md:pb-5">
         <h1 className="lux-display text-4xl md:text-5xl">Checkout</h1>
         <CheckoutProgress current={step} />
         {ready && (
@@ -215,6 +228,7 @@ export function CheckoutScreen() {
           </Dialog>
         )}
       </header>
+      {step === 2 && reviewed !== lines && <p role="alert">Cart updated. Review the new total before confirming.</p>}
 
       <CartSync />
       {!hydrated ? (
