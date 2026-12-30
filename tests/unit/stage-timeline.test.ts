@@ -6,7 +6,7 @@ import {
   AUTH_STATES,
   easeInOutCubic,
   stageFrameAt,
-  stageSolidness,
+  stageFeatures,
   stageSwayAmplitude,
 } from "@/lib/auth/stage-timeline";
 
@@ -34,14 +34,14 @@ describe("stageFrameAt", () => {
   });
 });
 
-describe("stageSolidness", () => {
-  it("is solid only in Own it., and eases between states", () => {
-    expect(stageSolidness({ state: 0, from: 2, morph: 0 })).toBe(1);
-    expect(stageSolidness({ state: 0, from: 2, morph: 1 })).toBe(0);
-    expect(stageSolidness({ state: 1, from: 0, morph: 0.5 })).toBe(0);
-    expect(stageSolidness({ state: 2, from: 1, morph: 0 })).toBe(0);
-    expect(stageSolidness({ state: 2, from: 1, morph: 1 })).toBe(1);
-    expect(stageSolidness({ state: 2, from: 1, morph: 0.5 })).toBeCloseTo(0.5);
+describe("stageFeatures", () => {
+  it("unfolds the logo, fills the bag, then packs both away", () => {
+    expect(stageFeatures(stageFrameAt(1000))).toEqual({ bag: 0, tools: 0 });
+    expect(stageFeatures(stageFrameAt(4500))).toEqual({ bag: 0.5, tools: 0 });
+    expect(stageFeatures(stageFrameAt(5000))).toEqual({ bag: 1, tools: 0 });
+    expect(stageFeatures(stageFrameAt(8500))).toEqual({ bag: 1, tools: 0.5 });
+    expect(stageFeatures(stageFrameAt(9000))).toEqual({ bag: 1, tools: 1 });
+    expect(stageFeatures(stageFrameAt(12500))).toEqual({ bag: 0.5, tools: 0.5 });
   });
 });
 

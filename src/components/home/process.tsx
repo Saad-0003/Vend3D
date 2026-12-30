@@ -4,7 +4,6 @@ import {
   motion,
   useInView,
   useMotionValue,
-  useMotionValueEvent,
   useReducedMotion,
   useScroll,
   useSpring,
@@ -36,7 +35,7 @@ const steps = [
   {
     number: "03",
     title: "Own",
-    body: "Save a version to your library or try the demo checkout.",
+    body: "Save your design to your library or add it to your cart.",
   },
 ] as const;
 
@@ -48,11 +47,10 @@ function useSceneProgress() {
     target: sectionRef,
     offset: ["start start", "end end"],
   });
-  const rawProgress = useMotionValue(0);
-  const springProgress = useSpring(rawProgress, springSettings);
-  const reducedProgress = useTransform(rawProgress, () => 1);
+  const springProgress = useSpring(scrollYProgress, springSettings);
+  const settled = useMotionValue(1);
   const reducedMotion = useReducedMotion();
-  const progress = reducedMotion ? reducedProgress : springProgress;
+
   const [desktop, setDesktop] = useState(false);
 
   useEffect(() => {
@@ -63,50 +61,33 @@ function useSceneProgress() {
     return () => media.removeEventListener("change", update);
   }, []);
 
-  useEffect(() => {
-    if (reducedMotion) {
-      rawProgress.set(1);
-    } else if (desktop) {
-      rawProgress.set(scrollYProgress.get());
-    } else {
-      rawProgress.set(0);
-    }
-  }, [desktop, rawProgress, reducedMotion, scrollYProgress]);
-
-  useMotionValueEvent(scrollYProgress, "change", (latest) => {
-    if (
-      desktop &&
-      !reducedMotion &&
-      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      rawProgress.set(latest);
-    }
-  });
-
   return {
     sectionRef,
-    progress,
+    progress: reducedMotion || !desktop ? settled : springProgress,
     reducedMotion: Boolean(reducedMotion),
     desktop,
   };
 }
 
 function PickIllustration({ progress }: { progress: ReturnType<typeof useSpring> }) {
-  const cursorX = useSpring(
-    useTransform(progress, [0.12, 0.2, 0.3], [-58, -58, -58]),
-    springSettings,
-  );
-  const cursorY = useSpring(useTransform(progress, [0.12, 0.2, 0.3], [0, -2, -2]), springSettings);
-
+  const pointer = useTransform(progress, [0.12, 0.24], [24, 0]);
   return (
     <svg className={styles.pickIllustration} viewBox="0 0 140 44" aria-hidden="true">
-      <circle cx="19" cy="22" r="12" fill="none" stroke="var(--hairline-strong)" />
-      <circle cx="54" cy="22" r="12" fill="var(--lime)" fillOpacity=".14" stroke="var(--lime)" />
-      <circle cx="89" cy="22" r="12" fill="none" stroke="var(--hairline-strong)" />
+      <g fill="none" stroke="var(--muted)" strokeWidth="1.7" strokeLinejoin="round">
+        <path d="M5 13 15 7 Q20 15 25 7 L35 13 30 22 28 20V35H12V20L10 22Z" />
+        <path
+          d="M55 10H77V29Q77 34 72 34H60Q55 34 55 29ZM77 14H81C89 14 89 27 77 27"
+          fill="var(--lime)"
+          fillOpacity=".16"
+          stroke="var(--lime)"
+        />
+        <path d="M111 6H123V13L127 19V35H107V19L111 13ZM111 12H123M108 20H126" />
+      </g>
       <motion.path
-        d="M111 9 111 30 117 25 122 32 126 29 121 22 129 21Z"
+        d="M69 21V40L74 35L79 42L82 40L78 33H85Z"
         fill="var(--lime)"
-        style={{ x: cursorX, y: cursorY }}
+        stroke="var(--ink)"
+        style={{ x: pointer }}
       />
     </svg>
   );
@@ -174,9 +155,9 @@ function OwnIllustration({
 }
 
 function LeaderLines({ progress }: { progress: ReturnType<typeof useSpring> }) {
-  const pick = useTransform(progress, [0.12, 0.2, 0.35, 0.37], [0, 1, 1, 0.5]);
-  const shape = useTransform(progress, [0.37, 0.46, 0.66, 0.7], [0, 1, 1, 0.5]);
-  const own = useTransform(progress, [0.68, 0.78, 0.95, 1], [0, 1, 1, 1]);
+  const pick = useTransform(progress, [0.12, 0.2], [0, 1]);
+  const shape = useTransform(progress, [0.37, 0.46], [0, 1]);
+  const own = useTransform(progress, [0.68, 0.78], [0, 1]);
 
   return (
     <svg
@@ -186,32 +167,32 @@ function LeaderLines({ progress }: { progress: ReturnType<typeof useSpring> }) {
       aria-hidden="true"
     >
       <motion.path
-        d="M225 222 C300 222 356 286 444 395"
+        d="M205 222 C290 222 290 350 360 350"
         fill="none"
         stroke="var(--lime)"
         strokeWidth="1.5"
         strokeLinecap="round"
         style={{ pathLength: pick }}
       />
-      <motion.circle cx="444" cy="395" r="4" fill="var(--lime)" style={{ opacity: pick }} />
+      <motion.circle cx="360" cy="350" r="4" fill="var(--lime)" style={{ opacity: pick }} />
       <motion.path
-        d="M775 470 C706 470 650 500 558 520"
+        d="M795 470 C710 470 710 500 640 500"
         fill="none"
         stroke="var(--lime)"
         strokeWidth="1.5"
         strokeLinecap="round"
         style={{ pathLength: shape }}
       />
-      <motion.circle cx="558" cy="520" r="4" fill="var(--lime)" style={{ opacity: shape }} />
+      <motion.circle cx="640" cy="500" r="4" fill="var(--lime)" style={{ opacity: shape }} />
       <motion.path
-        d="M225 776 C330 776 424 720 564 676"
+        d="M205 776 C290 776 290 650 360 650"
         fill="none"
         stroke="var(--lime)"
         strokeWidth="1.5"
         strokeLinecap="round"
         style={{ pathLength: own }}
       />
-      <motion.circle cx="564" cy="676" r="4" fill="var(--lime)" style={{ opacity: own }} />
+      <motion.circle cx="360" cy="650" r="4" fill="var(--lime)" style={{ opacity: own }} />
     </svg>
   );
 }
@@ -232,11 +213,7 @@ function StepCard({
   const opacity = useTransform(
     progress,
     [0, start, start + 0.06, end - 0.04, end, 1],
-    index === 0
-      ? [0, 0, 1, 1, 0.5, 0.5]
-      : index === 1
-        ? [0, 0, 1, 1, 0.5, 0.5]
-        : [0, 0, 1, 1, 1, 1],
+    index < 2 ? [0, 0, 1, 1, 0.82, 0.82] : [0, 0, 1, 1, 1, 1],
   );
   const y = useTransform(progress, [start, start + 0.06], [32, 0]);
   const scale = useTransform(progress, [start, start + 0.06], [0.96, 1]);
@@ -268,8 +245,8 @@ function StepCard({
       }}
     >
       <div className={styles.calloutHeader}>
-        <span className={styles.number}>{steps[index]?.number}</span>
         <h3 className="lux-display">{steps[index]?.title}</h3>
+        <span className={styles.number}>{steps[index]?.number}</span>
       </div>
       <div className={styles.illustrationWell}>{mini}</div>
       <p>{steps[index]?.body}</p>
@@ -286,7 +263,7 @@ export function Process() {
     window.addEventListener("resize", updateMargin);
     return () => window.removeEventListener("resize", updateMargin);
   }, []);
-  const nearby = useInView(sectionRef, { margin: nearbyMargin });
+  const nearby = useInView(sectionRef, { margin: nearbyMargin, once: true });
   const sectionStyle = { "--SECTION_SCROLL_VH": SECTION_SCROLL_VH } as CSSProperties;
 
   return (
@@ -300,7 +277,7 @@ export function Process() {
 
           <div className={styles.canvasStage}>
             <div className={styles.canvasRegion}>
-              {desktop && (nearby || reducedMotion) ? (
+              {nearby ? (
                 <LazyArtboard progress={progress} />
               ) : (
                 <div className={styles.artboard} aria-hidden="true" />

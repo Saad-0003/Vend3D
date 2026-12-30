@@ -204,7 +204,7 @@ function BlankCard({ product }: { product: Product }) {
 
 function UploadCard() {
   return (
-    <section aria-labelledby="upload-heading" className="flex flex-col gap-3 px-2">
+    <section aria-labelledby="upload-heading" className="flex flex-col gap-5 rounded-[var(--card-radius)] bg-[var(--surface-1)] p-5">
       <header className="flex items-start gap-3">
         <span className="mt-0.5 shrink-0 text-[var(--lime)]">
           <Upload className="size-5" strokeWidth={1.5} aria-hidden />

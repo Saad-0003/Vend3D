@@ -43,18 +43,15 @@ export function stageFrameAt(elapsedMs: number): StageFrame {
   return { state, from, morph: clamp01(local / AUTH_MORPH_MS) };
 }
 
-/** Solid lime only in "Own it."; the two wireframe states are 0. */
-function solidTarget(state: AuthStateIndex): number {
-  return state === 2 ? 1 : 0;
-}
-
-/** How solid the object is: 0 wireframe, 1 solid, eased across a morph. */
-export function stageSolidness({ state, from, morph }: StageFrame): number {
+/** Blend each feature independently so the loop can fold back into the logo. */
+export function stageFeatures({ state, from, morph }: StageFrame) {
   const t = easeInOutCubic(morph);
-  return solidTarget(from) + (solidTarget(state) - solidTarget(from)) * t;
+  const weight = (index: AuthStateIndex) =>
+    (state === index ? t : 0) + (from === index ? 1 - t : 0);
+  return { bag: 1 - weight(0), tools: weight(2) };
 }
 
-/** Yaw amplitude in radians per state. The solid state only sways gently. */
+/** Yaw amplitude in radians per state. The finished bag only sways gently. */
 const SWAY_AMPLITUDE: Record<AuthStateIndex, number> = {
   0: 0.95,
   1: 0.55,

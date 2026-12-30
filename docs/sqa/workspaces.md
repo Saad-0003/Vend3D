@@ -140,3 +140,14 @@ The responsive review covers the guest storefront, sign-in and signup pages, car
 - Software rendering and emulated touch cannot establish physical GPU performance, screen-reader behavior or the way a phone keyboard covers content. Product photography remains fixed when no variant image is available. The live editor shows the chosen color.
 
 Lint, typecheck and the production build passed. All 553 Vitest tests and 110 public Playwright checks passed in the final runs. V8 line coverage remained 93.22% for libraries, stores and server actions. The browser suite checks that the visible camera bar clears the canvas and that Escape returns focus after resizing the inspector.
+
+## Phase 36
+
+The homepage painting follows the existing scroll timeline. At widths below 1024 px, heights below 640 px or with reduced motion, the section shows the finished painting without sticky scrolling. The account illustration uses the existing 900 px breakpoint so smaller screens open directly on the form.
+
+- Capture the three scroll positions at 1440 × 900 and 1024 × 640. Check that the brush follows the new paint edge and settles inside the board.
+- Verify that a drag keeps the shirt color, a tap changes it, and the selected color reaches Studio. Check Enter and Space with WebGL blocked. The homepage should have no demo labels or model caption.
+- Check the cube, empty bag and filled bag in the sign-in loop, the reduced-motion view and the fallback logo. Inspect the Studio panels, centered homepage product labels and footer at 320, 390, 768 and 1440 px.
+- Browser emulation does not establish performance or accessibility on physical devices.
+
+Lint, typecheck and production build passed. All 553 unit tests and 129 public, account layout and 3D browser checks passed. After fixing the reduced-motion hydration mismatch, the final build passed the 22 homepage and layout checks in Chromium and WebKit and 14 focused unit tests. The 3D animation checks use Chromium software rendering.

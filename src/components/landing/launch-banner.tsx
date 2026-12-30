@@ -12,7 +12,7 @@ export function LaunchBanner() {
             Open the studio
           </Link>
           <Link href="/reviews" className="inline-flex min-h-11 items-center gap-2 text-white hover:underline">
-            See all reviews (demo)
+            See all reviews
             <ArrowUpRight className="size-4" aria-hidden />
           </Link>
         </div>

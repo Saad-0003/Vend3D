@@ -30,9 +30,6 @@ const OTHER_MODEL_URLS = [capGlb, mugGlb, bottleGlb];
 const AUTO_ROTATE_SPEED = 2 / (48 / 30);
 /** plan.md: colour updates tween over 300ms. */
 const COLOUR_TWEEN_S = 0.3;
-/** Pointer moves under this many px count as a click (colour cycle), not a drag. */
-const CLICK_TOLERANCE_PX = 6;
-
 /**
  * The hero's real-time shirt. Transparent canvas over the poster PNG (which
  * hero.tsx hides once this reports loaded) with a true 360° camera orbit: the
@@ -42,27 +39,19 @@ const CLICK_TOLERANCE_PX = 6;
  * hero mounts this chunk through `next/dynamic` with `ssr: false`.
  */
 export function HeroModel({
-  paused,
-  turn,
   onLoaded,
   onFailed,
   color,
-  onCycleColor,
 }: {
-  paused?: boolean;
-  turn: number;
   onLoaded?: () => void;
   /** Tells the page to fall back to the poster when WebGL or the GLB fails. */
   onFailed?: () => void;
   /** Body colourway (hex) to apply to the shirt's `body` mesh. */
   color: string;
-  /** A no-movement pointer-up is a click: the parent advances the colourway. */
-  onCycleColor?: () => void;
 }) {
   const [ready, setReady] = useState(false);
   const [interacting, setInteracting] = useState(false);
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
-  const click = useRef({ active: false, travelled: 0, lastX: 0, lastY: 0 });
   const othersPreloaded = useRef(false);
   const onFailedRef = useRef(onFailed);
   onFailedRef.current = onFailed;
@@ -70,14 +59,6 @@ export function HeroModel({
   useEffect(() => {
     useGLTF.preload(SHIRT_URL);
   }, []);
-
-  useEffect(() => {
-    const controls = controlsRef.current;
-    if (turn && controls) controls.setAzimuthalAngle(controls.getAzimuthalAngle() + Math.PI / 3);
-  }, [turn]);
-
-  const onCycleRef = useRef(onCycleColor);
-  onCycleRef.current = onCycleColor;
 
   return (
     <SilentErrorBoundary onError={() => onFailedRef.current?.()}>
@@ -92,31 +73,12 @@ export function HeroModel({
             othersPreloaded.current = true;
             for (const url of OTHER_MODEL_URLS) useGLTF.preload(url);
           },
-          // OrbitControls consumes canvas drags; these wrapper handlers see the
-          // same events by bubbling and are only used to tell click from drag.
-          onPointerDown: (e) => {
-            click.current = { active: true, travelled: 0, lastX: e.clientX, lastY: e.clientY };
-          },
-          onPointerMove: (e) => {
-            if (!click.current.active) return;
-            click.current.travelled += Math.abs(e.clientX - click.current.lastX) + Math.abs(e.clientY - click.current.lastY);
-            click.current.lastX = e.clientX;
-            click.current.lastY = e.clientY;
-          },
-          onPointerUp: () => {
-            if (!click.current.active) return;
-            click.current.active = false;
-            if (click.current.travelled < CLICK_TOLERANCE_PX) onCycleRef.current?.();
-          },
-          onPointerCancel: () => {
-            click.current.active = false;
-          },
           onDoubleClick: () => controlsRef.current?.reset(),
         }}
         camera={{ fov: 30, position: [0.45, 0.22, 2.55] }}
         gl={{ alpha: true, antialias: true }}
         fallback={<NotifyUnavailable onUnavailable={() => onFailedRef.current?.()} />}
-        autoRotate={!paused && !interacting}
+        autoRotate={!interacting}
         autoRotateSpeed={AUTO_ROTATE_SPEED}
         controlsRef={controlsRef}
         controlsProps={{
@@ -174,13 +136,7 @@ function NotifyUnavailable({ onUnavailable }: { onUnavailable: () => void }) {
   return null;
 }
 
-function ShirtRig({
-  color,
-  onLoaded,
-}: {
-  color: string;
-  onLoaded: () => void;
-}) {
+function ShirtRig({ color, onLoaded }: { color: string; onLoaded: () => void }) {
   const reduced = useReducedMotion();
   const { scene } = useGLTF(SHIRT_URL);
   // Clone so unmount-time disposal never poisons drei's loader cache.
@@ -232,7 +188,10 @@ function ShirtRig({
 
   useFrame((_, delta) => {
     // Colourway tween keeps a click from snapping the body colour.
-    bodyMaterial.color.lerp(targetColor.current, reduced ? 1 : 1 - Math.exp((-5 * delta) / COLOUR_TWEEN_S));
+    bodyMaterial.color.lerp(
+      targetColor.current,
+      reduced ? 1 : 1 - Math.exp((-5 * delta) / COLOUR_TWEEN_S),
+    );
   });
 
   // The camera orbits (OrbitControls); the shirt itself stays put.

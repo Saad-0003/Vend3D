@@ -51,11 +51,13 @@ function colorSlug(name: string) {
 export function ProductCard({
   product,
   index = 0,
+  centeredAction = false,
   href,
   className,
 }: {
   product: ProductCardProduct;
   index?: number;
+  centeredAction?: boolean;
   /** Defaults to `/products/{id}`. */
   href?: string;
   className?: string;
@@ -69,7 +71,7 @@ export function ProductCard({
   return (
     <motion.li
       layout={!reduced}
-      initial={reduced ? false : { opacity: 0.85, y: 6 }}
+      initial={{ opacity: 0.85, y: 6 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-15% 0px -15% 0px" }}
       transition={{
@@ -97,9 +99,12 @@ export function ProductCard({
             sizes="(max-width: 719px) 50vw, (max-width: 1280px) 25vw, 285px"
             className="object-cover transition-transform duration-300 ease-out motion-safe:group-hover/card:scale-[1.035]"
           />
-          <span className="group-hover/card:bg-signal group-hover/card:text-on-signal absolute right-2 bottom-2 inline-flex items-center gap-1.5 rounded-full bg-black/80 p-2 text-xs text-white transition-colors lg:px-3">
-            <span className="hidden lg:inline">Customize</span>
-            <ArrowUpRight className="size-4" aria-hidden />
+          <span className={cn(
+            "group-hover/card:bg-signal group-hover/card:text-on-signal absolute bottom-2 inline-flex items-center gap-1.5 rounded-full bg-black/80 p-2 text-xs text-white transition-colors lg:px-3",
+            centeredAction ? "left-1/2 -translate-x-1/2 px-3" : "right-2"
+          )}>
+            <span className={centeredAction ? undefined : "hidden lg:inline"}>Customize</span>
+            {!centeredAction && <ArrowUpRight className="size-4" aria-hidden />}
           </span>
         </div>
         <span className="text-[13px] leading-snug font-medium tracking-tight [overflow-wrap:anywhere] min-[400px]:text-sm lg:text-base">

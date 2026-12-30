@@ -85,7 +85,7 @@ export function CollectionGrid() {
       >
         <AnimatePresence mode="popLayout">
           {filtered.map((product, i) => (
-            <ProductCard key={product.id} product={product} index={i} />
+            <ProductCard key={product.id} product={product} index={i} centeredAction />
           ))}
         </AnimatePresence>
       </motion.ul>

@@ -17,6 +17,9 @@ describe("landing page", () => {
       "/products/heavyweight-boxy-tee?color=signal",
     );
     expect(screen.getByRole("link", { name: "Browse all products" })).toHaveAttribute("href", "/shop");
+    expect(screen.getByRole("button", { name: "Change shirt color" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /pause spin|rotate|ivory|onyx/i })).toBeNull();
+    expect(screen.queryByText(/\bdemo\b|poly by google/i)).toBeNull();
     // The poster is covered by the shirt outline until the GLB resolves.
     expect(screen.getByTestId("shirt-loader")).toHaveClass("opacity-100");
   });
@@ -27,7 +30,7 @@ describe("landing page", () => {
     expect(screen.getByText("Choose your product.")).toBeInTheDocument();
     expect(screen.getByText("From 3D viewport to your studio.")).toBeInTheDocument();
     expect(screen.getByText("Start with one")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "See all reviews (demo)" })).toHaveAttribute("href", "/reviews");
+    expect(screen.getByRole("link", { name: "See all reviews" })).toHaveAttribute("href", "/reviews");
     expect(screen.getByRole("link", { name: "Open the studio" })).toHaveAttribute("href", "/studio");
     expect(screen.queryByText(/2,000\+ makers|carbon neutral dispatch/i)).not.toBeInTheDocument();
     // Shop sits directly under the hero and is the smooth-scroll target.

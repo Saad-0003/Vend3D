@@ -20,9 +20,7 @@ async function activeLine(page: Page): Promise<string | null> {
 
 /**
  * Bright-pixel bounding box of a canvas screenshot, as fractions of the canvas.
- * The CSS spotlight behind the transparent canvas is far dimmer than the lime
- * object, so a lime threshold isolates the geometry (and includes the dark Y
- * because it sits inside the solid silhouette).
+ * Count lit pixels on the green or ivory body and ignore the dark background.
  */
 async function objectMargins(page: Page): Promise<{ left: number; top: number; right: number; bottom: number }> {
   const png = await page.locator("canvas").first().screenshot();
@@ -49,7 +47,7 @@ async function objectMargins(page: Page): Promise<{ left: number; top: number; r
         const r = data[i] ?? 0;
         const g = data[i + 1] ?? 0;
         const b = data[i + 2] ?? 0;
-        if (g > 100 && r > 70 && g > b + 40) {
+        if (g > 100 && r > 70 && g > b + 5) {
           if (x < minX) minX = x;
           if (x > maxX) maxX = x;
           if (y < minY) minY = y;
@@ -93,7 +91,9 @@ test("the stage morphs through all three lines, animates, and never clips the ca
     expect(margins.bottom, `${line} bottom margin`).toBeGreaterThan(0.04);
   }
 
-  // The canvas sits inside its panel, not flush against it.
+  // The decorative scene has breathing room and no enclosing card.
+  await expect(page.getByTestId("auth-stage")).toHaveCSS("border-top-width", "0px");
+  await expect(page.getByTestId("auth-stage")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   const stage = await page.getByTestId("auth-stage").boundingBox();
   const box = await canvas.boundingBox();
   expect(stage).not.toBeNull();
@@ -108,7 +108,7 @@ test("the stage morphs through all three lines, animates, and never clips the ca
   expect(errors, errors.join("\n")).toEqual([]);
 });
 
-test("refits the camera when the panel is resized", async ({ page }) => {
+test("refits the camera when the stage is resized", async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 });
   await page.goto("/login");
   await expect(page.locator("canvas").first()).toBeVisible(SLOW);
@@ -130,7 +130,7 @@ test("refits the camera when the panel is resized", async ({ page }) => {
   }
 });
 
-test("reduced motion settles on the solid state with every line lit", async ({ browser }) => {
+test("reduced motion settles on the finished bag with every line lit", async ({ browser }) => {
   const context = await browser.newContext({
     viewport: { width: 1280, height: 720 },
     reducedMotion: "reduce",

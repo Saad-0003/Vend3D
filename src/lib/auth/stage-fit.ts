@@ -4,7 +4,7 @@
  * The object morphs through three shapes, so the camera is framed against the
  * largest bounding sphere across all of them — a sphere is rotation-invariant,
  * which is what keeps the silhouette (and its breathing room) constant while
- * the wireframe turns. `margin` is the inset per side of the limiting axis:
+ * the bag turns. `margin` is the inset per side of the limiting axis:
  * 0.07 leaves 14% of the frame empty around the sphere.
  */
 export const STAGE_FOV_DEG = 32;

@@ -73,8 +73,7 @@ test.describe("real 3D models", () => {
       timeout: 30_000,
     });
 
-    // Attribution chip for the CC BY hero model.
-    await expect(page.getByText(/T-shirt model · Poly by Google · CC BY 3\.0/)).toBeVisible();
+    await expect(page.getByRole("link", { name: "Credits", exact: true })).toHaveAttribute("href", "/models/CREDITS.md");
 
     await shot(page, "hero-desktop.png");
   });

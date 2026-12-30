@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Pause, Play, RotateCw } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { CategoryStrip } from "@/components/home/category-strip";
 import { ShirtLoader } from "@/components/home/shirt-loader";
 import { EASE } from "@/components/home/motion";
@@ -22,7 +22,7 @@ const swatches = [
   { name: "Signal Lime", color: "#c6f135", key: "signal" },
   { name: "Ivory", color: "#f2f0eb", key: "ivory" },
   { name: "Onyx", color: "#1b1b1d", key: "onyx" },
-];
+] as const;
 
 export function Hero() {
   const reduced = useReducedMotion();
@@ -30,8 +30,9 @@ export function Hero() {
   const [modelReady, setModelReady] = useState(false);
   const [modelFailed, setModelFailed] = useState(false);
 
-  const [paused, setPaused] = useState(false);
-  const [turn, setTurn] = useState(0);
+  const pointer = useRef({ x: 0, y: 0, dragged: false });
+  const cycleColor = () => setActive((i) => (i + 1) % swatches.length);
+  const selected = swatches[active] ?? swatches[0];
   useEffect(() => {
     if (modelReady || modelFailed) return;
     const timeout = window.setTimeout(() => setModelFailed(true), 20_000);
@@ -55,7 +56,7 @@ export function Hero() {
           </p>
           <div className="flex flex-wrap items-center gap-3 text-sm lg:text-base">
             <Link
-              href={`/products/heavyweight-boxy-tee?color=${swatches[active]?.key ?? "signal"}`}
+              href={`/products/heavyweight-boxy-tee?color=${selected.key}`}
               className="group bg-signal text-on-signal inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-medium transition-colors hover:bg-white sm:px-6"
             >
               Start designing
@@ -74,10 +75,33 @@ export function Hero() {
             </Link>
           </div>
         </div>
-        <div className="relative flex flex-col items-center gap-1 sm:gap-2">
-          <div className="relative aspect-square w-full max-w-[min(82vw,37svh)] md:max-w-[min(480px,55svh)] [@media(max-height:620px)_and_(max-width:767px)]:max-w-[32svh]">
+        <div className="flex justify-center">
+          <div
+            role="button"
+            tabIndex={0}
+            aria-label="Change shirt color"
+            onPointerDown={(event) => {
+              pointer.current = { x: event.clientX, y: event.clientY, dragged: false };
+            }}
+            onPointerMove={(event) => {
+              if (!event.buttons) return;
+              const start = pointer.current;
+              if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 6)
+                start.dragged = true;
+            }}
+            onClick={(event) => {
+              if (!event.detail || !pointer.current.dragged) cycleColor();
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                if (!event.repeat) cycleColor();
+              }
+            }}
+            className="focus-visible:outline-signal relative aspect-square w-full max-w-[min(82vw,37svh)] cursor-pointer rounded-2xl focus-visible:outline-2 md:max-w-[min(480px,55svh)] [@media(max-height:620px)_and_(max-width:767px)]:max-w-[32svh]"
+          >
             <Image
-              src="/products/heavyweight-boxy-tee.png"
+              src={`/images/shirt-${modelReady && !modelFailed ? "signal" : selected.key}.webp`}
               alt="Heavyweight boxy tee rendered in the 3D studio"
               fill
               priority
@@ -89,68 +113,15 @@ export function Hero() {
             <ShirtLoader visible={!modelReady && !modelFailed} />
             {!modelFailed && (
               <HeroModel
-                paused={paused || !!reduced}
-                turn={turn}
                 onLoaded={() => setModelReady(true)}
                 onFailed={() => setModelFailed(true)}
-                color={swatches[active]?.color ?? "#c6f135"}
-                onCycleColor={() => setActive((i) => (i + 1) % swatches.length)}
+                color={selected.color}
               />
             )}
-            {/* Attribution for the baked CC BY model (public/models/CREDITS.md). */}
           </div>
-          {modelReady || modelFailed ? (
-            <div className="flex flex-wrap items-center justify-center gap-1 sm:gap-2">
-              {!modelFailed && !reduced && (
-                <button
-                  type="button"
-                  aria-label={paused ? "Resume spin" : "Pause spin"}
-                  className="grid size-11 place-items-center rounded-full hover:bg-white/10"
-                  onClick={() => setPaused((value) => !value)}
-                >
-                  {paused ? <Play size={17} /> : <Pause size={17} />}
-                </button>
-              )}
-              {!modelFailed && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPaused(true);
-                    setTurn((v) => v + 1);
-                  }}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm hover:bg-white/10"
-                >
-                  <RotateCw className="size-4" aria-hidden />{" "}
-                  <span className="sr-only sm:not-sr-only">Rotate</span>
-                </button>
-              )}
-              {swatches.map((swatch, i) => (
-                <button
-                  key={swatch.name}
-                  type="button"
-                  aria-label={swatch.name}
-                  aria-pressed={active === i}
-                  onClick={() => setActive(i)}
-                  className="aria-pressed:border-signal grid size-11 place-items-center rounded-full border border-transparent transition-colors"
-                >
-                  <span
-                    className="size-5 rounded-full ring-1 ring-white/30"
-                    style={{ backgroundColor: swatch.color }}
-                  />
-                </button>
-              ))}
-            </div>
-          ) : null}
-          <p role="status" className="text-center text-[13px] text-[var(--muted)] sm:text-sm">
-            {modelFailed
-              ? `Static photo · ${swatches[active]?.name} selected for Studio`
-              : modelReady
-                ? `${swatches[active]?.name} · Drag to rotate · Tap to recolor`
-                : "Loading 3D preview…"}
-          </p>
-          <small className="text-xs text-[var(--faint)]">
-            T-shirt model · Poly by Google · CC BY 3.0
-          </small>
+          <span className="sr-only" role="status">
+            {selected.name} selected
+          </span>
         </div>
       </div>
       <CategoryStrip />

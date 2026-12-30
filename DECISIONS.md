@@ -2087,3 +2087,9 @@ Shop and the home collection share a two-column phone grid, four columns from 72
 ### D-145 · Adjustable phone controls and static previews
 
 Extend D-143 with an Expand or Shrink control in the portrait inspector and a side inspector on tablets from 760 px. Use discrete sizes to keep the operation accessible by keyboard and avoid competing with canvas drag gestures. With WebGL unavailable, put Reset beside the history controls and reserve the bottom of the preview for the warning. Camera tools apply only to an interactive model.
+
+### D-146 · The studio as a painting and a shopping bag
+
+The Phase 36 brief replaces the generic scroll shape with an easel and a brush. Use the existing scroll clock and SVG rulers for the painting. A settled view on smaller screens avoids pinning the section or loading a second WebGL scene. The sign-in and signup illustration uses the existing Three.js stage and timeline to unfold the Vend3D cube into a bag of art supplies. Procedural geometry keeps the shapes connected through the transition and needs no external asset download.
+
+Make the shirt itself the color control. Retain keyboard selection, drag rotation and the Studio color query. Three transparent WebP renders of the credited shirt mesh give browsers without WebGL the same color choices without tinting the product photograph. Move the attribution to the footer Credits link. Keep checkout disclosures at the point of use and keep the centered Customize label specific to the homepage.

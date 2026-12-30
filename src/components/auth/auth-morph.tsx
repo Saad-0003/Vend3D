@@ -1,153 +1,124 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useReducedMotion } from "framer-motion";
 import * as THREE from "three";
-import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { RoundedBox } from "@react-three/drei";
 
 import ProductViewer3D from "@/components/three/product-viewer-3d";
 import {
   AUTH_MORPH_MS,
-  easeInOutCubic,
   stageFrameAt,
-  stageSolidness,
+  stageFeatures,
   stageSwayAmplitude,
   type AuthStateIndex,
 } from "@/lib/auth/stage-timeline";
 import { STAGE_FOV_DEG, stageFitDistance } from "@/lib/auth/stage-fit";
 
-/**
- * The auth stage's object: one welded icosphere whose vertices are lerped
- * between three targets built from the same topology — a wireframe cube, an
- * organic blob, and a solid cube carrying the Vend3D Y. Matching vertex counts
- * (it is literally one geometry) is what makes the morph free of popping and
- * tearing.
- *
- * The camera is framed against the largest bounding sphere across all three
- * states, so a rotation or a morph can never leave the canvas.
- */
+const lime = new THREE.Color("#c6f135");
+const porcelain = new THREE.Color("#fff7df");
+const ink = "#19191e";
 
-const LIME = "#c6f135";
-const INK = "#0a0a0b";
-const BASE_DETAIL = 3; // 642 welded vertices, 1280 faces: smooth, cheap.
-const CUBE_POWER = 8; // L-p norm: 1 is a sphere, ∞ is a cube.
-
-type Vec3 = readonly [number, number, number];
-type Targets = [Float32Array, Float32Array, Float32Array];
-
-type MorphData = {
-  geometry: THREE.BufferGeometry;
-  targets: Targets;
-  radius: number;
-};
-
-function direction(x: number, y: number, z: number): Vec3 {
-  const length = Math.hypot(x, y, z) || 1;
-  return [x / length, y / length, z / length];
+// The three spokes meet at the near corner of Vend3D's isometric cube.
+function CubeMark() {
+  return (
+    <group>
+      {Array.from({ length: 6 }, (_, index) => (
+        <group key={index} rotation-z={(index * Math.PI) / 3}>
+          <RoundedBox args={[0.07, 0.56, 0.048]} radius={0.022} position-x={0.43}>
+            <meshStandardMaterial color={ink} />
+          </RoundedBox>
+        </group>
+      ))}
+      {[0, 1, 2].map((i) => (
+        <group key={i} rotation-z={(i * Math.PI * 2) / 3}>
+          <RoundedBox args={[0.062, 0.36, 0.048]} radius={0.022} position-y={-0.15}>
+            <meshStandardMaterial color={ink} />
+          </RoundedBox>
+        </group>
+      ))}
+    </group>
+  );
 }
 
-/** A rounded cube: the L8 ball of radius 1, so a face is flat and an edge is soft. */
-function cubePoint([x, y, z]: Vec3, scale: number): Vec3 {
-  const norm =
-    Math.pow(
-      Math.pow(Math.abs(x), CUBE_POWER) +
-        Math.pow(Math.abs(y), CUBE_POWER) +
-        Math.pow(Math.abs(z), CUBE_POWER),
-      -1 / CUBE_POWER,
-    ) * scale;
-  return [x * norm, y * norm, z * norm];
+function Handle({ side }: { side: number }) {
+  const curve = useMemo(
+    () =>
+      new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.47, 0, 0.04),
+        new THREE.Vector3(-0.47, 0.42, 0.04),
+        new THREE.Vector3(-0.34, 0.78, 0),
+        new THREE.Vector3(0, 0.93, -0.04),
+        new THREE.Vector3(0.34, 0.78, 0),
+        new THREE.Vector3(0.47, 0.42, 0.04),
+        new THREE.Vector3(0.47, 0, 0.04),
+      ]),
+    [],
+  );
+  return (
+    <group position-z={side * 0.43} rotation-y={side === 1 ? 0 : Math.PI}>
+      <mesh>
+        <tubeGeometry args={[curve, 56, 0.057, 16, false]} />
+        <meshStandardMaterial color="#494951" roughness={0.3} />
+      </mesh>
+      {[-0.47, 0.47].map((x) => (
+        <mesh key={x} position={[x, 0, 0.036]}>
+          <sphereGeometry args={[0.082, 24, 16]} />
+          <meshStandardMaterial color={ink} roughness={0.35} />
+        </mesh>
+      ))}
+    </group>
+  );
 }
 
-/**
- * An organic form: continuous functions of the unit direction only, so the
- * closed mesh has no seam where it could crack open.
- */
-function blobPoint([x, y, z]: Vec3): Vec3 {
-  const wobble =
-    0.1 * Math.sin(3.1 * x + 1.2) * Math.cos(2.7 * y - 0.4) +
-    0.07 * Math.sin(4.3 * z + 2.2) +
-    0.05 * Math.cos(5.1 * x - 3 * y);
-  const radius = 1.02 + wobble;
-  return [x * radius * 1.02, y * radius * 1.08, z * radius * 0.97];
+function DrawingTools() {
+  const bristles = useMemo(
+    () =>
+      [
+        [0.11, 0],
+        [0.135, 0.12],
+        [0.13, 0.19],
+        [0.105, 0.26],
+        [0.05, 0.36],
+        [0, 0.49],
+      ].map(([x, y]) => new THREE.Vector2(x, y)),
+    [],
+  );
+  return (
+    <>
+      <group position-x={-0.54} rotation-z={0.38}>
+        <mesh position-y={0.25}>
+          <cylinderGeometry args={[0.1, 0.076, 1.1, 32]} />
+          <meshStandardMaterial color="#ff6035" roughness={0.35} />
+        </mesh>
+        <mesh position-y={0.9}>
+          <cylinderGeometry args={[0.112, 0.1, 0.32, 32]} />
+          <meshStandardMaterial color="#dedde5" metalness={0.42} roughness={0.23} />
+        </mesh>
+        <mesh position-y={1.06}>
+          <latheGeometry args={[bristles, 40]} />
+          <meshStandardMaterial color="#ffb027" roughness={0.48} />
+        </mesh>
+      </group>
+      <group position-x={0.49} rotation-z={-0.46}>
+        <mesh position-y={0.27}>
+          <cylinderGeometry args={[0.135, 0.135, 1.12, 6]} />
+          <meshStandardMaterial color="#7470ff" />
+        </mesh>
+        <mesh position-y={0.95}>
+          <cylinderGeometry args={[0.047, 0.135, 0.24, 6]} />
+          <meshStandardMaterial color="#ffdaab" />
+        </mesh>
+        <mesh position-y={1.13}>
+          <coneGeometry args={[0.047, 0.13, 6]} />
+          <meshStandardMaterial color={ink} />
+        </mesh>
+      </group>
+    </>
+  );
 }
 
-function buildMorph(): MorphData {
-  const source = new THREE.IcosahedronGeometry(1, BASE_DETAIL);
-  // IcosahedronGeometry is non-indexed (vertices duplicated per face), which
-  // would give flat shading and a visible seam. Weld it before deforming.
-  const geometry = mergeVertices(source);
-  source.dispose();
-
-  const position = geometry.getAttribute("position") as THREE.BufferAttribute;
-  const count = position.count;
-  const targets: Targets = [
-    new Float32Array(count * 3),
-    new Float32Array(count * 3),
-    new Float32Array(count * 3),
-  ];
-  let radius = 0;
-
-  for (let i = 0; i < count; i += 1) {
-    const unit = direction(position.getX(i), position.getY(i), position.getZ(i));
-    const points: [Vec3, Vec3, Vec3] = [
-      cubePoint(unit, 1.05),
-      blobPoint(unit),
-      cubePoint(unit, 1),
-    ];
-
-    for (let state = 0; state < 3; state += 1) {
-      const point = points[state] as Vec3;
-      (targets[state] as Float32Array).set(point, i * 3);
-      radius = Math.max(radius, Math.hypot(point[0], point[1], point[2]));
-    }
-  }
-
-  // Start in the "See it." state; the loop rewrites this on its first frame.
-  position.array.set(targets[0]);
-  position.needsUpdate = true;
-  geometry.computeVertexNormals();
-  geometry.computeBoundingSphere();
-
-  return { geometry, targets, radius };
-}
-
-/** The Vend3D Y, as a filled outline. No texture, so nothing can stretch. */
-function buildLogo(): THREE.ShapeGeometry {
-  const shape = new THREE.Shape();
-  shape.moveTo(-0.46, 0.62);
-  shape.lineTo(-0.13, 0.62);
-  shape.lineTo(0, 0.3);
-  shape.lineTo(0.13, 0.62);
-  shape.lineTo(0.46, 0.62);
-  shape.lineTo(0.115, 0);
-  shape.lineTo(0.115, -0.68);
-  shape.lineTo(-0.115, -0.68);
-  shape.lineTo(-0.115, 0);
-  shape.closePath();
-  return new THREE.ShapeGeometry(shape, 6);
-}
-
-/** Write one interpolated frame into the shared position buffer. */
-function applyFrame(
-  geometry: THREE.BufferGeometry,
-  targets: Targets,
-  from: AuthStateIndex,
-  to: AuthStateIndex,
-  t: number,
-) {
-  const position = geometry.getAttribute("position") as THREE.BufferAttribute;
-  const array = position.array as Float32Array;
-  const a = targets[from];
-  const b = targets[to];
-  for (let i = 0; i < array.length; i += 1) {
-    array[i] = (a[i] as number) + ((b[i] as number) - (a[i] as number)) * t;
-  }
-  position.needsUpdate = true;
-  geometry.computeVertexNormals();
-}
-
-/** Frames the camera against the shared bounding sphere on mount and resize. */
 function StageCamera({ radius }: { radius: number }) {
   const camera = useThree((state) => state.camera) as THREE.PerspectiveCamera;
   const width = useThree((state) => state.size.width);
@@ -168,142 +139,82 @@ function StageCamera({ radius }: { radius: number }) {
   return null;
 }
 
-function MorphObject({
-  data,
+function StudioBag({
   reduced,
   onState,
 }: {
-  data: MorphData;
   reduced: boolean;
   onState?: (state: AuthStateIndex) => void;
 }) {
-  const logoGeometry = useMemo(buildLogo, []);
-
-  const solidMaterial = useMemo(
-    () =>
-      new THREE.MeshStandardMaterial({
-        color: LIME,
-        roughness: 0.38,
-        metalness: 0.06,
-        transparent: true,
-        opacity: 0,
-        depthWrite: false,
-        toneMapped: false,
-      }),
-    [],
-  );
-  const wireMaterial = useMemo(
-    () =>
-      new THREE.MeshBasicMaterial({
-        color: LIME,
-        wireframe: true,
-        transparent: true,
-        opacity: 1,
-        depthWrite: false,
-        toneMapped: false,
-      }),
-    [],
-  );
-  const logoMaterial = useMemo(
-    () =>
-      new THREE.MeshBasicMaterial({
-        color: INK,
-        transparent: true,
-        opacity: 0,
-        depthWrite: false,
-        toneMapped: false,
-      }),
-    [],
-  );
-
-  const group = useRef<THREE.Group>(null);
-  const solidMesh = useRef<THREE.Mesh>(null);
-  const wireMesh = useRef<THREE.Mesh>(null);
-  const logoMesh = useRef<THREE.Mesh>(null);
-  const elapsed = useRef(AUTH_MORPH_MS / 1000);
-  const lastFrame = useRef("");
+  const rig = useRef<THREE.Group>(null);
+  const body = useRef<THREE.Mesh>(null);
+  const material = useRef<THREE.MeshStandardMaterial>(null);
+  const mark = useRef<THREE.Group>(null);
+  const opening = useRef<THREE.Group>(null);
+  const supplies = useRef<THREE.Group>(null);
   const lastState = useRef<AuthStateIndex | null>(null);
+  const elapsed = useRef(AUTH_MORPH_MS / 1000);
   const invalidate = useThree((state) => state.invalidate);
-  // A fresh callback from the page must not restart the reduced-motion effect.
-  const stateCallback = useRef(onState);
-  stateCallback.current = onState;
-
-  useEffect(
-    () => () => {
-      solidMaterial.dispose();
-      wireMaterial.dispose();
-      logoGeometry.dispose();
-      logoMaterial.dispose();
-    },
-    [logoGeometry, logoMaterial, solidMaterial, wireMaterial],
-  );
-
-  // Reduced motion: settle on the solid state, logo forward, no animation.
-  useEffect(() => {
-    if (!reduced) return;
-    applyFrame(data.geometry, data.targets, 2, 2, 1);
-    solidMaterial.opacity = 1;
-    wireMaterial.opacity = 0;
-    logoMaterial.opacity = 1;
-    if (wireMesh.current) wireMesh.current.visible = false;
-    if (solidMesh.current) solidMesh.current.visible = true;
-    if (logoMesh.current) logoMesh.current.visible = true;
-    if (group.current) group.current.rotation.set(0, 0, 0);
-    lastState.current = 2;
-    stateCallback.current?.(2);
-    invalidate();
-  }, [data, invalidate, logoMaterial, reduced, solidMaterial, wireMaterial]);
+  useEffect(() => invalidate(), [invalidate, reduced]);
 
   useFrame((_, delta) => {
-    if (reduced) return;
+    if (
+      !rig.current ||
+      !body.current ||
+      !material.current ||
+      !mark.current ||
+      !opening.current ||
+      !supplies.current
+    )
+      return;
+    if (!reduced) elapsed.current += Math.min(delta, 0.25);
+    const time = reduced ? 0 : elapsed.current;
+    const frame = stageFrameAt(reduced ? 9000 : time * 1000);
+    const { bag, tools } = stageFeatures(frame);
+    const sway = Math.sin(time * 1.15) * stageSwayAmplitude(frame);
+    rig.current.rotation.set(
+      0.46 - 0.26 * bag,
+      0.69 - 1.1 * bag + 0.8 * tools + sway * 0.32,
+      -0.09 * tools,
+    );
+    rig.current.position.y = Math.sin(time * 1.7) * 0.045 - bag * 0.32 - tools * 0.23;
 
-    // Clamp the delta: a resumed tab must not skip half the loop in one frame.
-    elapsed.current += Math.min(delta, 0.05);
-    const frame = stageFrameAt(elapsed.current * 1000);
-    const eased = easeInOutCubic(frame.morph);
-    const key = `${frame.from}:${frame.state}:${eased.toFixed(4)}`;
-    if (key !== lastFrame.current) {
-      applyFrame(data.geometry, data.targets, frame.from, frame.state, eased);
-      lastFrame.current = key;
-    }
-
-    const solid = stageSolidness(frame);
-    solidMaterial.opacity = solid;
-    wireMaterial.opacity = 1 - solid;
-    if (solidMesh.current) solidMesh.current.visible = solid > 0.005;
-    if (wireMesh.current) wireMesh.current.visible = solid < 0.995;
-
-    // The mark appears only once the cube has settled, so it never floats in
-    // front of the organic form.
-    const logoOpacity = Math.min(1, Math.max(0, (solid - 0.7) / 0.3));
-    logoMaterial.opacity = logoOpacity;
-    if (logoMesh.current) logoMesh.current.visible = logoOpacity > 0.005;
-
-    const amplitude = stageSwayAmplitude(frame);
-    const time = elapsed.current;
-    if (group.current) {
-      group.current.rotation.y = Math.sin(time * 0.55) * amplitude;
-      group.current.rotation.x = Math.sin(time * 0.47 + 1.15) * (0.03 + amplitude * 0.05);
-      group.current.rotation.z = Math.sin(time * 0.31 + 0.4) * 0.02;
-    }
-
+    const depth = 1.49 - 0.63 * bag;
+    body.current.scale.set(1.49 + 0.63 * bag, 1.49 + 0.24 * bag, depth);
+    material.current.color.copy(lime).lerp(porcelain, bag - tools);
+    mark.current.position.set(0, -0.09 * bag, depth / 2);
+    mark.current.scale.setScalar(0.94 - 0.11 * bag + 0.12 * tools);
+    opening.current.visible = bag > 0.001;
+    opening.current.scale.set(bag, bag, 1);
+    opening.current.position.y = body.current.scale.y / 2;
+    supplies.current.visible = tools > 0.001;
+    supplies.current.scale.setScalar(tools);
     if (lastState.current !== frame.state) {
       lastState.current = frame.state;
-      stateCallback.current?.(frame.state);
+      onState?.(frame.state);
     }
   });
 
   return (
-    <group ref={group}>
-      <mesh ref={solidMesh} geometry={data.geometry} material={solidMaterial} renderOrder={1} />
-      <mesh ref={wireMesh} geometry={data.geometry} material={wireMaterial} renderOrder={2} />
-      <mesh
-        ref={logoMesh}
-        geometry={logoGeometry}
-        material={logoMaterial}
-        position={[0, 0, 1.045]}
-        renderOrder={3}
-      />
+    <group ref={rig}>
+      <RoundedBox ref={body} radius={0.087} smoothness={6}>
+        <meshStandardMaterial ref={material} color={lime} roughness={0.39} toneMapped={false} />
+      </RoundedBox>
+      <group ref={mark}>
+        <CubeMark />
+      </group>
+      <group ref={opening}>
+        <RoundedBox args={[1.84, 0.04, 0.64]} radius={0.018} position-y={-0.016}>
+          <meshStandardMaterial color={ink} />
+        </RoundedBox>
+        <group position-y={-0.21}>
+          <Handle side={-1} />
+          <Handle side={1} />
+        </group>
+        <group ref={supplies}>
+          <DrawingTools />
+        </group>
+      </group>
     </group>
   );
 }
@@ -316,55 +227,23 @@ export function AuthMorph({
   fallback?: ReactNode;
 }) {
   const reduced = !!useReducedMotion();
-  const host = useRef<HTMLDivElement>(null);
-  const [onScreen, setOnScreen] = useState(true);
-  const [tabVisible, setTabVisible] = useState(true);
-  const data = useMemo(buildMorph, []);
-
-  useEffect(() => () => data.geometry.dispose(), [data.geometry]);
-
-  // Pause the render loop when the tab or the panel is not visible: a hidden
-  // canvas has no frames to show, and this is what keeps the demo's GPU budget
-  // for the studio screen.
-  useEffect(() => {
-    const element = host.current;
-    if (!element) return;
-
-    const syncTab = () => setTabVisible(document.visibilityState === "visible");
-    syncTab();
-    document.addEventListener("visibilitychange", syncTab);
-
-    const observer = new IntersectionObserver(
-      ([entry]) => setOnScreen(!!entry?.isIntersecting),
-      { threshold: 0.01 },
-    );
-    observer.observe(element);
-
-    return () => {
-      observer.disconnect();
-      document.removeEventListener("visibilitychange", syncTab);
-    };
-  }, []);
-
-  const active = onScreen && tabVisible;
-
   return (
-    <div ref={host} className="relative h-full w-full" aria-hidden>
+    <div className="relative h-full w-full" aria-hidden>
       <ProductViewer3D
         className="h-full w-full"
         camera={{ position: [0, 0, 6], fov: STAGE_FOV_DEG, near: 0.1, far: 100 }}
         gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
         controls={false}
-        frameloop={reduced ? "demand" : active ? "always" : "never"}
+        frameloop={reduced ? "demand" : "always"}
         fallback={fallback}
         skeleton={null}
       >
-        <StageCamera radius={data.radius} />
-        <ambientLight intensity={0.9} />
-        <directionalLight position={[3.5, 4.5, 5]} intensity={1.15} />
-        <directionalLight position={[-4, 1.5, -3]} intensity={0.55} color={LIME} />
-        <directionalLight position={[0, -3, 2]} intensity={0.25} />
-        <MorphObject data={data} reduced={reduced} onState={onState} />
+        <StageCamera radius={1.85} />
+        <hemisphereLight intensity={1.16} color="#f9fcff" groundColor="#848094" />
+        <directionalLight position={[-3.5, 5, 4]} intensity={2.25} />
+        <directionalLight position={[2, 3, -4]} intensity={3.5} color="#fffde4" />
+        <directionalLight position={[2, 1, 4]} intensity={0.84} />
+        <StudioBag reduced={reduced} onState={onState} />
       </ProductViewer3D>
     </div>
   );

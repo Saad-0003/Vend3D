@@ -11,14 +11,6 @@ import { cn } from "@/lib/utils";
 /** EASE — the single curve the whole system animates on. */
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-/**
- * The dark stage shared by `/login` and `/signup`: one real-time object that
- * morphs through the three landing lines, with the headline read from the same
- * clock. The stage is a flex column — the canvas takes the space between the
- * "Realtime 3D studio" label and the headline, so the camera fit always has a
- * definite box to fill and nothing can crowd the copy.
- */
-
 /** A static logo stands in while the 3D chunk loads or when WebGL is absent. */
 function StagePoster() {
   return (
@@ -60,35 +52,23 @@ export function AuthStage() {
   return (
     <div
       data-testid="auth-stage"
-      className="relative hidden min-h-0 flex-col gap-[var(--auth-stage-gap,1rem)] overflow-hidden rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] p-[var(--auth-stage-pad,2rem)] [box-shadow:var(--inner-highlight)] min-[900px]:flex"
+      className="relative hidden min-h-0 flex-col justify-center gap-[var(--auth-stage-gap)] p-[var(--auth-stage-pad)] min-[900px]:flex"
     >
-      {/* Radial spotlight, the same treatment as the hero orb. */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,var(--lime-glow)_0%,transparent_62%)]"
-      />
-
-      <div className="relative flex items-center gap-2">
-        <span aria-hidden className="size-1.5 rounded-full bg-[var(--lime)]" />
-        <span className="lux-mono text-[10px] tracking-[0.18em] text-[var(--muted)] uppercase">
-          Realtime 3D studio
-        </span>
-      </div>
-
-      {/* The canvas is flex-sized and the camera is fitted to the object's
-          largest bounding sphere, so the morph never touches the edges. */}
-      <div className="relative min-h-0 flex-1" data-testid="auth-stage-canvas">
+      <div
+        className="relative max-h-[min(48svh,440px)] min-h-0 flex-1"
+        data-testid="auth-stage-canvas"
+      >
         <div className="absolute inset-0">
           <MorphStage onState={handleState} fallback={<StagePoster />} />
         </div>
       </div>
 
       {/* The landing line, in the same serif as the hero. */}
-      <h2 className="auth-stage-headline lux-display text-[var(--ivory)]">
+      <h2 className="auth-stage-headline lux-display flex flex-wrap justify-center gap-x-[0.22em] text-[var(--ivory)]">
         {AUTH_STATES.map((line, index) => {
           const active = allLit || index === phase;
           return (
-            <span key={line} className="block overflow-hidden">
+            <span key={line} className="block overflow-hidden py-1">
               <motion.span
                 className="block"
                 initial={{ y: "110%", opacity: 0 }}
@@ -111,7 +91,7 @@ export function AuthStage() {
                       ? index === AUTH_STATES.length - 1
                         ? "text-[var(--lime)]"
                         : "text-[var(--ivory)]"
-                      : "text-[var(--muted)] opacity-40",
+                      : "text-[var(--muted)] opacity-70",
                   )}
                 >
                   {line}

@@ -15,13 +15,15 @@
   height: 100svh;
   flex-direction: column;
   overflow: hidden;
-  padding: max(72px, calc(env(safe-area-inset-top) + 68px)) 24px 24px;
+  padding: max(72px, calc(env(safe-area-inset-top) + 80px)) 40px 32px;
 }
 
 .inner {
   position: relative;
   display: flex;
-  width: min(100%, 1280px);
+  width: min(100%, 1112px);
+  max-height: 660px;
+  margin-block: auto;
   height: 100%;
   min-height: 0;
   flex-direction: column;
@@ -59,15 +61,12 @@
 }
 
 .canvasStage {
-  /* Slightly smaller than before: the artboard used to nearly touch the
-     viewport border at common desktop widths, competing with the page's own
-     margins. Same proportions, same animation — just tamer dimensions. */
-  --board-size: min(37vw, 460px, calc(100svh - 280px));
+  --board-size: min(33vw, 396px, calc(100svh - 268px));
   position: relative;
   display: block;
   min-height: 0;
   flex: 1;
-  margin-top: 12px;
+  margin-top: clamp(24px, 5vh, 52px);
 }
 
 .artboard {
@@ -92,19 +91,19 @@
 .coordinate {
   fill: var(--muted);
   font-family: var(--font-geist-mono);
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 1.25px;
 }
 
 .coordinate {
   fill: var(--muted);
-  font-size: 8px;
+  font-size: 13px;
 }
 
 .exportLabel {
   fill: var(--lime);
   font-family: var(--font-geist-mono);
-  font-size: 8px;
+  font-size: 13px;
   letter-spacing: 1.7px;
 }
 
@@ -124,15 +123,15 @@
 .callout {
   position: relative;
   display: flex;
-  width: min(100%, 300px);
+  grid-row: 1;
+  width: min(100% - 24px, 254px);
   flex-direction: column;
-  gap: 12px;
-  padding: 18px 20px 20px;
+  gap: 8px;
+  padding: 16px 18px;
   border: 1px solid var(--hairline);
   border-radius: var(--card-radius);
-  background: rgb(16 16 18 / 94%);
+  background: var(--surface-1);
   box-shadow: var(--inner-highlight);
-  backdrop-filter: blur(12px);
   pointer-events: auto;
   will-change: transform, opacity;
 }
@@ -178,35 +177,35 @@
 
 .illustrationWell {
   display: flex;
-  min-height: 42px;
+  min-height: 36px;
   align-items: center;
   justify-content: flex-start;
-  padding: 0 6px;
+  padding: 0;
 }
 
 .callout p {
   margin: 0;
   color: var(--muted);
   font-size: 14px;
-  line-height: 1.55;
+  line-height: 1.45;
 }
 
 .pickIllustration,
 .shapeIllustration {
-  width: 140px;
-  height: 44px;
+  width: 115px;
+  height: 36px;
   overflow: visible;
 }
 
 .ownIllustration {
-  width: 40px;
-  height: 40px;
+  width: 34px;
+  height: 34px;
   overflow: visible;
 }
 
 .leaders {
   position: absolute;
-  z-index: 2;
+  z-index: 0;
   inset: 0;
   width: 100%;
   height: 100%;
@@ -214,11 +213,11 @@
   pointer-events: none;
 }
 
-@media (max-width: 1023px), (max-height: 639px) {
+@media (max-width: 1023px), (max-height: 639px), (prefers-reduced-motion: reduce) {
   .section {
     height: auto;
     min-height: 0;
-    padding: 32px 16px;
+    padding: 40px clamp(20px, 4vw, 40px);
   }
 
   .stage {
@@ -233,6 +232,7 @@
   .inner {
     display: block;
     height: auto;
+    max-height: none;
   }
 
   .heading {
@@ -242,14 +242,16 @@
 
   .heading h2 {
     max-width: 560px;
-    font-size: clamp(2.1rem, 5.5vw, 3.25rem);
+    font-size: clamp(1.875rem, 5.5vw, 2.75rem);
   }
 
   .canvasRegion {
-    display: none;
+    position: relative;
+    margin-bottom: 20px;
   }
 
   .canvasStage {
+    --board-size: min(76vw, 320px);
     min-height: 0;
     margin-top: 0;
   }
@@ -257,8 +259,8 @@
   .steps {
     position: relative;
     inset: auto;
-    display: flex;
-    flex-direction: column;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto;
     gap: 12px;
     margin: 0;
     pointer-events: auto;
@@ -266,83 +268,38 @@
 
   .steps .callout {
     width: 100%;
+    grid-area: auto;
     min-height: 0;
     align-self: stretch;
     opacity: 1 !important;
     filter: none !important;
     transform: none !important;
   }
-
-  .steps .callout p {
-    max-width: 56ch;
-    font-size: 15px;
-  }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .section {
-    height: auto;
-    min-height: 0;
-  }
-
-  .stage {
-    position: relative;
-    top: auto;
-    height: auto;
-    min-height: 0;
-    overflow: visible;
-    padding: 48px 24px;
-  }
-
-  .inner {
-    height: auto;
-  }
-
-  .canvasRegion {
-    position: relative;
-    inset: auto;
-    display: grid;
-    top: auto;
-    height: min(37vw, 460px);
-    min-height: 0;
-    margin: 0;
-  }
-
+@media (max-width: 719px) {
   .canvasStage {
-    min-height: 0;
-    margin-top: 20px;
+    --board-size: min(72vw, 252px);
   }
-
-  .steps {
-    position: relative;
-    inset: auto;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: auto;
-    gap: 16px;
-    margin: 20px 0 0;
-  }
-
-  .steps .callout {
-    width: 100%;
-    min-height: 0;
-    align-self: stretch;
-    justify-self: stretch;
-    grid-column: auto;
-    opacity: 1 !important;
-    filter: none !important;
-    transform: none !important;
-  }
-
-  .leaders {
-    display: none;
-  }
-}
-
-@media (max-width: 1023px) and (prefers-reduced-motion: reduce), (max-height: 639px) {
-  .stage { padding: 0; }
   .canvasRegion {
-    display: none;
+    margin-bottom: 16px;
+  }
+  .steps .callout {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: 16px;
+    padding-block: 12px;
+  }
+
+  .calloutHeader {
+    justify-content: start;
+  }
+  .illustrationWell {
+    justify-self: end;
+  }
+  .callout p {
+    grid-column: 1 / -1;
   }
 
   .steps {
