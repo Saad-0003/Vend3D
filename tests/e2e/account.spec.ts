@@ -17,13 +17,13 @@ const SLOW = { timeout: 20_000 };
 
 const USER = { name: "Ayesha Khan", email: "ayesha@example.com", password: "supersecret1" };
 
-/** Creates the account through the navbar dialog, then opens `/account`. */
+/** Creates the account from the header sign-in link, then opens `/account`. */
 async function signUpAndOpenAccount(page: import("@playwright/test").Page) {
   await page.goto("/shop");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await page.getByRole("tab", { name: "Create account" }).click();
+  await page.getByRole("banner").getByRole("link", { name: "Sign in", exact: true }).click();
+  await page.getByRole("link", { name: "Create one" }).click();
 
-  const panel = page.getByRole("tabpanel");
+  const panel = page.getByTestId("auth-card");
   await panel.getByLabel("Full name").fill(USER.name);
   await panel.getByLabel("Email", { exact: true }).fill(USER.email);
   await panel.getByLabel("Password", { exact: true }).fill(USER.password);

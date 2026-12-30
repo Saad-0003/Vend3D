@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 
-import { FloatingField } from "@/components/auth/floating-field";
+import { AuthField } from "@/components/auth/auth-field";
 import { Button } from "@/components/ui/button";
 import { forgotPasswordSchema, type ForgotPasswordValues } from "@/lib/auth/schemas";
 
@@ -53,7 +53,7 @@ export function ForgotPasswordForm() {
         {announcement ?? ""}
       </p>
 
-      <FloatingField
+      <AuthField
         name="email"
         label="Email"
         type="email"

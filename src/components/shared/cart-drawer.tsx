@@ -1,17 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { useEffect } from "react";
 import { Dialog as DialogPrimitive } from "radix-ui";
-import { motion, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { CartEmpty } from "@/components/cart/cart-empty";
 import { CartLineList } from "@/components/shared/cart-line-item";
 import { formatCents } from "@/lib/format";
 import { selectCartCount, selectSubtotalCents, useCartStore } from "@/stores/cart-store";
-import { useLiveCatalog } from "@/stores/catalog-store";
 
 /**
  * Right-side cart Sheet, mounted once in the root layout. Opened through
@@ -58,7 +56,7 @@ export function CartDrawer() {
           </DialogPrimitive.Description>
 
           {lines.length === 0 ? (
-            <DrawerEmpty onBrowse={() => setOpen(false)} />
+            <CartEmpty onBrowse={() => setOpen(false)} />
           ) : (
             <>
               <div className="min-h-0 flex-1 overflow-y-auto pr-1 [scrollbar-color:var(--hairline-strong)_transparent] [scrollbar-width:thin]">
@@ -89,47 +87,5 @@ export function CartDrawer() {
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>
-  );
-}
-
-/** Empty state with two suggestions, so the drawer is never a dead end. */
-function DrawerEmpty({ onBrowse }: { onBrowse: () => void }) {
-  const { products } = useLiveCatalog();
-  const reduced = useReducedMotion();
-  const suggestions = products.slice(0, 2);
-  return (
-    <motion.div
-      initial={reduced ? false : { opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-      className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain"
-    >
-        <div className="flex flex-col gap-3">
-          <p className="lux-display text-[24px] text-[var(--ivory)]">Your cart is empty.</p>
-          <p className="max-w-xs text-[14px] leading-[1.6] text-[var(--muted)]">
-            Choose a product and customize it in Studio to get started.
-          </p>
-          <Button asChild className="h-11 w-fit rounded-full bg-[var(--ivory)] px-6 text-[var(--ink)] hover:bg-[var(--ivory)]/90">
-            <Link href="/shop" onClick={onBrowse}>Browse the shop</Link>
-          </Button>
-        </div>
-        <ul className="grid grid-cols-2 gap-3">
-          {suggestions.map((p) => (
-            <li key={p.id}>
-              <Link
-                href={`/products/${p.id}`}
-                onClick={onBrowse}
-                className="flex h-full flex-col gap-2 rounded-[var(--inner-radius)] transition-colors hover:text-signal"
-              >
-                <div className="relative aspect-square w-full overflow-hidden rounded-[12px] bg-[var(--surface-3)]">
-                  <Image src={p.image} alt="" fill sizes="200px" className="object-cover" />
-                </div>
-                <span className="text-sm font-medium [overflow-wrap:anywhere]">{p.name}</span>
-                <span className="mt-auto pb-1 text-[13px] text-[var(--muted)]">{formatCents(p.priceCents)}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-    </motion.div>
   );
 }

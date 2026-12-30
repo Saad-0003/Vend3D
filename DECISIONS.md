@@ -2099,3 +2099,9 @@ Make the shirt itself the color control. Retain keyboard selection, drag rotatio
 Edge reproduced the stacked view with a fresh profile at 1264 × 639. The old 640 px height test and reduced-motion preference both selected the tablet layout. Keep side cards from 1024 px wide and fit their spacing to shorter laptop windows. Disable pinning below 520 px high or with reduced motion and keep the finished painting in place. This avoids requiring a browser cache reset or forcing animation on people who opted out.
 
 The updated brief places the homepage Customize label at the bottom right, removes both moving hero strips and enlarges the existing account scene. Increase the canvas height and adjust its camera fit together to preserve margins through the three shapes. Keep the original form layout.
+
+### D-148 · Separate header navigation from protected actions
+
+The signed-out header icon links directly to `/login`. Keep the existing sign-in dialog for protected actions so a shopper can finish saving a design or uploading a file without leaving Studio. Signed-in shoppers still use the account menu.
+
+Floating labels overlapped entered values in compact fields. Use native placeholders with associated screen-reader labels across the shared auth forms. Keep one password reveal control in Edge. The cart drawer and cart page now share an open-box illustration and a shop link, removing the catalog fetch and suggested photos from their empty states.

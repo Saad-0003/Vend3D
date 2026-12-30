@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
  *
  * Phase 3 wires Supabase Auth; until then this is the mock service behind the
  * same interface, so what these tests pin is the contract the real service must
- * satisfy: the dialog, the split pages, the session round trip, the navbar menu
+ * satisfy: the header link, the split pages, the session round trip, the navbar menu
  * and the `?next=` guard.
  *
  * Locators are scoped and `exact` on purpose: the footer's newsletter field also
@@ -17,18 +17,18 @@ const SLOW = { timeout: 20_000 };
 
 const USER = { name: "Ayesha Khan", email: "ayesha@example.com", password: "supersecret1" };
 
-/** Clicks through the signup tab with a valid account, from the navbar dialog.
+/** Opens signup via the header link and the full-page sign-in form.
  *  A mock sign-up still signs the shopper in, but now lands on
  *  /auth/check-email (plan.md Phase 1B U3) — the session is already usable.
  *  The helper waits for *settled* landing content, not just a URL-bar flip:
  *  WebKit reports a following `page.goto` as interrupted while the router's
  *  soft push is still in flight. */
-async function signUpFromDialog(page: import("@playwright/test").Page) {
+async function signUpFromHeader(page: import("@playwright/test").Page) {
   await page.goto("/shop");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await page.getByRole("tab", { name: "Create account" }).click();
+  await page.getByRole("banner").getByRole("link", { name: "Sign in", exact: true }).click();
+  await page.getByRole("link", { name: "Create one" }).click();
 
-  const panel = page.getByRole("tabpanel");
+  const panel = page.getByTestId("auth-card");
   await panel.getByLabel("Full name").fill(USER.name);
   await panel.getByLabel("Email", { exact: true }).fill(USER.email);
   await panel.getByLabel("Password", { exact: true }).fill(USER.password);
@@ -75,24 +75,24 @@ test.describe("authentication", () => {
   // same reason the checkout spec uses it for /order/[id]).
   test.slow();
 
-  test("the sign-in dialog opens from the navbar and validates inline", async ({ page }) => {
+  test("the sign-in page opens from the navbar and validates inline", async ({ page }) => {
     await page.goto("/shop");
-    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.getByRole("banner").getByRole("link", { name: "Sign in", exact: true }).click();
 
-    const dialog = page.getByRole("dialog");
-    await expect(dialog).toBeVisible(SLOW);
-    await expect(dialog.getByRole("tab", { name: "Sign in" })).toHaveAttribute("aria-selected", "true");
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    const card = page.getByTestId("auth-card");
 
     // Submitting empty surfaces the field errors, announced in a live region.
-    await dialog.getByRole("button", { name: "Sign in" }).click();
-    await expect(dialog.getByText("Email is required")).toHaveCount(2, SLOW);
-    await expect(dialog.getByTestId("auth-live")).toContainText("Email is required");
+    await card.getByRole("button", { name: "Sign in" }).click();
+    await expect(card.getByText("Email is required")).toHaveCount(2, SLOW);
+    await expect(card.getByTestId("auth-live")).toContainText("Email is required");
   });
 
   test("the password visibility toggle reveals and re-hides the value", async ({ page }) => {
     await page.goto("/shop");
-    await page.getByRole("button", { name: "Sign in" }).click();
-    const panel = page.getByRole("tabpanel");
+    await page.getByRole("banner").getByRole("link", { name: "Sign in", exact: true }).click();
+    const panel = page.getByTestId("auth-card");
 
     await panel.getByLabel("Password", { exact: true }).fill(USER.password);
     await expect(panel.getByLabel("Password", { exact: true })).toHaveAttribute("type", "password");
@@ -105,8 +105,8 @@ test.describe("authentication", () => {
     await expect(panel.getByLabel("Password", { exact: true })).toHaveAttribute("type", "password");
   });
 
-  test("signs up from the dialog and lands on the check-email stop, signed in", async ({ page }) => {
-    await signUpFromDialog(page);
+  test("signs up from the header and lands on the check-email stop, signed in", async ({ page }) => {
+    await signUpFromHeader(page);
 
     // Toast + mock sign-up lands on /auth/check-email?email=… (Phase 1B U3),
     // with the navbar already carrying the signed-in menu because the mock
@@ -126,14 +126,14 @@ test.describe("authentication", () => {
   });
 
   test("signs out and returns to the shop", async ({ page }) => {
-    await signUpFromDialog(page);
+    await signUpFromHeader(page);
     await expect(page.getByRole("button", { name: "Account menu" })).toBeVisible(SLOW);
 
     await page.getByRole("button", { name: "Account menu" }).click();
     await page.getByRole("button", { name: "Sign out" }).click();
 
     await expect(page).toHaveURL(/\/shop/, SLOW);
-    await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible(SLOW);
+    await expect(page.getByRole("banner").getByRole("link", { name: "Sign in", exact: true })).toBeVisible(SLOW);
   });
 
   test("a signed-out shopper is redirected to /login?next= and returns after signing in", async ({ page }) => {
@@ -227,22 +227,19 @@ test.describe("authentication", () => {
     expect(page.url()).not.toContain("password");
   });
 
-  test("the dialog and the account menu carry the lux palette into their portal", async ({ page }) => {
+  test("the sign-in page and account menu use the lux palette", async ({ page }) => {
     // Radix portals mount at `document.body`, which is outside the `.lux`
     // ancestor that defines `--surface-1`/`--hairline`/`--ivory`. A portalled
     // surface that forgets `lux` renders fully transparent with unset text —
     // invisible to typecheck, lint and every DOM-based assertion, because the
     // markup and the classes are all still there. Assert the *computed* values.
     await page.goto("/shop");
-    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.getByRole("banner").getByRole("link", { name: "Sign in", exact: true }).click();
 
-    const dialog = page.getByRole("dialog");
-    await expect(dialog).toBeVisible(SLOW);
-    await expect(dialog).toHaveCSS("background-color", "rgb(16, 16, 18)");
+    await expect(page.getByTestId("auth-card")).toHaveCSS("background-color", "rgb(16, 16, 18)");
 
-    // The same bug in the signed-in half of the feature.
-    await page.getByRole("tab", { name: "Create account" }).click();
-    const panel = page.getByRole("tabpanel");
+    await page.getByRole("link", { name: "Create one" }).click();
+    const panel = page.getByTestId("auth-card");
     await panel.getByLabel("Full name").fill(USER.name);
     await panel.getByLabel("Email", { exact: true }).fill(USER.email);
     await panel.getByLabel("Password", { exact: true }).fill(USER.password);

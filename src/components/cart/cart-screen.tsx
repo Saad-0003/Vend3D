@@ -1,19 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { useEffect } from "react";
-import { ArrowRight, ShoppingBag } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { PageHeader } from "@/components/ui/page-header";
 import { CartSync } from "@/components/cart/cart-sync";
 import { PageShell } from "@/components/ui/page-shell";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { CartEmpty } from "@/components/cart/cart-empty";
 import { CartLineList } from "@/components/shared/cart-line-item";
 import { formatCents } from "@/lib/format";
 import { selectCartCount, selectSubtotalCents, useCartStore } from "@/stores/cart-store";
-import { useLiveCatalog } from "@/stores/catalog-store";
 
 /**
  * `/cart`: line items on the left, a sticky summary on the right. Shipping is
@@ -92,46 +91,5 @@ export function CartScreen() {
         </div>
       )}
     </PageShell>
-  );
-}
-
-function CartEmpty() {
-  const { products } = useLiveCatalog();
-  const suggestions = products.slice(0, 4);
-  return (
-    <div className="flex flex-col gap-10">
-      <div className="flex flex-col items-start gap-5 rounded-[var(--card-radius)] border border-dashed border-[color-mix(in_srgb,var(--lime)_35%,transparent)] bg-[var(--surface-1)] p-10">
-        <span className="flex size-12 items-center justify-center rounded-full bg-[var(--surface-2)] text-[var(--lime)] ring-1 ring-[var(--hairline)]">
-          <ShoppingBag className="size-5" strokeWidth={1.5} aria-hidden />
-        </span>
-        <h2 className="lux-display text-[32px] text-[var(--ivory)]">Your cart is empty.</h2>
-        <p className="max-w-md text-[15px] leading-[1.6] text-[var(--muted)]">
-          Shape a blank in the studio and it will appear here, ready to check out.
-        </p>
-        <Button asChild className="h-12 rounded-full bg-[var(--ivory)] px-7 text-[var(--ink)] hover:bg-[var(--ivory)]/90">
-          <Link href="/shop">Browse the shop</Link>
-        </Button>
-      </div>
-
-      <section aria-labelledby="cart-suggest" className="flex flex-col gap-5">
-        <h2 id="cart-suggest" className="lux-eyebrow text-[var(--lime)]">Start with a blank</h2>
-        <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {suggestions.map((p) => (
-            <li key={p.id}>
-              <Link
-                href={`/products/${p.id}`}
-                className="flex flex-col gap-3 rounded-[var(--card-radius)] border border-[var(--hairline)] bg-[var(--surface-1)] p-3 transition-colors duration-300 hover:border-[var(--hairline-strong)]"
-              >
-                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[var(--inner-radius)] bg-[var(--surface-2)]">
-                  <Image src={p.image} alt="" fill sizes="(max-width: 1024px) 50vw, 240px" className="object-cover" />
-                </div>
-                <span className="lux-display px-1 text-[16px] text-[var(--ivory)]">{p.name}</span>
-                <span className="lux-mono px-1 pb-1 text-[12px] text-[var(--muted)]">{formatCents(p.priceCents)}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-    </div>
   );
 }

@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { FloatingField } from "@/components/auth/floating-field";
+import { AuthField } from "@/components/auth/auth-field";
 import { InfoLink } from "@/components/info/info-blocks";
 import { signInSchema, signUpSchema, type SignInValues, type SignUpValues } from "@/lib/auth/schemas";
 import { sanitizeNext } from "@/lib/auth/next";
@@ -167,7 +167,7 @@ export function AuthForm({
         }`}
       >
         {isSignUp ? (
-          <FloatingField
+          <AuthField
             name="name"
             label="Full name"
             autoComplete="name"
@@ -176,7 +176,7 @@ export function AuthForm({
           />
         ) : null}
 
-        <FloatingField
+        <AuthField
           name="email"
           label="Email"
           type="email"
@@ -187,7 +187,7 @@ export function AuthForm({
         />
       </div>
 
-      <FloatingField
+      <AuthField
         name="password"
         label="Password"
         type={showPassword ? "text" : "password"}
@@ -220,7 +220,7 @@ export function AuthForm({
       ) : null}
 
       {isSignUp ? (
-        <FloatingField
+        <AuthField
           name="confirmPassword"
           label="Confirm password"
           type={showConfirm ? "text" : "password"}

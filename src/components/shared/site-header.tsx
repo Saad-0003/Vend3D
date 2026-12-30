@@ -4,12 +4,7 @@ import { MobileNav } from "@/components/shared/mobile-nav";
 import { NavLinks } from "@/components/shared/nav-links";
 import { NavAuthButton } from "@/components/shared/nav-auth-button";
 
-/**
- * Sticky storefront header. Auth state is Phase 3: the avatar opens a sign-in
- * dialog when signed out and the account menu when signed in, with the cart
- * badge alongside. `NavAuthButton` is the one client island here, so the sticky
- * shell itself still renders server-side.
- */
+/** The guest avatar links to /login. Signed-in shoppers get their account menu. */
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-xl">

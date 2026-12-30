@@ -2,14 +2,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { AuthDialog } from "@/components/auth/auth-dialog";
 import { AuthForm } from "@/components/auth/auth-form";
 import { authService } from "@/lib/auth/service";
 import { useAuthStore } from "@/stores/auth-store";
 
 /**
  * Auth UI behaviour (plan.md Phase 3). Covers the states the brief calls out —
- * error, loading, the password toggle, and the dialog closing on success —
+ * error, loading, the password toggle, and navigation on success —
  * using the real store, so the mock service is exercised end to end.
  *
  * `next/navigation` is mocked because the components call `useRouter`; the mock
@@ -98,19 +97,20 @@ describe("AuthForm", () => {
     expect(screen.getByLabelText("Password")).toHaveAttribute("type", "password");
   });
 
-  it("signs in an existing account and closes the dialog", async () => {
+  it("signs in an existing account and resumes a gated action without navigation", async () => {
     await seedAccount();
     const user = userEvent.setup({ delay: 0 });
 
-    let closed = false;
-    render(<AuthDialog open onOpenChange={() => (closed = true)} />);
+    const resume = vi.fn();
+    render(<AuthForm mode="signin" inModal onSuccess={resume} />);
 
     await user.type(screen.getByLabelText("Email"), VALID.email);
     await user.type(screen.getByLabelText("Password"), VALID.password);
     await user.click(screen.getByRole("button", { name: "Sign in" }));
 
     await waitFor(() => expect(useAuthStore.getState().user?.email).toBe(VALID.email));
-    expect(closed).toBe(true);
+    expect(resume).toHaveBeenCalledTimes(1);
+    expect(push).not.toHaveBeenCalled();
   });
 
   it("shows a server error for unknown credentials and stays signed out", async () => {

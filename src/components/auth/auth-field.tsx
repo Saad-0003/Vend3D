@@ -5,18 +5,7 @@ import type { FieldValues, Path, UseFormRegister } from "react-hook-form";
 
 import { Input } from "@/components/ui/input";
 
-/**
- * Floating label: the label sits inside the field and lifts on focus or once
- * the input has content, using `:placeholder-shown` (so it needs a
- * whitespace placeholder). `htmlFor`/`id` keep it a real label, which is what
- * makes this keyboard- and screen-reader-accessible rather than decorative.
- *
- * Generic over the form's values so the auth form, the forgot-password form
- * and future auth-adjacent forms can't drift apart (DESIGN.md rule 3). The
- * markup moved out of `auth-form.tsx` unchanged when the forgot-password form
- * needed the same field (move, not copy — D-035's precedent).
- */
-export function FloatingField<TFieldValues extends FieldValues>({
+export function AuthField<TFieldValues extends FieldValues>({
   name,
   label,
   type = "text",
@@ -50,15 +39,12 @@ export function FloatingField<TFieldValues extends FieldValues>({
           type={type}
           inputMode={inputMode}
           autoComplete={autoComplete}
-          placeholder=" "
+          placeholder={label}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
-          className={`h-[var(--auth-field-h,3.25rem)] peer rounded-[var(--inner-radius)] pt-4 pb-1.5 text-[15px] ${trailing ? "pr-14" : ""}`}
+          className={`h-[var(--auth-field-h,3.25rem)] rounded-[var(--inner-radius)] py-2 text-base placeholder:text-[var(--muted)] md:text-[15px] ${trailing ? "pr-14 [&::-ms-reveal]:hidden" : ""}`}
         />
-        <label
-          htmlFor={id}
-          className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 px-1 text-[13px] text-[var(--muted)] transition-all duration-200 peer-focus:top-2.5 peer-focus:translate-y-0 peer-focus:text-[10px] peer-focus:tracking-[0.14em] peer-focus:uppercase peer-[:not(:placeholder-shown)]:top-2.5 peer-[:not(:placeholder-shown)]:translate-y-0 peer-[:not(:placeholder-shown)]:text-[10px] peer-[:not(:placeholder-shown)]:tracking-[0.14em] peer-[:not(:placeholder-shown)]:uppercase"
-        >
+        <label htmlFor={id} className="sr-only">
           {label}
         </label>
         {trailing ? (

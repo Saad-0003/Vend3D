@@ -159,3 +159,11 @@ A fresh Edge browser reproduced the stacked desktop cards at 1264 × 639. At 640
 The shared account scene uses a taller canvas and a tighter camera fit. Captures cover the three login stages, signup, the hero and bottom-right product labels. Mobile checks use browser emulation.
 
 Lint, typecheck, production build and 553 unit tests passed. The final live motion adjustment passed the seven landing page tests and 27 focused browser checks across Chromium and WebKit.
+
+## Phase 38
+
+The signed-out header opens the login page. Studio’s Add to cart action still opens the dialog and Escape returns to the product. Login and signup fields use native placeholders while retaining accessible names. The cart drawer and cart page share the same empty-box SVG and shop link.
+
+Edge checks at 1264 × 639, 390 × 844, 812 × 375 and 320 × 568 found no horizontal overflow. The landscape cart button fits before scrolling. Screenshots used sample text and emulated mobile viewports. No live account was created. Unit tests covered sign-in callbacks with the mock service.
+
+Lint, typecheck, production build, 553 unit tests and 34 focused Chromium and WebKit checks passed.
