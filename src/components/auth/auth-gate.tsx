@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
 import dynamic from "next/dynamic";
@@ -37,6 +38,8 @@ type Gate = {
 const AuthGateContext = createContext<Gate | null>(null);
 
 export function AuthGateProvider({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const inStudio = pathname === "/studio" || pathname?.startsWith("/products/");
   const hydrate = useAuthStore((s) => s.hydrate);
   const [open, setOpen] = useState(false);
   const pending = useRef<Pending | null>(null);
@@ -124,19 +127,19 @@ export function AuthGateProvider({ children }: { children: ReactNode }) {
             <TabsContent value="signup" className="flex flex-col gap-4">
               <AuthForm mode="signup" inModal onSuccess={handleSuccess} submitLabel="Create account" />
             </TabsContent>
-
-
           </Tabs>
 
-          <p className="text-center text-[12px] text-[var(--muted)]">
-            Demo checkout — no real charge.{" "}
-            <Link
-              href="/login"
-              className="text-[var(--ivory)] underline underline-offset-2 hover:text-[var(--lime)]"
-            >
-              Full page
-            </Link>
-          </p>
+          {!inStudio && (
+            <p className="text-center text-[12px] text-[var(--muted)]">
+              Demo checkout — no real charge.{" "}
+              <Link
+                href="/login"
+                className="text-[var(--ivory)] underline underline-offset-2 hover:text-[var(--lime)]"
+              >
+                Full page
+              </Link>
+            </p>
+          )}
         </DialogContent>
       </Dialog>
     </AuthGateContext.Provider>

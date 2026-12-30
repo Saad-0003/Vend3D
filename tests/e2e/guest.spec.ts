@@ -29,8 +29,10 @@ test("a protected Studio action keeps the shopper in place", async ({ page }) =>
   await page.locator("#studio-purchase").getByRole("button", { name: "Add to cart" }).click();
   const dialog = page.getByRole("dialog", { name: "Sign in to continue" });
   await expect(dialog.getByPlaceholder("Email")).toBeVisible();
+  await expect(dialog).not.toContainText(/Demo checkout|Full page/i);
   await dialog.getByRole("tab", { name: "Create account" }).click();
   await expect(dialog.getByPlaceholder("Full name")).toBeVisible();
+  await expect(dialog).not.toContainText(/Demo checkout|Full page/i);
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(page).toHaveURL(/\/products\/structured-6-panel-cap$/);
