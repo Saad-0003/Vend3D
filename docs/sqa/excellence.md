@@ -39,3 +39,7 @@ Group the scrolling desktop controls above a persistent price and action row. Us
 ## Phase 13
 
 Keep copied artwork within the active editor, expose selection state and support Escape. Label local saves and retry failed design uploads from the library.
+
+## Phase 14
+
+Surface failed cart synchronization on both cart and checkout, support retry, keep quantities and subtotals live and offer owner-scoped removal undo. Block early reorder before catalog hydration. Focus the checkout error after a failed submission.

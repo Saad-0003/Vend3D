@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { ArrowRight, ShoppingBag } from "lucide-react";
 
 import { PageHeader } from "@/components/ui/page-header";
+import { CartSync } from "@/components/cart/cart-sync";
 import { PageShell } from "@/components/ui/page-shell";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -38,6 +39,7 @@ export function CartScreen() {
         intro={hydrated && lines.length > 0 ? `${count} ${count === 1 ? "item" : "items"} ready. Shipping is calculated at checkout.` : undefined}
       />
 
+      <CartSync />
       {!hydrated ? (
         <div role="status" aria-label="Loading cart" className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
           <div className="flex flex-col gap-3">

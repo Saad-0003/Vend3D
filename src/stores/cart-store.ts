@@ -29,6 +29,7 @@ export const CART_QTY_MAX = 10;
 
 type CartState = {
   lines: CartLine[];
+  syncStatus: "idle" | "saving" | "failed";
   drawerOpen: boolean;
   /** Bumped on every add so the navbar badge can replay its pop animation. */
   pulse: number;
@@ -59,6 +60,7 @@ let writing: Promise<void> = Promise.resolve();
 function mirrorCart() {
   const snapshot = useCartStore.getState().lines;
   enqueueCartSync();
+  useCartStore.setState({ syncStatus: "saving" });
   writing = writing.then(async () => {
     if (snapshot === useCartStore.getState().lines) await writeCart(snapshot);
   });
@@ -67,7 +69,7 @@ function mirrorCart() {
 
 export async function settleCart() {
   await writing;
-  return !hasPendingCartSync();
+  return useCartStore.getState().syncStatus === "idle" && !hasPendingCartSync();
 }
 
 async function writeCart(snapshot: CartLine[]): Promise<void> {
@@ -75,14 +77,16 @@ async function writeCart(snapshot: CartLine[]): Promise<void> {
   // recovery calls syncToServer() again once a real request has succeeded.
   if (connectionStatus() !== "online") {
     enqueueCartSync();
+    useCartStore.setState({ syncStatus: "failed" });
     return;
   }
   const rows = await pushCart(snapshot);
   if (useCartStore.getState().lines !== snapshot) return;
-  if (rows) {
-    useCartStore.setState({ lines: rows });
+  if (rows && rows.length === snapshot.length) {
+    useCartStore.setState({ lines: rows, syncStatus: "idle" });
     clearCartSync();
   } else {
+    useCartStore.setState({ syncStatus: "failed" });
     enqueueCartSync();
   }
 }
@@ -91,6 +95,7 @@ export const useCartStore = create<CartState & CartActions>()(
   persist(
     (set, get) => ({
       lines: [],
+      syncStatus: "idle",
       drawerOpen: false,
       pulse: 0,
       hydrated: false,
@@ -146,7 +151,10 @@ export const useCartStore = create<CartState & CartActions>()(
       },
 
       async hydrateFromServer() {
-        if (hasPendingCartSync()) return;
+        if (hasPendingCartSync()) {
+          set({ syncStatus: "failed" });
+          return;
+        }
         const snapshot = get().lines;
         const rows = await pullCart();
         if (rows && get().lines === snapshot && !hasPendingCartSync()) set({ lines: rows, hydrated: true });

@@ -6,6 +6,7 @@ import { OrdersScreen } from "@/components/orders/orders-screen";
 import { buildOrderRecord, type OrderRecord } from "@/lib/checkout/order";
 import { defaultConfiguration } from "@/lib/products/configuration";
 import { getProductConfig } from "@/lib/products/config";
+import { useCatalogStore } from "@/stores/catalog-store";
 import { useCartStore, type CartLine } from "@/stores/cart-store";
 import { useOrdersStore } from "@/stores/orders-store";
 
@@ -205,6 +206,7 @@ describe("OrdersScreen", () => {
     const user = userEvent.setup();
     useOrdersStore.setState({ orders: [newest, older], hydrated: true });
 
+    useCatalogStore.setState({ hydrated: true });
     render(<OrdersScreen />);
 
     await user.click(screen.getAllByRole("button", { name: "Reorder" })[0]!);

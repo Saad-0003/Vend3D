@@ -23,7 +23,7 @@ export function SupabaseAuthBootstrap() {
       useCartStore.persist.setOptions({ name: "vend3d-cart:guest" });
       useOrdersStore.persist.setOptions({ name: "vend3d-orders:guest" });
       useDesignsStore.persist.setOptions({ name: "vend3d-designs:guest" });
-      useCartStore.setState({ lines: [], drawerOpen: false });
+      useCartStore.setState({ lines: [], drawerOpen: false, syncStatus: "idle" });
       useOrdersStore.setState({ orders: [] });
       useDesignsStore.setState({ designs: [] });
       setCartOwner(current);

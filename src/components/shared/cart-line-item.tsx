@@ -1,5 +1,7 @@
 "use client";
 
+import { toast } from "sonner";
+import { useAuthStore } from "@/stores/auth-store";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
@@ -68,7 +70,7 @@ export function CartLineItem({ line, compact = false }: { line: CartLine; compac
             >
               <Minus className="size-4" strokeWidth={1.5} aria-hidden />
             </Button>
-            <span className="lux-mono lux-tabular w-7 text-center text-[13px] text-[var(--ivory)]" aria-live="polite">
+            <span className="lux-mono lux-tabular w-7 text-center text-sm text-[var(--ivory)]" aria-live="polite">
               {line.qty}
             </span>
             <Button
@@ -84,7 +86,7 @@ export function CartLineItem({ line, compact = false }: { line: CartLine; compac
           </div>
 
           <div className="flex items-center">
-            <Button asChild variant="ghost" className="h-11 rounded-full px-3 text-[13px] text-[var(--ivory)] hover:bg-[var(--surface-3)]">
+            <Button asChild variant="ghost" className="h-11 rounded-full px-3 text-sm text-[var(--ivory)] hover:bg-[var(--surface-3)]">
               <Link href={`/products/${line.slug}?line=${line.id}`} onClick={() => setDrawerOpen(false)}>
                 Edit in studio
                 <ArrowUpRight className="size-3.5" strokeWidth={1.5} aria-hidden />
@@ -94,7 +96,16 @@ export function CartLineItem({ line, compact = false }: { line: CartLine; compac
               variant="ghost"
               size="icon"
               aria-label={`Remove ${line.name}`}
-              onClick={() => removeLine(line.id)}
+              onClick={() => {
+                const owner = useAuthStore.getState().user?.id;
+                removeLine(line.id);
+                toast("Removed from cart", {
+                  description: line.name,
+                  action: { label: "Undo", onClick: () => {
+                    if (owner === useAuthStore.getState().user?.id) useCartStore.getState().addLine(line);
+                  } },
+                });
+              }}
               className="size-11 rounded-full text-[var(--muted)] hover:text-[var(--destructive)]"
             >
               <Trash2 className="size-4" strokeWidth={1.5} aria-hidden />

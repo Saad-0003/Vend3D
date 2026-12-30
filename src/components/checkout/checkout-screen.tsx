@@ -15,6 +15,7 @@ import { ChevronRight } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { orderTotals } from "@/lib/checkout/order";
 import { formatCents } from "@/lib/format";
+import { CartSync } from "@/components/cart/cart-sync";
 import { PageShell } from "@/components/ui/page-shell";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DEFAULT_DETAILS, type DetailsValues } from "@/lib/checkout/schemas";
@@ -215,6 +216,7 @@ export function CheckoutScreen() {
         )}
       </header>
 
+      <CartSync />
       {!hydrated ? (
         <CheckoutSkeleton />
       ) : !ready ? (
