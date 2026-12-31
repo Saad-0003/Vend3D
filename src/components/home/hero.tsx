@@ -39,7 +39,7 @@ export function Hero() {
   }, [modelReady, modelFailed]);
 
   return (
-    <section className="relative flex flex-col justify-center pt-6 sm:pt-9 lg:min-h-[min(78svh,780px)] [@media(max-height:620px)]:pt-3">
+    <section className="relative flex min-h-[calc(100dvh-var(--site-header-height))] flex-col justify-center pt-6 sm:pt-9 [@media(max-height:620px)]:pt-3">
       <div className="mx-auto grid w-full max-w-[1280px] items-center gap-3 px-4 pb-6 sm:gap-6 sm:px-6 md:grid-cols-2 md:px-10 lg:gap-12 lg:pb-10">
         <div className="flex flex-col items-start gap-3 sm:gap-5 lg:gap-6">
           <motion.h1
@@ -97,14 +97,14 @@ export function Hero() {
                 if (!event.repeat) cycleColor();
               }
             }}
-            className="focus-visible:outline-signal relative aspect-square w-full max-w-[min(82vw,37svh)] cursor-pointer rounded-2xl focus-visible:outline-2 md:max-w-[min(480px,55svh)] [@media(max-height:620px)_and_(max-width:767px)]:max-w-[32svh]"
+            className="focus-visible:outline-signal relative aspect-square w-full max-w-[min(88vw,41svh)] cursor-pointer rounded-2xl focus-visible:outline-2 md:max-w-[min(550px,62svh)] [@media(max-height:620px)_and_(max-width:767px)]:max-w-[34svh]"
           >
             <Image
-              src={`/images/shirt-${modelReady && !modelFailed ? "signal" : selected.key}.webp`}
+              src={`/images/shirt-${modelReady && !modelFailed ? "signal" : selected.key}.webp?v=2`}
               alt="Heavyweight boxy tee rendered in the 3D studio"
               fill
               priority
-              sizes="(max-width: 1024px) 70vw, 480px"
+              sizes="(max-width: 767px) 88vw, (max-width: 1200px) 46vw, 550px"
               className={`object-contain drop-shadow-[0_40px_50px_rgba(0,0,0,0.5)] transition-opacity duration-300 ${
                 modelReady && !modelFailed ? "opacity-0" : "opacity-100"
               }`}

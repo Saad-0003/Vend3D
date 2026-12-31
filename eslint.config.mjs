@@ -15,6 +15,8 @@ const eslintConfig = [
     ignores: [
       "node_modules/**",
       ".next/**",
+      // Local screenshot scripts and preview copies can contain their own .next output.
+      ".tmp-*",
       "out/**",
       "build/**",
       "coverage/**",

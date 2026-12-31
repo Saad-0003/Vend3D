@@ -18,6 +18,9 @@ for (const [width, height] of [[320, 568], [812, 375], [768, 1024], [1440, 900]]
     const purchase = page.locator("#studio-purchase");
     const add = purchase.getByRole("button", { name: "Add to cart" });
 
+    await expect(purchase).not.toBeInViewport();
+    await page.getByRole("link", { name: "Save & order" }).click();
+    await expect(purchase.getByRole("link", { name: "View cart" })).toHaveAttribute("href", "/cart");
     await expect(add).toBeInViewport({ ratio: 0.99 });
     await expect(purchase.getByRole("button", { name: "Save design" })).toBeInViewport({ ratio: 0.99 });
     const increase = purchase.getByRole("button", { name: "Increase quantity" });
@@ -25,6 +28,11 @@ for (const [width, height] of [[320, 568], [812, 375], [768, 1024], [1440, 900]]
     await page.keyboard.press("Enter");
     await expect(purchase).toContainText("$72.00");
     await expect(increase).toBeFocused();
+    await purchase.getByRole("button", { name: "Save design" }).click();
+    await expect(page.getByLabel("Design name")).toBeInViewport();
+    await page.keyboard.press("Escape");
+    await purchase.getByRole("link", { name: "Back to editing" }).click();
+    await expect(purchase).not.toBeInViewport();
     const color = page.getByRole("group", { name: "Editing tools" }).getByRole("button", { name: "Color" });
     if (await color.getAttribute("aria-expanded") !== "true") await color.click();
     await expect(page.getByRole("button", { name: "Done", exact: true })).toBeInViewport();
@@ -56,7 +64,8 @@ export const workspaceSizes = [
 ] as const;
 
 test("measure the studio viewport and purchase reach across rotations", async ({ page }, testInfo) => {
-  test.slow();
+  // Software WebGL redraws the full canvas at all 15 sizes, including 2560 × 1440.
+  test.setTimeout(360_000);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto("/products/structured-6-panel-cap");
@@ -85,6 +94,15 @@ test("measure the studio viewport and purchase reach across rotations", async ({
     measurements.push({ width, height, bounds, viewport, purchase: await add.boundingBox() });
     expect(bounds!.height / height).toBeGreaterThanOrEqual(0.60);
     expect(bounds!.width / width).toBeGreaterThanOrEqual(0.62);
+    await expect(add).not.toBeInViewport();
+    await expect(page.getByRole("link", { name: "Save & order" })).toBeInViewport({ ratio: 0.99 });
+    if (width === 1280) {
+      // Scrolling over the live model must reach the purchase section.
+      await page.mouse.move(bounds!.x + bounds!.width / 2, bounds!.y + bounds!.height / 2);
+      await page.mouse.wheel(0, height);
+    } else {
+      await page.evaluate(() => window.scrollBy(0, window.innerHeight));
+    }
     await expect(add).toBeInViewport({ ratio: 0.99 });
   }
   await testInfo.attach("studio-layout", {

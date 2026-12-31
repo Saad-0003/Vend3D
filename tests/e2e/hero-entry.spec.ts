@@ -1,5 +1,29 @@
 import { expect, test } from "@playwright/test";
 
+test("the hero keeps the collection below the first viewport", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  for (const [width, height] of [[375, 667], [768, 1024], [1264, 639], [1440, 900], [1920, 1200]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect.poll(() => page.locator("#shop").evaluate(el => el.getBoundingClientRect().top))
+      .toBeGreaterThanOrEqual(height - 1);
+    await expect(page.getByRole("button", { name: "Change shirt color" })).toBeInViewport({ ratio: 0.99 });
+  }
+});
+
+test("the four shop cards load their matching product renders", async ({ page }) => {
+  await page.goto("/shop");
+  for (const slug of ["heavyweight-boxy-tee", "luna-glazed-mug", "structured-6-panel-cap", "insulated-steel-bottle"]) {
+    const image = page.locator(`a[href="/products/${slug}"] .product-photo img`);
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(async () => decodeURIComponent(await image.getAttribute("src") ?? ""))
+      .toContain(`/products/${slug}.png?v=2`);
+    await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  }
+});
+
 test("a guest can carry a hero color into the studio and change it", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.name));

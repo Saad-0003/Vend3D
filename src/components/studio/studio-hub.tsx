@@ -19,7 +19,7 @@ import { PageShell } from "@/components/ui/page-shell";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatCents } from "@/lib/format";
-import type { Product } from "@/lib/catalog";
+import { productPreviewSrc, type Product } from "@/lib/catalog";
 import { useAuthStore } from "@/stores/auth-store";
 import { useLiveCatalog } from "@/stores/catalog-store";
 
@@ -117,7 +117,7 @@ function ResumeRow({ draft }: { draft: Draft }) {
       className="flex flex-wrap items-center gap-3 rounded-[var(--card-radius)] bg-[var(--surface-1)] p-3 sm:gap-5 sm:p-4"
     >
       <div className="relative aspect-square w-14 shrink-0 overflow-hidden rounded-[var(--inner-radius)] bg-[var(--surface-2)]">
-        <Image src={draft.image} alt="" fill sizes="80px" className="object-cover" />
+        <Image src={productPreviewSrc(draft.image)} alt="" fill sizes="80px" className="object-cover" />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="lux-eyebrow text-[var(--lime)]" id="resume-heading">
@@ -151,7 +151,7 @@ function BlankCard({ product }: { product: Product }) {
         aria-label={`Start designing ${product.name}`}
         className="relative size-[clamp(4rem,19vw,6rem)] overflow-hidden rounded-xl bg-[var(--surface-2)]"
       >
-        <Image src={product.image} alt="" fill sizes="96px" className="object-cover" />
+        <Image src={productPreviewSrc(product.image)} alt="" fill sizes="96px" className="object-cover" />
       </Link>
       <div className="min-w-0">
         <div className="flex flex-wrap items-baseline gap-x-3">

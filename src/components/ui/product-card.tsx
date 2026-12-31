@@ -6,6 +6,7 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { productPreviewSrc } from "@/lib/catalog";
 import { canWarmModels } from "@/lib/studio/model-preload";
 import { getProductConfig } from "@/lib/products/config";
 
@@ -93,7 +94,7 @@ export function ProductCard({
       >
         <div className="product-photo relative overflow-hidden rounded-[var(--card-radius)] bg-[var(--surface-2)]">
           <Image
-            src={media}
+            src={productPreviewSrc(media)}
             alt={media === product.image ? product.name : `${product.name} in ${swatch?.name}`}
             fill
             sizes="(max-width: 719px) 50vw, (max-width: 1280px) 25vw, 285px"

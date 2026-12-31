@@ -6,6 +6,7 @@ import { useThree } from "@react-three/fiber";
 import { ContactShadows, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 import { StudioLighting } from "@/components/three/studio-lighting";
+import { productPreviewSrc } from "@/lib/catalog";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 
 import type { CameraPresetKey, ProductConfig } from "@/lib/products/config";
@@ -126,7 +127,7 @@ export default function ProductCanvas({
     return (
       <div className="flex h-full flex-col items-center justify-center gap-2 px-3 pb-3 pt-14 text-center">
         {image && <div className="relative min-h-0 w-full flex-1">
-          <Image src={image} alt={product.name} fill unoptimized className="object-contain" />
+          <Image src={productPreviewSrc(image)} alt={product.name} fill unoptimized className="object-contain" />
         </div>}
         <p className="max-w-md shrink-0 text-[13px] leading-snug text-white sm:text-sm">
           3D preview needs WebGL. Edits won’t appear in this static view.

@@ -145,7 +145,13 @@ export function StudioStage({
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,#96979f,#53545e_56%,#25262b_85%)]"
       />
 
-      <div className="relative min-h-0 flex-1">
+      <div
+        className="relative min-h-0 flex-1"
+        onWheelCapture={(event) => {
+          // Let the page scroll to the order controls before OrbitControls consumes the wheel.
+          if (!fullscreen && !event.altKey) event.stopPropagation();
+        }}
+      >
         <Suspense fallback={<Skeleton className="size-full rounded-none" />}>
           {source !== null ? (
             <ProductCanvas
@@ -280,7 +286,7 @@ export function StudioStage({
               ) : null}
             </div>
             <p className="studio-hint text-xs text-white">
-              Drag to rotate · <span className="pointer-coarse:hidden">Scroll</span>
+              Drag to rotate · <span className="pointer-coarse:hidden">{fullscreen ? "Scroll" : "Alt + scroll"}</span>
               <span className="hidden pointer-coarse:inline">Pinch</span> to zoom
             </p>
             {product.model.credit ? (

@@ -1,5 +1,7 @@
 # Vend3D product models
 
+The four PNGs in `public/products` were rendered from the active GLBs in Blender Cycles. The hero uses transparent renders of the relaxed tee in Signal, Ivory and Onyx while loading and when WebGL is unavailable.
+
 The [relaxed tee](../src/assets/3D/RelaxedTee.blend) is the default shirt for Studio and the hero. The [original Blender scene](../src/assets/3D/Vend3D.blend) holds the other three products and the earlier, wider shirt. Its export, `shirt-boxy.glb`, is kept for comparison and is never loaded by the app. Keep the four active files under public/models in sync for seeded product URLs.
 
 | Export | Editable mesh names | Other details |

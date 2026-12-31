@@ -32,8 +32,7 @@ export type Product = {
  * Phase 1 placeholder data (D-019): static assets, no DB, no money computed.
  * Phase 4 swaps the body of `listProducts` for a paginated Prisma query and
  * every consumer keeps working because prices stay cents here.
- * NOTE: the cap asset is a neutral embroidered-patch placeholder — no
- * third-party trademark ships.
+ * Product PNGs are studio renders of the matching Blender models.
  */
 export const products: Product[] = [
   {
@@ -97,6 +96,11 @@ export const products: Product[] = [
     ],
   },
 ];
+
+/** Refresh cached renders without changing saved catalog paths or custom uploads. */
+export function productPreviewSrc(src: string) {
+  return products.some((product) => product.image === src) ? `${src}?v=2` : src;
+}
 
 /** Every distinct colourway across the catalog, de-duplicated by name. */
 export const allColorways: Colorway[] = [

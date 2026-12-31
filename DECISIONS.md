@@ -2121,3 +2121,11 @@ The owner requested a narrower second cut with visible follow-through during rot
 This supersedes the single spring and persistent decal pause in D-149. Separate damped springs control torso twist, trailing hem, sleeve swing and fold movement. Blender morph normals preserve lighting as the cloth flexes. Quantizing the export keeps the four deformations under the upload budget without adding a decoder or a runtime cloth solver.
 
 Project ink from the garment's rest pose in the shirt material. A separate rigid decal would slide during motion. Pause automatic motion in the Artwork panel, keep manual camera controls available, and respect reduced motion throughout.
+
+### D-151 · Full-height hero and Studio
+
+Size the hero to the viewport minus the shared header. Keep the content free to grow on short screens and at increased text sizes. Render the shop PNGs and hero posters from the same Blender models as Studio.
+
+The Phase 39 brief supersedes the purchase bar in D-143. Put quantity, total, saving and cart actions after the editor. A header link reaches them without closing the current tool or adding another group to the narrow tool rail. Let scrolling over the model reach the order section. Alt + scroll, pinch and the zoom buttons adjust the camera. Fullscreen keeps ordinary wheel zoom.
+
+Match ESLint to the existing Git exclusion for root `.tmp-*` artifacts. Local preview copies contain generated Next.js bundles and duplicate source trees that do not ship with the application.

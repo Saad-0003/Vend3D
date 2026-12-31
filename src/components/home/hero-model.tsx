@@ -102,7 +102,7 @@ export function HeroModel({
           }}
         />
         <ContactShadows
-          position={[0, -0.52, 0]}
+          position={[0, -0.58, 0]}
           opacity={0.45}
           scale={2.6}
           blur={2.4}
@@ -157,7 +157,7 @@ function ShirtRig({ color, onLoaded }: { color: string; onLoaded: () => void }) 
     const longest = Math.max(size.x, size.y, size.z) || 1;
 
     // Fit the raw asset to the hero viewport, then centre it for orbiting.
-    model.scale.setScalar(1.1 / longest);
+    model.scale.setScalar(1.18 / longest);
     const centred = new THREE.Box3().setFromObject(model, true).getCenter(new THREE.Vector3());
     model.position.sub(centred);
   }, [model]);

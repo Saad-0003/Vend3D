@@ -167,3 +167,11 @@ The signed-out header opens the login page. Studio’s Add to cart action still 
 Edge checks at 1264 × 639, 390 × 844, 812 × 375 and 320 × 568 found no horizontal overflow. The landscape cart button fits before scrolling. Screenshots used sample text and emulated mobile viewports. No live account was created. Unit tests covered sign-in callbacks with the mock service.
 
 Lint, typecheck, production build, 553 unit tests and 34 focused Chromium and WebKit checks passed.
+
+## Phase 39
+
+The hero fills the viewport below the site header. In Chromium the shop started at 568, 667, 844, 1024, 639 and 1080 CSS pixels for windows of those heights. The live shirt and the three static color previews use the relaxed tee. The shop uses four matching Blender renders with versioned image URLs so existing catalog records can keep their paths.
+
+The Studio workspace fills the screen. Scroll or follow Save & order to reach quantity, total, saving and cart controls. Back to editing returns focus inside the workspace. Wheel zoom uses Alt outside fullscreen. The 320 px header shortens the visible link to Order.
+
+Lint, typecheck, 560 unit tests and the production build passed. All 18 focused Chromium and WebKit checks passed against the local production build, including 15 viewport sizes, keyboard focus, quantity changes, the save form and the guest cart prompt. The viewport test used a six-minute limit for software WebGL rendering. Mobile sizes were emulated. No live orders were placed.

@@ -67,7 +67,6 @@ export function StageWithSidebarSkeleton({ className }: { className?: string }) 
           <Skeleton className="flex-1" />
           <Skeleton className="hidden w-[clamp(19rem,28vw,23rem)] lg:[@media(min-height:580px)]:block" />
         </div>
-        <Skeleton className="h-14 lg:h-16" />
       </div>
       <Skeleton className="h-32 w-full rounded-[var(--card-radius)]" />
       <Skeleton className="h-40 w-full rounded-[var(--card-radius)]" />

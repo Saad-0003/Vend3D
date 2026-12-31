@@ -33,16 +33,12 @@ export function Workspace({
   header,
   children,
   tools,
-  footer,
   defaultTool,
-  showFooter,
 }: {
   header: ReactNode;
   children: ReactNode;
   tools: WorkspaceTool[];
-  footer?: ReactNode;
   defaultTool?: string;
-  showFooter?: boolean;
 }) {
   const panel = useId();
   const [expanded, setExpanded] = useState(false);
@@ -74,7 +70,6 @@ export function Workspace({
     <div
       className={styles.shell}
       data-workspace
-      data-open={!!active && !showFooter}
       onKeyDown={(event) => {
         if (
           event.key === "Escape" &&
@@ -90,7 +85,7 @@ export function Workspace({
     >
       <div className={styles.header}>{header}</div>
       <div className={styles.stage}>
-        <ActiveTool.Provider value={showFooter ? undefined : active?.id}>{children}</ActiveTool.Provider>
+        <ActiveTool.Provider value={active?.id}>{children}</ActiveTool.Provider>
       </div>
       <div className={styles.tools} role="group" aria-label="Editing tools">
         {tools.map(({ id, icon: Icon, label }) => (
@@ -142,7 +137,6 @@ export function Workspace({
           </div>
         ))}
       </aside>
-      {footer && <div className={styles.footer}>{footer}</div>}
     </div>
   );
 }

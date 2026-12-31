@@ -6,14 +6,14 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useReducedMotion } from "framer-motion";
 import { Workspace } from "@/components/ui/workspace";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
-import { ArrowLeft, Menu } from "lucide-react";
+import { ArrowDown, ArrowLeft, Menu } from "lucide-react";
 import { toast } from "sonner";
 
 import { useAuthAction } from "@/components/auth/auth-gate";
 import type { CanvasHandle } from "@/components/studio/three/product-canvas";
 import { useModelSource } from "@/components/studio/three/use-model-source";
 import { DetailsPanel } from "@/components/studio/studio-customization";
-import { StudioFooter } from "@/components/studio/studio-footer";
+import { StudioPurchase } from "@/components/studio/studio-purchase";
 import { studioTools } from "@/components/studio/studio-sidebar";
 import { StudioStage } from "@/components/studio/studio-stage";
 import { UnsavedChangesDialog } from "@/components/studio/unsaved-changes-dialog";
@@ -280,8 +280,7 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
   function handleSaveThenLeave() {
     leaveAfterSave.current = pendingHref;
     setPendingHref(null);
-    // The dialog locks body scroll until it unmounts, so move to the purchase
-    // bar on the next frame or the save form would open off-screen.
+    // Wait for the dialog scroll lock to release before showing the form.
     requestAnimationFrame(() => {
       document.getElementById("studio-purchase")?.scrollIntoView({ block: "center" });
       setSaveOpen(true);
@@ -315,15 +314,24 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
 
   return (
     <div className="lux">
-      <Workspace tools={tools} defaultTool={tools[0]?.id} showFooter={saveOpen}
+      <Workspace tools={tools} defaultTool={tools[0]?.id}
         header={
-          <nav aria-label="Studio navigation" className="flex h-12 items-center gap-2 px-2 lg:h-14 lg:px-5">
+          <nav id="studio-editor" tabIndex={-1} aria-label="Studio navigation" className="flex h-12 items-center gap-2 px-2 lg:h-14 lg:px-5">
             <Link href="/shop" aria-label="Back to shop" className="grid size-11 shrink-0 place-items-center">
               <ArrowLeft size={19} aria-hidden />
             </Link>
             <Link href="/" className="hidden text-base font-semibold tracking-tight sm:block">Vend3D</Link>
             <span className="lux-mono mx-3 hidden text-xs uppercase tracking-widest text-[var(--lime)] sm:block">Studio</span>
-            <h1 className="flex-1 truncate text-center font-sans text-sm font-medium sm:text-left sm:text-base" title={product.name}>{product.name}</h1>
+            <h1 className="min-w-0 flex-1 truncate text-center font-sans text-sm font-medium text-nowrap! sm:text-left sm:text-base" title={product.name}>{product.name}</h1>
+            <a
+              href="#studio-purchase"
+              aria-label="Save & order"
+              className="inline-flex min-h-11 shrink-0 items-center gap-1 px-1 text-sm font-medium text-[var(--lime)] hover:underline"
+            >
+              <span className="hidden min-[380px]:inline">Save &amp; order</span>
+              <span className="min-[380px]:hidden">Order</span>
+              <ArrowDown size={16} aria-hidden />
+            </a>
             <Popover open={menuOpen} onOpenChange={setMenuOpen}>
               <PopoverTrigger aria-label="Studio menu" className="grid size-11 shrink-0 place-items-center"><Menu size={20} /></PopoverTrigger>
               <PopoverContent align="end" aria-label="Studio menu" className="lux flex max-h-[var(--radix-popover-content-available-height)] w-52 flex-col overflow-auto bg-[var(--surface-2)] text-[var(--ivory)]">
@@ -333,20 +341,7 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
             </Popover>
           </nav>
         }
-        footer={
-          <StudioFooter
-            editing={!!editingId}
-            name={product.name}
-            description={product.description}
-            quantity={quantity}
-            totalCents={totalCents}
-            onQuantity={setQuantity}
-            onAddToCart={() => run(handleAddToCart)}
-            onSaveDesign={(name) => run(() => handleSaveDesign(name))}
-            saveOpen={saveOpen}
-            onSaveOpenChange={handleSaveOpenChange}
-          />
-        }>
+      >
         <StudioStage
           image={catalog.find((item) => item.id === product.slug)?.image}
           product={product}
@@ -367,6 +362,17 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
 
       </Workspace>
       <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 py-6 lg:px-12">
+      <StudioPurchase
+        editing={!!editingId}
+        name={product.name}
+        quantity={quantity}
+        totalCents={totalCents}
+        onQuantity={setQuantity}
+        onAddToCart={() => run(handleAddToCart)}
+        onSaveDesign={(name) => run(() => handleSaveDesign(name))}
+        saveOpen={saveOpen}
+        onSaveOpenChange={handleSaveOpenChange}
+      />
       <DetailsPanel product={product} reduced={reduced} />
 
       <UnsavedChangesDialog
