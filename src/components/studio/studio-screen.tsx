@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useReducedMotion } from "framer-motion";
 import { Workspace } from "@/components/ui/workspace";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
-import { ArrowDown, ArrowLeft, Menu } from "lucide-react";
+import { ArrowLeft, Menu, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 
 import { useAuthAction } from "@/components/auth/auth-gate";
@@ -227,7 +227,7 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
       slug: product.slug,
       name: product.name,
       configuration: customization.configuration,
-      thumbnail: handle.current?.capture() ?? "",
+      thumbnail: handle.current?.capture("thumbnail") ?? "",
       qty: customization.quantity,
       unitCents: product.priceCents,
     };
@@ -257,7 +257,7 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
       slug: product.slug,
       productName: product.name,
       configuration,
-      thumbnail: handle.current?.capture() ?? "",
+      thumbnail: handle.current?.capture("thumbnail") ?? "",
     });
     setBaseline(configuration);
     toast("Saved locally · syncing to your account", {
@@ -316,24 +316,24 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
     <div className="lux">
       <Workspace tools={tools} defaultTool={tools[0]?.id}
         header={
-          <nav id="studio-editor" tabIndex={-1} aria-label="Studio navigation" className="flex h-12 items-center gap-2 px-2 lg:h-14 lg:px-5">
-            <Link href="/shop" aria-label="Back to shop" className="grid size-11 shrink-0 place-items-center">
+          <nav id="studio-editor" tabIndex={-1} aria-label="Studio navigation" className="flex h-12 items-center gap-1 px-1 sm:gap-3 sm:px-3 lg:h-14 lg:px-5">
+            <Link href="/shop" aria-label="Back to shop" className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-[var(--surface-2)]">
               <ArrowLeft size={19} aria-hidden />
             </Link>
-            <Link href="/" className="hidden text-base font-semibold tracking-tight sm:block">Vend3D</Link>
-            <span className="lux-mono mx-3 hidden text-xs uppercase tracking-widest text-[var(--lime)] sm:block">Studio</span>
-            <h1 className="min-w-0 flex-1 truncate text-center font-sans text-sm font-medium text-nowrap! sm:text-left sm:text-base" title={product.name}>{product.name}</h1>
+            <h1 className="lux-display min-w-0 flex-1 truncate text-[clamp(1.125rem,5.7vw,1.625rem)] leading-tight text-nowrap!" title={product.name}>
+              {product.name}
+            </h1>
             <a
               href="#studio-purchase"
               aria-label="Save & order"
-              className="inline-flex min-h-11 shrink-0 items-center gap-1 px-1 text-sm font-medium text-[var(--lime)] hover:underline"
+              title="Save & order"
+              className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full px-2 text-sm font-medium text-[var(--lime)] hover:bg-[var(--surface-2)] sm:px-4"
             >
-              <span className="hidden min-[380px]:inline">Save &amp; order</span>
-              <span className="min-[380px]:hidden">Order</span>
-              <ArrowDown size={16} aria-hidden />
+              <ShoppingBag size={18} aria-hidden />
+              <span className="hidden min-[460px]:inline">Save &amp; order</span>
             </a>
             <Popover open={menuOpen} onOpenChange={setMenuOpen}>
-              <PopoverTrigger aria-label="Studio menu" className="grid size-11 shrink-0 place-items-center"><Menu size={20} /></PopoverTrigger>
+              <PopoverTrigger aria-label="Studio menu" className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-[var(--surface-2)]"><Menu size={20} aria-hidden /></PopoverTrigger>
               <PopoverContent align="end" aria-label="Studio menu" className="lux flex max-h-[var(--radix-popover-content-available-height)] w-52 flex-col overflow-auto bg-[var(--surface-2)] text-[var(--ivory)]">
                 {([["Home", "/"], ["Product details", "#section-details"], ["All products", "/shop"], ["My designs", "/designs"], ["Cart", "/cart"]] as const).map(([label, href]) =>
                   <Link key={href} href={href} onClick={() => setMenuOpen(false)} className="flex min-h-11 items-center hover:text-[var(--lime)]">{label}</Link>)}

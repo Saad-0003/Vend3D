@@ -175,3 +175,9 @@ The hero fills the viewport below the site header. In Chromium the shop started 
 The Studio workspace fills the screen. Scroll or follow Save & order to reach quantity, total, saving and cart controls. Back to editing returns focus inside the workspace. Wheel zoom uses Alt outside fullscreen. The 320 px header shortens the visible link to Order.
 
 Lint, typecheck, 560 unit tests and the production build passed. All 18 focused Chromium and WebKit checks passed against the local production build, including 15 viewport sizes, keyboard focus, quantity changes, the save form and the guest cart prompt. The viewport test used a six-minute limit for software WebGL rendering. Mobile sizes were emulated. No live orders were placed.
+
+## Phase 40
+
+Component tests covered entry to demo payment while cart sync is pending or failed, retrying saved addresses without losing typed values, and refusing an unconfirmed or repriced cart. Cart synchronization tests covered a legacy PNG over 1 MiB and an unavailable thumbnail upload. Checkout tests used simulated server responses. No live account or order was used.
+
+The Studio header retains the back arrow and one product title. The footer measured 212 px collapsed at 320 and 390 px wide, 238 px at 640 and 768 px, and 254 px at 1366 px with touch emulation. Lint, typecheck, production build, 564 unit tests and 14 focused Chromium and WebKit checks passed.

@@ -54,7 +54,7 @@ export type CanvasHandle = {
   reset: () => void;
   zoom: (direction: 1 | -1) => void;
   preset: (key: CameraPresetKey) => void;
-  capture: () => string | null;
+  capture: (size?: "thumbnail" | "full") => string | null;
 };
 
 /**
@@ -292,7 +292,19 @@ function CameraRig({
         glide(c.target.clone().add(offset.normalize().multiplyScalar(dist)), 300);
       },
       // `preserveDrawingBuffer` is on, so the last frame is still readable here.
-      capture: () => gl.domElement.toDataURL("image/png"),
+      capture: (size = "full") => {
+        const canvas = gl.domElement;
+        if (size === "full") return canvas.toDataURL("image/png");
+        // Keep the cart and design mirrors small even on high-DPI displays.
+        const preview = document.createElement("canvas");
+        const scale = Math.min(1, 384 / Math.max(canvas.width, canvas.height));
+        preview.width = Math.max(1, Math.round(canvas.width * scale));
+        preview.height = Math.max(1, Math.round(canvas.height * scale));
+        const ctx = preview.getContext("2d");
+        if (!ctx) return null;
+        ctx.drawImage(canvas, 0, 0, preview.width, preview.height);
+        return preview.toDataURL("image/webp", 0.86);
+      },
     };
     return () => {
       cancelMotion();

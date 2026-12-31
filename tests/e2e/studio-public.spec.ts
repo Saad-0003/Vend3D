@@ -15,6 +15,12 @@ for (const [width, height] of [[320, 568], [812, 375], [768, 1024], [1440, 900]]
     await page.goto("/products/structured-6-panel-cap");
     await expect(page.getByText(/3D preview needs WebGL/)).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
+    const header = page.getByRole("navigation", { name: "Studio navigation" });
+    const title = header.getByRole("heading", { level: 1 });
+    await expect(title).toHaveText("Structured 6-Panel Cap");
+    await expect(header).not.toContainText(/Vend3D|Studio/);
+    await expect(header.getByRole("link", { name: "Back to shop" })).toHaveAttribute("href", "/shop");
+    expect(await title.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
     const purchase = page.locator("#studio-purchase");
     const add = purchase.getByRole("button", { name: "Add to cart" });
 

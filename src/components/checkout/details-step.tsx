@@ -49,6 +49,7 @@ export function DetailsStep({
     defaultValues,
   });
   const [addressFailed, setAddressFailed] = useState(false);
+  const [addressAttempt, setAddressAttempt] = useState(0);
   const [saved, setSaved] = useState<Address[]>([]);
   const userId = useAuthStore((s) => s.user?.id);
   useEffect(() => {
@@ -60,7 +61,7 @@ export function DetailsStep({
       .then(({ entries }) => { if (active) setSaved(entries); })
       .catch(() => { if (active) setAddressFailed(true); });
     return () => { active = false; };
-  }, [userId]);
+  }, [userId, addressAttempt]);
   const shippingMethodId = form.watch("shippingMethodId");
 
   return (
@@ -85,9 +86,18 @@ export function DetailsStep({
             </>
           }
         >
-          {addressFailed && <p role="status" className="text-sm text-[var(--muted)]">
-            Saved addresses couldn’t load. Enter delivery details below to continue.
-          </p>}
+          {addressFailed && (
+            <div role="status" className="flex flex-wrap items-center gap-x-3 text-sm text-[var(--muted)]">
+              Enter your delivery details below or try loading saved addresses again.
+              <button
+                type="button"
+                onClick={() => setAddressAttempt((attempt) => attempt + 1)}
+                className="min-h-11 text-[var(--ivory)] underline underline-offset-4 hover:text-[var(--lime)]"
+              >
+                Retry addresses
+              </button>
+            </div>
+          )}
           {saved.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {saved.map(({ id, label, ...address }, index) => (

@@ -112,7 +112,8 @@ export async function syncCartServer(input: unknown): Promise<CartLine[] | null>
         .update(configurationKey(line.configuration))
         .digest("hex")
         .slice(0, 24)}`;
-      return (await uploadThumbnail(userId, key, line.thumbnail)) ?? "";
+      // An unavailable preview bucket must not block a valid cart write.
+      return (await uploadThumbnail(userId, key, line.thumbnail).catch(() => null)) ?? "";
     }),
   );
 

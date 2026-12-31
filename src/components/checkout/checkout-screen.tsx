@@ -13,7 +13,7 @@ import { ReviewStep } from "@/components/checkout/review-step";
 import type { StepError } from "@/components/checkout/step-error";
 import { ChevronRight } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { orderTotals } from "@/lib/checkout/order";
+import { matchesReview, orderTotals } from "@/lib/checkout/order";
 import { formatCents } from "@/lib/format";
 import { CartSync } from "@/components/cart/cart-sync";
 import { PageShell } from "@/components/ui/page-shell";
@@ -43,7 +43,6 @@ export function CheckoutScreen() {
   const reduced = useReducedMotion();
 
   const lines = useCartStore((s) => s.lines);
-  const sync = useCartStore((s) => s.syncStatus);
   const [reviewed, setReviewed] = useState<typeof lines | null>(null);
   const hydrated = useCartStore((s) => s.hydrated);
   const hydrate = useCartStore((s) => s.hydrate);
@@ -109,10 +108,13 @@ export function CheckoutScreen() {
   }, [step, reduced]);
 
   function handleDetailsNext(values: DetailsValues) {
-    if (sync !== "idle") {
-      fail("Finish syncing your cart before continuing to payment.");
+    if (useOfflineStore.getState().status !== "online") {
+      fail("Reconnect to continue to payment.");
       return;
     }
+    // The demo card form is local. Retry the cart in parallel, never the order.
+    const cart = useCartStore.getState();
+    if (cart.syncStatus === "failed") void cart.syncToServer();
     setDetails(values);
     goTo(1);
   }
@@ -131,7 +133,7 @@ export function CheckoutScreen() {
   async function handlePlaceOrder() {
     if (submitting.current || placedRef.current || !card) return;
 
-    if (reviewed !== lines) {
+    if (!matchesReview(reviewed, lines)) {
       fail("Your cart changed. Review the updated items and total, then place the order again.");
       setReviewed(lines);
       return;
@@ -154,12 +156,16 @@ export function CheckoutScreen() {
     setPlacing(true);
     setError(null);
     try {
+      const cart = useCartStore.getState();
+      if (cart.syncStatus === "failed") await cart.syncToServer();
       if (!(await settleCart())) {
-        fail("Your cart has not synced. Reconnect and update your cart before retrying.");
+        fail("We couldn’t confirm your cart. Check your connection and retry sync before placing the order.");
         return;
       }
+      if (useAuthStore.getState().user?.id !== owner) return;
       const snapshot = useCartStore.getState().lines;
-      if (snapshot !== lines) {
+      if (!matchesReview(reviewed, snapshot)) {
+        setReviewed(snapshot);
         fail("Your cart changed. Check the items and total before placing your order.");
         return;
       }
@@ -228,9 +234,9 @@ export function CheckoutScreen() {
           </Dialog>
         )}
       </header>
-      {step === 2 && reviewed !== lines && <p role="alert">Cart updated. Review the new total before confirming.</p>}
+      {step === 2 && !matchesReview(reviewed, lines) && <p role="alert">Cart updated. Review the new total before confirming.</p>}
 
-      <CartSync />
+      <CartSync checkout />
       {!hydrated ? (
         <CheckoutSkeleton />
       ) : !ready ? (

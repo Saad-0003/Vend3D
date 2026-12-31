@@ -1,7 +1,20 @@
 import type { CardBrand } from "@/lib/payment/card";
 import { shippingPriceCents, type ShippingMethodId } from "@/lib/checkout/shipping";
 import { configurationSchema, type Configuration } from "@/lib/products/configuration";
+import { configurationKey } from "@/lib/products/customization";
 import type { CartLine } from "@/stores/cart-store";
+
+/** A server acknowledgement may replace preview data without changing the purchase. */
+export function matchesReview(reviewed: CartLine[] | null, current: CartLine[]) {
+  if (reviewed === current) return true;
+  if (!reviewed || reviewed.length !== current.length) return false;
+  return reviewed.every((line, index) => {
+    const next = current[index];
+    return next && line.id === next.id && line.slug === next.slug && line.name === next.name &&
+      line.qty === next.qty && line.unitCents === next.unitCents &&
+      configurationKey(line.configuration) === configurationKey(next.configuration);
+  });
+}
 
 /**
  * Order records (plan.md Phase 9 / ARCHITECTURE.md §5). Everything an order

@@ -145,6 +145,15 @@ it("uses a blank preview when the image is missing or the upload fails", async (
   mocks.uploadThumbnail.mockResolvedValueOnce(null);
   expect(await pushCart([line])).toMatchObject([{ thumbnail: "" }]);
   expect(mocks.uploadThumbnail).toHaveBeenCalledTimes(1);
+  mocks.uploadThumbnail.mockRejectedValueOnce(new Error("Storage unavailable"));
+  expect(await pushCart([line])).toMatchObject([{ thumbnail: "", qty: line.qty }]);
+});
+
+it("syncs old carts with oversized stage PNGs without dropping any design data", async () => {
+  const legacy = { ...line, thumbnail: "data:image/png;base64," + "A".repeat(1_100_000) };
+  expect(await pushCart([legacy])).toMatchObject([{ thumbnail: "", configuration, qty: line.qty }]);
+  expect(mocks.uploadThumbnail).not.toHaveBeenCalled();
+  expect(legacy.thumbnail.length).toBeGreaterThan(1_000_000);
 });
 
 it("uses server prices and IDs on cart push, then reads only supported versions", async () => {

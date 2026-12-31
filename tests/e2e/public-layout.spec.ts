@@ -1,5 +1,30 @@
 import { expect, test } from "@playwright/test";
 
+test("the footer stays compact and keyboard accessible on phones and tablets", async ({ page }) => {
+  await page.goto("/contact");
+  const footer = page.getByRole("contentinfo");
+  await page.evaluate(() => document.fonts.ready);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  const desktop = await footer.evaluate(el => el.offsetHeight);
+  for (const width of [320, 390, 640, 768, 1023]) {
+    await page.setViewportSize({ width, height: 844 });
+    expect(await footer.evaluate(el => el.offsetHeight)).toBeLessThanOrEqual(desktop + 8);
+    expect(await footer.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    if (width < 640) {
+      for (const label of ["Platform", "Support", "Policies"]) {
+        const group = footer.getByRole("navigation", { name: label });
+        const trigger = group.locator("summary");
+        await trigger.press("Enter");
+        await expect(group.getByRole("link")).toHaveCount(4);
+        await trigger.press("Enter");
+        await expect(group.getByRole("link")).toHaveCount(0);
+      }
+    } else {
+      await expect(footer.getByRole("link")).toHaveCount(13);
+    }
+  }
+});
+
 for (const [width, height] of [
   [320, 568],
   [390, 844],

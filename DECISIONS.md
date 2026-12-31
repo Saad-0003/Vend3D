@@ -2129,3 +2129,11 @@ Size the hero to the viewport minus the shared header. Keep the content free to 
 The Phase 39 brief supersedes the purchase bar in D-143. Put quantity, total, saving and cart actions after the editor. A header link reaches them without closing the current tool or adding another group to the narrow tool rail. Let scrolling over the model reach the order section. Alt + scroll, pinch and the zoom buttons adjust the camera. Fullscreen keeps ordinary wheel zoom.
 
 Match ESLint to the existing Git exclusion for root `.tmp-*` artifacts. Local preview copies contain generated Next.js bundles and duplicate source trees that do not ship with the application.
+
+### D-152 · Cart recovery and compact navigation
+
+Allow validated delivery details to open the local demo payment form while a failed cart write retries. Only a confirmed, unchanged cart can reach the order action. Compare identifiers, products, configurations, quantities and integer prices so a refreshed thumbnail alone does not invalidate review. Server pricing, account checks and checkout keys remain authoritative.
+
+Use a small canvas preview for saved designs and cart lines. The separate download still captures the full PNG. Older carts can exceed the 1 MiB action limit, so budget optional thumbnails across the request and let a failed preview upload fall back to the product image. Raising the global request limit would still leave large screenshots in browser storage.
+
+In Studio the product name identifies the current design. Keep the back arrow and use a labelled shopping bag on narrow screens. The mobile footer groups links in native disclosures and tablets use the desktop column arrangement to reduce scrolling without shrinking touch targets.

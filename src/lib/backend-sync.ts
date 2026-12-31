@@ -80,7 +80,15 @@ export async function pullCart(): Promise<CartLine[] | null> {
 export async function pushCart(lines: CartLine[]): Promise<CartLine[] | null> {
   try {
     const { syncCartServer } = await import("@/server/actions/cart");
-    return await syncCartServer(lines);
+    // Older carts can contain full-resolution PNGs. Reserve room in the 1 MiB
+    // action body for designs and omit only optional previews over budget.
+    let remaining = 768 * 1024;
+    const payload = lines.map((line) => {
+      if (line.thumbnail.length > remaining) return { ...line, thumbnail: "" };
+      remaining -= line.thumbnail.length;
+      return line;
+    });
+    return await syncCartServer(payload);
   } catch {
     return null;
   }

@@ -1,16 +1,19 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { repository } from "@/lib/data/repository";
+import * as backend from "@/lib/backend-sync";
 import { buildOrderRecord } from "@/lib/checkout/order";
-import { clearCartSync } from "@/lib/offline/cart-queue";
+import { clearCartSync, enqueueCartSync } from "@/lib/offline/cart-queue";
 import { CheckoutScreen } from "@/components/checkout/checkout-screen";
 import { defaultConfiguration } from "@/lib/products/configuration";
 import { getProductConfig } from "@/lib/products/config";
 import type { CartLine } from "@/stores/cart-store";
 import { useCartStore } from "@/stores/cart-store";
 import { useOrdersStore } from "@/stores/orders-store";
+import { useAuthStore } from "@/stores/auth-store";
+import { readAddressBook } from "@/server/actions/addresses";
 
 /**
  * The checkout screen end to end: guard, step validation, the demo card checks,
@@ -37,6 +40,8 @@ const cartLine: CartLine = {
 
 const push = vi.fn();
 const replace = vi.fn();
+
+vi.mock("@/server/actions/addresses", () => ({ readAddressBook: vi.fn() }));
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push, replace, refresh: vi.fn(), prefetch: vi.fn(), back: vi.fn(), forward: vi.fn() }),
@@ -81,11 +86,74 @@ async function fillPayment(user: ReturnType<typeof setupUser>, cardNumber = "424
 beforeEach(() => {
   push.mockClear();
   replace.mockClear();
-  useCartStore.setState({ lines: [], hydrated: false });
+  useCartStore.setState({ lines: [], hydrated: false, syncStatus: "idle" });
   useOrdersStore.setState({ orders: [], hydrated: true });
 });
 
+afterEach(() => {
+  clearCartSync();
+  useAuthStore.setState({ user: null });
+  vi.restoreAllMocks();
+});
+
 describe("CheckoutScreen", () => {
+  it("keeps typed details on address retry and opens payment while the cart is saving", async () => {
+    seedCart();
+    useAuthStore.setState({ user: { id: "shopper", name: "Demo", email: "demo@example.com", role: "user" } });
+    useCartStore.setState({ syncStatus: "saving" });
+    vi.mocked(readAddressBook).mockRejectedValueOnce(new Error("Unavailable"))
+      .mockResolvedValueOnce({ revision: 0, entries: [] });
+    const user = setupUser();
+    render(<CheckoutScreen />);
+    const retry = await screen.findByRole("button", { name: "Retry addresses" });
+    setField("Full name", "Ayesha Khan");
+    await user.click(retry);
+    await waitFor(() => expect(readAddressBook).toHaveBeenCalledTimes(2));
+    expect(screen.getByLabelText("Full name")).toHaveValue("Ayesha Khan");
+    await fillDetails(user);
+  });
+
+  it("opens payment while cart sync retries and requires confirmation before ordering", async () => {
+    seedCart();
+    enqueueCartSync();
+    useCartStore.setState({ syncStatus: "failed" });
+    const sync = vi.spyOn(backend, "pushCart").mockResolvedValue(null);
+    const place = vi.spyOn(repository.orders, "place").mockResolvedValue({ ok: false, error: "Try later." });
+    const user = setupUser();
+    render(<CheckoutScreen />);
+    await fillDetails(user);
+    expect(sync).toHaveBeenCalledTimes(1);
+    await fillPayment(user);
+    await user.click(screen.getByRole("checkbox"));
+    await user.click(screen.getByRole("button", { name: "Place order" }));
+    await screen.findByText(/couldn’t confirm your cart/);
+    expect(place).not.toHaveBeenCalled();
+    expect(useCartStore.getState().lines).toEqual([cartLine]);
+
+    sync.mockResolvedValueOnce([{ ...cartLine, thumbnail: "/saved-preview" }]);
+    await user.click(screen.getByRole("button", { name: "Place order" }));
+    await screen.findByText("Try later.");
+    expect(place).toHaveBeenCalledTimes(1);
+    expect(place.mock.calls[0]?.[0].reviewed).toEqual([{ id: "line-1", qty: 2, unitCents: 4800 }]);
+  });
+
+  it("requires a new review if a retry changes the price", async () => {
+    seedCart();
+    useCartStore.setState({ syncStatus: "failed" });
+    vi.spyOn(backend, "pushCart").mockResolvedValueOnce(null)
+      .mockResolvedValueOnce([{ ...cartLine, unitCents: 5100 }]);
+    const place = vi.spyOn(repository.orders, "place").mockResolvedValue({ ok: false, error: "Unexpected" });
+    const user = setupUser();
+    render(<CheckoutScreen />);
+    await fillDetails(user);
+    await fillPayment(user);
+    await user.click(screen.getByRole("checkbox"));
+    await user.click(screen.getByRole("button", { name: "Place order" }));
+    await screen.findByText(/Check the items and total/);
+    expect(place).not.toHaveBeenCalled();
+    expect(screen.getByTestId("summary-total")).toHaveTextContent("$102.00");
+  });
+
   it("redirects an empty cart to /cart", async () => {
     render(<CheckoutScreen />);
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/cart"));
