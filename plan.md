@@ -21,6 +21,7 @@ Track the approved [Phase 18–34 workspace and reliability plan](docs/sqa/works
 - [x] Phase 42 — Keep Obsidian Gold as the only demo payment card and remove the comparison controls. See [verification](docs/sqa/workspaces.md#phase-42).
 - [x] Phase 43 — Remove the green payment banner and simplify the Shop search button. See [verification](docs/sqa/workspaces.md#phase-43).
 - [x] Phase 45 — Use the official Vend3D cube for browser tabs. See [verification](docs/sqa/workspaces.md#phase-45).
+- [x] Phase 46 — Make the tab icon transparent around the cube. See [verification](docs/sqa/workspaces.md#phase-46).
 - [ ] Verify authenticated and cross-device workflows on an isolated backend, then complete physical device and assistive technology checks before release sign-off.
 
 Track follow-up UI phases 06–17 in [the verification log](docs/sqa/excellence.md).

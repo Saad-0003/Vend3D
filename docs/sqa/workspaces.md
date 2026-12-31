@@ -203,3 +203,7 @@ The isolated payment preview used a sample cart. Chromium checks at 320, 390 and
 ## Phase 45
 
 The favicon uses the official cube from `public/brand/logo-mark.png`. All six embedded sizes from 16 to 256 px matched the scaled artwork. The home and Shop pages linked to a single versioned icon. Both the versioned URL and the standard favicon path served the same file. Lint, typecheck, 565 unit tests, the production build and the focused Chromium and WebKit checks passed.
+
+## Phase 46
+
+The favicon uses a transparent cutout of the cube. The site header and footer retain the original artwork. All six sizes had transparent corners and a solid center. Chromium and WebKit displayed the icon on light and dark backgrounds and passed the new transparency check against the local build. Lint, typecheck, 565 unit tests and the production build passed.

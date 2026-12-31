@@ -44,7 +44,7 @@ function metadataBase(): URL {
 
 export const metadata: Metadata = {
   metadataBase: metadataBase(),
-  icons: { icon: "/favicon.ico?v=vend3d" },
+  icons: { icon: "/favicon.ico?v=vend3d-cube" },
   title: {
     default: "Vend3D — customize it in 3D",
     template: "%s · Vend3D",

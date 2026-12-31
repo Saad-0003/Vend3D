@@ -1,12 +1,25 @@
 import { expect, test } from "@playwright/test";
 
-test("the browser tab uses the Vend3D cube", async ({ page, request }) => {
+test("the browser tab uses the transparent Vend3D cube", async ({ page, request }) => {
   await page.goto("/shop");
   const icon = page.locator('link[rel="icon"]');
-  await expect(icon).toHaveAttribute("href", /^\/favicon\.ico\?v=vend3d/);
+  await expect(icon).toHaveAttribute("href", "/favicon.ico?v=vend3d-cube");
   const response = await request.get(await icon.evaluate((link: HTMLLinkElement) => link.href));
   expect(response.ok()).toBe(true);
   expect(response.headers()["content-type"]).toMatch(/^image\/(x-icon|vnd\.microsoft\.icon)/);
+  const alpha = await icon.evaluate(async (link: HTMLLinkElement) => {
+    const image = new Image();
+    image.src = link.href;
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 32;
+    const ctx = canvas.getContext("2d")!;
+    ctx.drawImage(image, 0, 0, 32, 32);
+    const opacity = (x: number, y: number) => ctx.getImageData(x, y, 1, 1).data[3];
+    return [opacity(0, 0), opacity(31, 0), opacity(0, 31), opacity(31, 31), opacity(16, 16)];
+  });
+  expect(alpha.slice(0, 4)).toEqual([0, 0, 0, 0]);
+  expect(alpha[4]).toBeGreaterThan(240);
 });
 
 test("the footer stays compact and keyboard accessible on phones and tablets", async ({ page }) => {
