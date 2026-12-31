@@ -2143,3 +2143,7 @@ In Studio the product name identifies the current design. Keep the back arrow an
 Use Black as the initial finish and let shoppers compare it with Gold on the Payment step. Both faces share a single artwork file per finish. Rendering the name, number and expiry over the artwork keeps the preview in sync with the form. The back always masks the CVC. The comparison uses fixed sample details so it never duplicates the shopper’s entries.
 
 Keep the finish local to the payment step. The order still receives only the card brand and last four digits. A native disclosure below the card keeps the total visible and the item list available without displacing the form. Details and Review retain their existing summaries.
+
+### D-154 · Final payment card
+
+The approved finish is Obsidian Gold. This supersedes the temporary comparison in D-153. Remove the selector, comparison dialog and Black artwork so Payment opens directly on the Gold card. Keep the live form preview, masked back and collapsible order summary.

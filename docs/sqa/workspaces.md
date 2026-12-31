@@ -187,3 +187,9 @@ The Studio header retains the back arrow and one product title. The footer measu
 The demo payment step opens with Obsidian Black. Compare shows both finishes with sample details and flips both cards together. Selecting a finish keeps the form values. The order total stays visible when the payment summary is collapsed. Details and Review keep their standard summary.
 
 Lint, typecheck, 565 unit tests and the production build passed. Both artwork files returned optimized WebP images from the local production server. An isolated payment component preview used a sample cart and the built styles. Chromium and WebKit checks at 320, 390, 768, 1024 and 1366 px covered typing, changing finishes, manual and CVC flips, summary expansion, dialog dismissal and horizontal overflow. The cards stack below 768 px. The signed-in flow was tested with simulated responses. No live order was placed.
+
+## Phase 42
+
+Payment now opens directly on Obsidian Gold. The Black artwork and comparison controls are gone. Lint, typecheck, 565 unit tests and the production build passed.
+
+Chromium and WebKit checks used the isolated payment preview with a sample cart and production styles at 320, 390, 768, 1024 and 1366 px. They verified the Gold artwork, absence of finish controls, live name updates, keyboard and CVC flips, form retention, summary expansion and layout without horizontal overflow. No live order was placed.

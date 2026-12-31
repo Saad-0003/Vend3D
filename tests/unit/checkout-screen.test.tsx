@@ -258,26 +258,19 @@ describe("CheckoutScreen", () => {
     expect(screen.getByLabelText("Card number")).toHaveValue("4242 4242 4242 4242");
 
     // The front face mirrors the number.
-    expect(screen.getByText("4242 4242 4242 4242", { selector: "p" })).toBeInTheDocument();
+    expect(within(screen.getByRole("button", { name: /Flip card/ })).getByText("4242 4242 4242 4242")).toBeInTheDocument();
   });
 
-  it("compares both finishes, flips the card and keeps the order summary on Payment", async () => {
+  it("shows only Obsidian Gold on Payment and retains the flip and summary controls", async () => {
     seedCart();
     const user = setupUser();
     render(<CheckoutScreen />);
-    expect(screen.queryByText("Compare")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Flip card/ })).not.toBeInTheDocument();
     await fillDetails(user);
-    expect(screen.getByRole("button", { name: "Black" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.queryByRole("button", { name: /^(Compare|Black|Gold)$/ })).not.toBeInTheDocument();
+    const card = screen.getByRole("button", { name: "Flip card to back of Obsidian Gold" });
     setField("Cardholder name", "Demo Shopper");
-    await user.click(screen.getByRole("button", { name: "Compare" }));
-    const dialog = within(screen.getByRole("dialog", { name: "Obsidian finishes" }));
-    expect(dialog.getByRole("button", { name: "Use Obsidian Black" })).toBeInTheDocument();
-    expect(dialog.queryByText("Demo Shopper")).not.toBeInTheDocument();
-    await user.click(dialog.getByRole("button", { name: "Show backs" }));
-    expect(dialog.getByRole("button", { name: "Show fronts" })).toBeInTheDocument();
-    await user.click(dialog.getByRole("button", { name: "Use Obsidian Gold" }));
-    expect(screen.getByRole("button", { name: "Gold" })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByLabelText("Cardholder name")).toHaveValue("Demo Shopper");
+    expect(within(card).getByText("Demo Shopper")).toBeInTheDocument();
     await user.click(screen.getByLabelText("CVC"));
     await user.click(screen.getByRole("button", { name: "Flip card to front of Obsidian Gold" }));
     expect(screen.getByRole("button", { name: "Flip card to back of Obsidian Gold" })).toBeInTheDocument();
@@ -286,7 +279,7 @@ describe("CheckoutScreen", () => {
     await user.click(summary);
     expect(screen.getByTestId("summary-total")).toBeVisible();
     await fillPayment(user);
-    expect(screen.queryByText("Compare")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Flip card/ })).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Order summary" })).toBeInTheDocument();
   });
 
@@ -299,7 +292,7 @@ describe("CheckoutScreen", () => {
 
     // The review step shows brand + last4 only; the number is gone from the DOM.
     expect(screen.getByText("Visa ending 4242")).toBeInTheDocument();
-    expect(screen.queryByText("4242 4242 4242 4242", { selector: "p" })).not.toBeInTheDocument();
+    expect(screen.queryByText("4242 4242 4242 4242")).not.toBeInTheDocument();
 
     // Going back re-opens the payment form, and it is empty.
     await user.click(screen.getByRole("button", { name: "Back" }));
