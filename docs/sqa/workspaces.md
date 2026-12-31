@@ -207,3 +207,7 @@ The favicon uses the official cube from `public/brand/logo-mark.png`. All six em
 ## Phase 46
 
 The favicon uses a transparent cutout of the cube. The site header and footer retain the original artwork. All six sizes had transparent corners and a solid center. Chromium and WebKit displayed the icon on light and dark backgrounds and passed the new transparency check against the local build. Lint, typecheck, 565 unit tests and the production build passed.
+
+## Phase 47
+
+All 26 pre-rendered HTML pages used the exact title `Vend3D`. The local home, Shop, Studio, tee and cart routes also returned that title. Chromium and WebKit passed the title and transparent icon checks. Lint, typecheck, 565 unit tests and the production build passed.

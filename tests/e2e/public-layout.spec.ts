@@ -1,7 +1,10 @@
 import { expect, test } from "@playwright/test";
 
-test("the browser tab uses the transparent Vend3D cube", async ({ page, request }) => {
+test("the browser tab uses only Vend3D and the transparent cube", async ({ page, request }) => {
+  await page.goto("/");
+  await expect(page).toHaveTitle("Vend3D");
   await page.goto("/shop");
+  await expect(page).toHaveTitle("Vend3D");
   const icon = page.locator('link[rel="icon"]');
   await expect(icon).toHaveAttribute("href", "/favicon.ico?v=vend3d-cube");
   const response = await request.get(await icon.evaluate((link: HTMLLinkElement) => link.href));

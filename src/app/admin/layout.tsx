@@ -10,10 +10,6 @@ import { AdminShell } from "@/components/admin/admin-shell";
  * layout content mounts.
  */
 export const metadata: Metadata = {
-  title: {
-    default: "Admin",
-    template: "%s · Admin",
-  },
   robots: { index: false, follow: false },
 };
 

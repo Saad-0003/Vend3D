@@ -45,10 +45,8 @@ function metadataBase(): URL {
 export const metadata: Metadata = {
   metadataBase: metadataBase(),
   icons: { icon: "/favicon.ico?v=vend3d-cube" },
-  title: {
-    default: "Vend3D — customize it in 3D",
-    template: "%s · Vend3D",
-  },
+  // Keep the browser tab brand-only, including routes with their own titles.
+  title: { default: "Vend3D", template: "Vend3D" },
   description:
     "Browse blank products, customize color, material, decals and text in a live 3D viewer, then print them on demand.",
 };
