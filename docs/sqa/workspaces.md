@@ -193,3 +193,9 @@ Lint, typecheck, 565 unit tests and the production build passed. Both artwork fi
 Payment now opens directly on Obsidian Gold. The Black artwork and comparison controls are gone. Lint, typecheck, 565 unit tests and the production build passed.
 
 Chromium and WebKit checks used the isolated payment preview with a sample cart and production styles at 320, 390, 768, 1024 and 1366 px. They verified the Gold artwork, absence of finish controls, live name updates, keyboard and CVC flips, form retention, summary expansion and layout without horizontal overflow. No live order was placed.
+
+## Phase 43
+
+Lint, typecheck, 565 unit tests and the production build passed. Eight Shop tests passed in Chromium and WebKit at 320, 390, 768 and 1366 px. They covered the search button, product results, Control+K, Escape and focus restoration.
+
+The isolated payment preview used a sample cart. Chromium checks at 320, 390 and 1366 px confirmed the banner was absent and verified the card flip and order summary. Desktop and mobile screenshots were captured for both pages. No live order was placed.

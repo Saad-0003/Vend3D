@@ -202,14 +202,14 @@ describe("CheckoutScreen", () => {
     expect(screen.getByText("Use the format +92 300 1234567")).toBeInTheDocument();
   });
 
-  it("shows the persistent demo banner and rejects an unsupported card", async () => {
+  it("identifies the demo without a banner and rejects an unsupported card", async () => {
     seedCart();
     const user = setupUser();
     render(<CheckoutScreen />);
     await fillDetails(user);
 
     expect(screen.getByRole("heading", { name: "Demo payment" })).toBeInTheDocument();
-    expect(screen.getByText("Demo payment, no real charge.")).toBeInTheDocument();
+    expect(screen.queryByText(/Only the card brand and last four digits/)).not.toBeInTheDocument();
 
     // Amex is neither Visa nor Mastercard.
     setField("Card number", "378282246310005");

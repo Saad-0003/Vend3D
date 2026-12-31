@@ -2147,3 +2147,9 @@ Keep the finish local to the payment step. The order still receives only the car
 ### D-154 · Final payment card
 
 The approved finish is Obsidian Gold. This supersedes the temporary comparison in D-153. Remove the selector, comparison dialog and Black artwork so Payment opens directly on the Gold card. Keep the live form preview, masked back and collapsible order summary.
+
+### D-155 · Payment and Shop controls
+
+Remove the green notice from Payment. The heading, test-card instructions and Gold artwork still identify the demo. The order summary and Review retain their no-charge wording.
+
+Use a pill-shaped search button in the Shop header. Omit the visible shortcut hint and platform detection. Keep keyboard access through Control+K and Command+K and expose both shortcuts to assistive technology.

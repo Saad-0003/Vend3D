@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ChevronDown, ShieldCheck } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 
 import { DemoCardPreview } from "@/components/checkout/demo-card-preview";
 import { StepFrame } from "@/components/checkout/step-frame";
@@ -112,14 +112,6 @@ export function PaymentStep({
             </>
           }
         >
-          {/* Persistent banner — always visible while the payment step is open. */}
-          <div className="flex items-start gap-3 rounded-[var(--inner-radius)] border border-[color-mix(in_srgb,var(--lime)_28%,transparent)] bg-[var(--lime-glow)] px-4 py-3">
-            <ShieldCheck className="mt-0.5 size-4 shrink-0 text-[var(--lime)]" strokeWidth={1.5} aria-hidden />
-            <p className="text-[13px] leading-[1.5] text-[var(--ivory)]">
-              <span className="font-medium">Demo payment, no real charge.</span> Only the card brand and last four digits appear on your order.
-            </p>
-          </div>
-
           <div className="grid grid-cols-2 gap-4">
             <FormField
               control={form.control}

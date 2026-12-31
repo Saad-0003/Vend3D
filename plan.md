@@ -19,6 +19,7 @@ Track the approved [Phase 18–34 workspace and reliability plan](docs/sqa/works
 - [x] Phase 40 — Recover from cart sync failures during demo checkout, simplify the Studio header and compact the responsive footer. See [verification](docs/sqa/workspaces.md#phase-40).
 - [x] Phase 41 — Compare Obsidian Black and Gold on the demo payment step and keep the order summary below the card. See [verification](docs/sqa/workspaces.md#phase-41).
 - [x] Phase 42 — Keep Obsidian Gold as the only demo payment card and remove the comparison controls. See [verification](docs/sqa/workspaces.md#phase-42).
+- [x] Phase 43 — Remove the green payment banner and simplify the Shop search button. See [verification](docs/sqa/workspaces.md#phase-43).
 - [ ] Verify authenticated and cross-device workflows on an isolated backend, then complete physical device and assistive technology checks before release sign-off.
 
 Track follow-up UI phases 06–17 in [the verification log](docs/sqa/excellence.md).
@@ -454,7 +455,7 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 
 **Tasks**
 
-- [x] `/checkout`: order summary + **demo card form** (cardholder name, card number, expiry MM/YY, CVC) accepting **Visa or Mastercard** only; visible banner: "Demo checkout — no real payment is taken. Do not enter real card details." — *done as a 3-step flow (details → payment → review) with a persistent "Demo payment, no real charge" banner; client store instead of a server action (D-048)* (UI done, server pending)
+- [x] `/checkout` includes an order summary and a **demo card form** (cardholder name, card number, expiry MM/YY, CVC) accepting **Visa or Mastercard** only. The three steps are Details, Payment and Review. Payment identifies the demo in its heading and test-card instructions. The order summary and Review explain that no real charge is made (D-048, D-155).
 - [x] Pure helpers in `src/lib/payment/card.ts`: Luhn check, brand detect (Visa: starts with 4; Mastercard: 51–55 or 2221–2720), expiry-not-in-past, CVC 3 digits; live brand icon + input formatting (spaces) in the form (client-only)
 - [x] **Card data stays in the browser.** Card number, expiry and CVC are validated client-side only and are NEVER sent to the server, stored, or logged. Server action `placeOrder` receives only `{ checkoutKey, cardBrand, cardLast4 }` — *the store keeps only brand + last4; the payment step's form is unmounted and reset when the step is left (D-048)* (UI done, server pending)
 - [ ] `placeOrder` server action (auth + rate limit + zod): loads cart from DB, **recomputes prices from DB** (never trust client totals), then in one transaction creates Order (`status=PAID`, `paymentMethod=DEMO_CARD`, brand + last4) + OrderItems (with `designConfigSnapshot`) and clears the cart

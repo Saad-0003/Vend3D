@@ -52,8 +52,9 @@ test.describe("demo checkout", () => {
     await checkout.getByRole("radio", { name: /Standard/ }).check();
     await checkout.getByRole("button", { name: "Continue to payment" }).click();
 
-    // Step 2 — Payment. The banner is always visible and the card mirrors input.
-    await expect(checkout.getByText("Demo payment, no real charge.")).toBeVisible(SLOW);
+    // Step 2 — Payment.
+    await expect(checkout.getByRole("heading", { name: "Demo payment" })).toBeVisible(SLOW);
+    await expect(checkout.getByText("Demo payment, no real charge.")).toHaveCount(0);
     await checkout.getByLabel("Card number").fill("4242424242424242");
     await expect(checkout.getByLabel("Card number")).toHaveValue("4242 4242 4242 4242");
     await checkout.getByLabel("Cardholder name").fill("Ayesha Khan");

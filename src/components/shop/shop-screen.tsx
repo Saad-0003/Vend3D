@@ -73,14 +73,12 @@ export function ShopScreen() {
 
   const isDesktop = useMediaQuery("(min-width: 768px)");
   const [filtersOpen, setFiltersOpen] = React.useState(false);
-  const [shortcut, setShortcut] = React.useState("Ctrl+K");
   const [searchOpen, setSearchOpen] = React.useState(false);
   const { products: all, hydrated } = useLiveCatalog();
   const filtersButtonRef = React.useRef<HTMLButtonElement>(null);
 
   // ⌘K / Ctrl-K opens search from anywhere on the screen.
   React.useEffect(() => {
-    if (/Mac|iPhone|iPad/.test(navigator.platform)) setShortcut("⌘K");
     const onKey = (e: KeyboardEvent) => {
       if (e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
@@ -178,13 +176,11 @@ export function ShopScreen() {
             id="shop-search-trigger"
             aria-label="Search products"
             aria-keyshortcuts="Meta+K Control+K"
-            className="rounded-xl px-2 text-[13px] sm:px-4"
+            aria-haspopup="dialog"
+            className="gap-2 rounded-full border-[var(--control-border)] bg-[var(--surface-2)] px-3 text-[13px] text-[var(--ivory)] hover:border-[var(--ivory)] hover:bg-[var(--surface-3)] sm:w-56 sm:justify-start sm:gap-3 sm:px-5 sm:text-sm dark:hover:bg-[var(--surface-3)]"
           >
-            <Search className="size-4" strokeWidth={1.5} aria-hidden />
-            Search
-            <kbd className="border-border ml-1 hidden rounded border px-1.5 py-0.5 text-xs text-[var(--muted)] lg:block">
-              {shortcut}
-            </kbd>
+            <Search className="size-4 sm:size-[18px]" strokeWidth={1.75} aria-hidden />
+            <span>Search<span className="hidden sm:inline"> products</span></span>
           </Button>
         </header>
         <p className="mt-1 text-[13px] text-[var(--muted)] sm:text-sm" role="status">

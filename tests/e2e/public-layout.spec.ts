@@ -59,12 +59,18 @@ for (const [width, height] of [
     await expect(page.getByRole("button", { name: /Filter by/ }).first()).toBeInViewport();
     await page.keyboard.press("Escape");
     await expect(filters).toBeFocused();
-    await page.getByRole("button", { name: "Search products" }).click();
+    const searchButton = page.getByRole("button", { name: "Search products" });
+    await expect(searchButton).not.toHaveText(/Ctrl|⌘/i);
+    await searchButton.click();
     const search = page.getByRole("combobox", { name: "Search products" });
     await search.fill("mug");
     await expect(page.getByRole("option", { name: /Luna/ })).toBeInViewport();
     await page.keyboard.press("Escape");
     await expect(search).toBeHidden();
+    await page.keyboard.press("Control+k");
+    await expect(search).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(searchButton).toBeFocused();
     if (width < 768) {
       await page.getByRole("button", { name: "Open navigation" }).click();
       await expect(page.getByRole("menuitem", { name: "Studio" })).toBeInViewport();
