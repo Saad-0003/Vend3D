@@ -199,3 +199,7 @@ Chromium and WebKit checks used the isolated payment preview with a sample cart 
 Lint, typecheck, 565 unit tests and the production build passed. Eight Shop tests passed in Chromium and WebKit at 320, 390, 768 and 1366 px. They covered the search button, product results, Control+K, Escape and focus restoration.
 
 The isolated payment preview used a sample cart. Chromium checks at 320, 390 and 1366 px confirmed the banner was absent and verified the card flip and order summary. Desktop and mobile screenshots were captured for both pages. No live order was placed.
+
+## Phase 45
+
+The favicon uses the official cube from `public/brand/logo-mark.png`. All six embedded sizes from 16 to 256 px matched the scaled artwork. The home and Shop pages linked to a single versioned icon. Both the versioned URL and the standard favicon path served the same file. Lint, typecheck, 565 unit tests, the production build and the focused Chromium and WebKit checks passed.

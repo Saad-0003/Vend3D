@@ -1,5 +1,14 @@
 import { expect, test } from "@playwright/test";
 
+test("the browser tab uses the Vend3D cube", async ({ page, request }) => {
+  await page.goto("/shop");
+  const icon = page.locator('link[rel="icon"]');
+  await expect(icon).toHaveAttribute("href", /^\/favicon\.ico\?v=vend3d/);
+  const response = await request.get(await icon.evaluate((link: HTMLLinkElement) => link.href));
+  expect(response.ok()).toBe(true);
+  expect(response.headers()["content-type"]).toMatch(/^image\/(x-icon|vnd\.microsoft\.icon)/);
+});
+
 test("the footer stays compact and keyboard accessible on phones and tablets", async ({ page }) => {
   await page.goto("/contact");
   const footer = page.getByRole("contentinfo");
