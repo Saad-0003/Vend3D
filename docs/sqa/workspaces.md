@@ -181,3 +181,9 @@ Lint, typecheck, 560 unit tests and the production build passed. All 18 focused 
 Component tests covered entry to demo payment while cart sync is pending or failed, retrying saved addresses without losing typed values, and refusing an unconfirmed or repriced cart. Cart synchronization tests covered a legacy PNG over 1 MiB and an unavailable thumbnail upload. Checkout tests used simulated server responses. No live account or order was used.
 
 The Studio header retains the back arrow and one product title. The footer measured 212 px collapsed at 320 and 390 px wide, 238 px at 640 and 768 px, and 254 px at 1366 px with touch emulation. Lint, typecheck, production build, 564 unit tests and 14 focused Chromium and WebKit checks passed.
+
+## Phase 41
+
+The demo payment step opens with Obsidian Black. Compare shows both finishes with sample details and flips both cards together. Selecting a finish keeps the form values. The order total stays visible when the payment summary is collapsed. Details and Review keep their standard summary.
+
+Lint, typecheck, 565 unit tests and the production build passed. Both artwork files returned optimized WebP images from the local production server. An isolated payment component preview used a sample cart and the built styles. Chromium and WebKit checks at 320, 390, 768, 1024 and 1366 px covered typing, changing finishes, manual and CVC flips, summary expansion, dialog dismissal and horizontal overflow. The cards stack below 768 px. The signed-in flow was tested with simulated responses. No live order was placed.

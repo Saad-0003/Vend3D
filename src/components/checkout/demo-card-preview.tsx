@@ -1,121 +1,154 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { useState } from "react";
+import Image from "next/image";
+import { ArrowLeftRight, Check, Columns2 } from "lucide-react";
 
-import { digitsOnly, cardBrandLabel, type CardBrand } from "@/lib/payment/card";
+import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { digitsOnly } from "@/lib/payment/card";
 import { cn } from "@/lib/utils";
 
-/** EASE — the single curve the whole system animates on. */
-const EASE = [0.22, 1, 0.36, 1] as const;
+const finishes = ["Black", "Gold"] as const;
+type Finish = (typeof finishes)[number];
+type FaceValues = { number: string; name: string; expiry: string };
 
-/** "4242 •••• •••• ••••" while typing, four groups of four. */
-function displayNumber(raw: string): string {
+function displayNumber(raw: string) {
   const digits = digitsOnly(raw);
-  const groups = Array.from({ length: 4 }, (_, i) => digits.slice(i * 4, i * 4 + 4).padEnd(4, "•"));
-  return groups.join(" ");
+  return Array.from({ length: 4 }, (_, i) => digits.slice(i * 4, i * 4 + 4).padEnd(4, "•")).join(" ");
 }
 
-/**
- * The glass demo card. It is a pure mirror of the payment step's form state —
- * no card data is held here, stored anywhere, or sent anywhere. The card flips
- * to its back while the CVC field has focus.
- *
- * `aria-hidden` because every value shown also exists in a labelled input;
- * announcing it twice would just be noise. The brand is announced separately.
- */
-export function DemoCardPreview({
-  number,
-  name,
-  expiry,
-  cvc,
-  flipped,
-  brand,
-}: {
-  number: string;
-  name: string;
-  expiry: string;
-  cvc: string;
-  flipped: boolean;
-  brand: CardBrand | null;
-}) {
-  const reduced = useReducedMotion();
-
+// Both faces share one image request. The two crops match the metal edges
+// in each 2172 × 724 print sheet. All variable text stays in the browser.
+function Artwork({ finish, back = false }: { finish: Finish; back?: boolean }) {
   return (
-    <div className="mx-auto w-full max-w-[400px] [perspective:1200px]">
-      <motion.div
-        className="relative [transform-style:preserve-3d]"
-        animate={{ rotateY: flipped ? 180 : 0 }}
-        transition={{ duration: reduced ? 0 : 0.24, ease: EASE }}
-      >
-        {/* Front */}
-        <div
-          aria-hidden
-          className={cn(
-            // 1.586:1 is the ISO/IEC 7810 ID-1 card ratio, capped so the card
-            // reads as a card instead of a banner on the 560px column.
-            "glass-panel flex aspect-[1.586/1] w-full max-w-[520px] flex-col justify-between gap-6 rounded-[var(--card-radius)] p-6 sm:p-7",
-            "[backface-visibility:hidden]",
-          )}
-        >
-          <div className="flex items-start justify-between gap-4">
-            <span className="flex flex-col gap-1">
-              <span className="lux-mono text-[10px] tracking-[0.16em] text-[var(--muted)] uppercase">Demo card</span>
-              <span className="lux-mono text-[11px] tracking-[0.12em] text-[var(--faint)] uppercase">Vend3D</span>
-            </span>
-            <BrandMark brand={brand} />
-          </div>
+    <Image
+      alt=""
+      src={finish === "Black" ? "/images/obsidian-black.png" : "/images/obsidian-gold.png"}
+      width={2172}
+      height={724}
+      sizes="(max-width: 560px) 200vw, 1100px"
+      className={cn(
+        "pointer-events-none absolute top-[-7.5%] -z-10 h-[116.8%] max-w-none select-none",
+        back ? "left-[-105.8%] w-[209%]" : "left-[-3.2%] w-[209.6%]",
+      )}
+    />
+  );
+}
 
-          <p className="lux-mono lux-tabular text-[19px] tracking-[0.08em] text-[var(--ivory)] sm:text-[21px]">
+function ObsidianCard({ finish, flipped, number, name, expiry }: FaceValues & {
+  finish: Finish;
+  flipped: boolean;
+}) {
+  const face = "absolute inset-0 isolate overflow-hidden rounded-[5.3%/9%] [backface-visibility:hidden]";
+  return (
+    <div aria-hidden className="w-full [container-type:inline-size] [perspective:1200px]">
+      <div className={cn(
+        "relative aspect-[1.67] [transform-style:preserve-3d] motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out",
+        flipped && "[transform:rotateY(180deg)]",
+        finish === "Black"
+          ? "text-[#f5f4f2] [text-shadow:0_1px_2px_#000]"
+          : "text-[#1c140b] [text-shadow:0_1px_2px_#ffe5b8]",
+      )}>
+        <div className={face}>
+          <Artwork finish={finish} />
+          <p className="lux-mono absolute top-[55%] left-[7.8%] text-[5.8cqw] leading-none font-medium tracking-[0.095em] whitespace-pre">
             {displayNumber(number)}
           </p>
-
-          <div className="flex items-end justify-between gap-6">
-            <span className="flex min-w-0 flex-col gap-1">
-              <span className="lux-mono text-[9px] tracking-[0.16em] text-[var(--muted)] uppercase">Cardholder</span>
-              <span className="truncate text-[14px] text-[var(--ivory)]">{name.trim() || "Your name"}</span>
-            </span>
-            <span className="flex flex-col gap-1">
-              <span className="lux-mono text-[9px] tracking-[0.16em] text-[var(--muted)] uppercase">Expires</span>
-              <span className="lux-mono lux-tabular text-[14px] text-[var(--ivory)]">{expiry || "MM/YY"}</span>
-            </span>
+          <div className="absolute inset-x-[7.8%] bottom-[10%] flex items-end justify-between gap-[6%] text-[3.5cqw] leading-tight font-semibold tracking-[0.09em] uppercase">
+            <span className="truncate">{name.trim() || "Your name"}</span>
+            <span className="lux-mono shrink-0">{expiry || "MM/YY"}</span>
           </div>
         </div>
-
-        {/* Back */}
-        <div
-          aria-hidden
-          className={cn(
-            "glass-panel absolute inset-0 flex flex-col gap-4 rounded-[var(--card-radius)] p-6",
-            "[backface-visibility:hidden] [transform:rotateY(180deg)]",
-          )}
-        >
-          <span className="-mx-6 h-11 bg-[var(--surface-3)]" />
-          <div className="flex flex-1 flex-col justify-center gap-3">
-            <span className="lux-mono text-[9px] tracking-[0.16em] text-[var(--muted)] uppercase">Security code</span>
-            <div className="flex items-center gap-3">
-              <span className="h-9 flex-1 rounded-[6px] bg-[var(--surface-3)]" />
-              <span className="lux-mono lux-tabular grid h-9 w-16 place-items-center rounded-[6px] bg-[var(--surface-1)] text-[14px] text-[var(--ivory)] ring-1 ring-[var(--hairline)]">
-                {cvc || "•••"}
-              </span>
-            </div>
-          </div>
+        <div className={cn(face, "[transform:rotateY(180deg)]")}>
+          <Artwork finish={finish} back />
+          <span className="absolute top-[48.8%] right-[6.4%] -translate-y-1/2 text-[3.2cqw] leading-none tracking-[0.1em]">•••</span>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }
 
-function BrandMark({ brand }: { brand: CardBrand | null }) {
+const control = "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-2 text-sm font-medium text-[var(--muted)] hover:text-[var(--ivory)]";
+
+function CompareCards({ selected, onSelect }: { selected: Finish; onSelect: (finish: Finish) => void }) {
+  const [back, setBack] = useState(false);
   return (
-    <span
-      className={cn(
-        "lux-mono rounded-full px-2.5 py-1 text-[9px] tracking-[0.18em] uppercase ring-1",
-        brand
-          ? "bg-[var(--lime-glow)] text-[var(--lime)] ring-[color-mix(in_srgb,var(--lime)_35%,transparent)]"
-          : "bg-[var(--surface-2)] text-[var(--muted)] ring-[var(--hairline)]",
-      )}
-    >
-      {brand ? cardBrandLabel(brand) : "Card"}
-    </span>
+    <Dialog>
+      <DialogTrigger className={control}>
+        <Columns2 className="size-4" aria-hidden /> Compare
+      </DialogTrigger>
+      <DialogContent
+        aria-describedby={undefined}
+        className="lux gap-5 bg-[var(--surface-1)] text-[var(--ivory)] sm:max-w-[min(1120px,94vw)] sm:gap-7 sm:p-8"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-x-4 pr-7">
+          <DialogTitle className="lux-display text-3xl sm:text-4xl">Obsidian finishes</DialogTitle>
+          <button type="button" className={control} onClick={() => setBack(!back)}>
+            <ArrowLeftRight className="size-4" aria-hidden />
+            {back ? "Show fronts" : "Show backs"}
+          </button>
+        </div>
+        <div className="grid gap-5 md:grid-cols-2 md:gap-8">
+          {finishes.map((finish) => (
+            <DialogClose key={finish} asChild>
+              <button
+                type="button"
+                aria-label={`Use Obsidian ${finish}`}
+                aria-pressed={selected === finish}
+                onClick={() => onSelect(finish)}
+                className="group min-w-0 rounded-xl"
+              >
+                <ObsidianCard finish={finish} flipped={back} number="" name="Ayesha Khan" expiry="12/30" />
+                <span className="mt-3 flex items-center justify-between text-base font-medium">
+                  Obsidian {finish}
+                  <span className="flex items-center gap-1 text-sm text-[var(--muted)] group-hover:text-[var(--ivory)]">
+                    {selected === finish ? <><Check aria-hidden className="size-4 text-[var(--lime)]" /> Selected</> : "Select"}
+                  </span>
+                </span>
+              </button>
+            </DialogClose>
+          ))}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export function DemoCardPreview({ flipped, onFlip, ...fields }: FaceValues & {
+  flipped: boolean;
+  onFlip: () => void;
+}) {
+  const [finish, setFinish] = useState<Finish>("Black");
+  return (
+    <div className="grid min-w-0 gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-2">
+        <div role="group" aria-label="Obsidian finish" className="flex gap-1">
+          {finishes.map((option) => (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={option === finish}
+              className={cn(control, "aria-pressed:bg-[var(--surface-3)] aria-pressed:text-[var(--ivory)]")}
+              onClick={() => setFinish(option)}
+            >
+              <span aria-hidden className={cn("size-3 rounded-full ring-1 ring-white/30", option === "Black" ? "bg-black" : "bg-[#e0bb82]")} />
+              {option}
+            </button>
+          ))}
+        </div>
+        <CompareCards selected={finish} onSelect={setFinish} />
+      </div>
+      <button
+        type="button"
+        aria-label={`Flip card to ${flipped ? "front" : "back"} of Obsidian ${finish}`}
+        className="group min-w-0 rounded-xl"
+        onClick={onFlip}
+      >
+        <ObsidianCard {...fields} finish={finish} flipped={flipped} />
+        <span className={cn(control, "group-hover:text-[var(--ivory)]")}>
+          <ArrowLeftRight className="size-4" aria-hidden /> Flip card
+        </span>
+      </button>
+    </div>
   );
 }

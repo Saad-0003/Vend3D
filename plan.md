@@ -17,6 +17,7 @@ Track the approved [Phase 18–34 workspace and reliability plan](docs/sqa/works
 - [x] Phase 38 — Link the guest header to sign-in, keep protected actions in place, simplify auth fields and illustrate the empty cart. See [browser checks](docs/sqa/workspaces.md#phase-38).
 - [x] Phase 39 — Fill the initial viewport with the hero, enlarge the tee, put ordering below Studio and render matching product previews. See [browser checks](docs/sqa/workspaces.md#phase-39).
 - [x] Phase 40 — Recover from cart sync failures during demo checkout, simplify the Studio header and compact the responsive footer. See [verification](docs/sqa/workspaces.md#phase-40).
+- [x] Phase 41 — Compare Obsidian Black and Gold on the demo payment step and keep the order summary below the card. See [verification](docs/sqa/workspaces.md#phase-41).
 - [ ] Verify authenticated and cross-device workflows on an isolated backend, then complete physical device and assistive technology checks before release sign-off.
 
 Track follow-up UI phases 06–17 in [the verification log](docs/sqa/excellence.md).

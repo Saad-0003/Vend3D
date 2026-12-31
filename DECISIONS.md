@@ -2137,3 +2137,9 @@ Allow validated delivery details to open the local demo payment form while a fai
 Use a small canvas preview for saved designs and cart lines. The separate download still captures the full PNG. Older carts can exceed the 1 MiB action limit, so budget optional thumbnails across the request and let a failed preview upload fall back to the product image. Raising the global request limit would still leave large screenshots in browser storage.
 
 In Studio the product name identifies the current design. Keep the back arrow and use a labelled shopping bag on narrow screens. The mobile footer groups links in native disclosures and tablets use the desktop column arrangement to reduce scrolling without shrinking touch targets.
+
+### D-153 · Obsidian demo payment preview
+
+Use Black as the initial finish and let shoppers compare it with Gold on the Payment step. Both faces share a single artwork file per finish. Rendering the name, number and expiry over the artwork keeps the preview in sync with the form. The back always masks the CVC. The comparison uses fixed sample details so it never duplicates the shopper’s entries.
+
+Keep the finish local to the payment step. The order still receives only the card brand and last four digits. A native disclosure below the card keeps the total visible and the item list available without displacing the form. Details and Review retain their existing summaries.

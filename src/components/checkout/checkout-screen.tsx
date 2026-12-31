@@ -217,7 +217,7 @@ export function CheckoutScreen() {
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3 md:gap-4 md:pb-5">
         <h1 className="lux-display text-4xl md:text-5xl">Checkout</h1>
         <CheckoutProgress current={step} />
-        {ready && (
+        {ready && step !== 1 && (
           <Dialog>
             <DialogTrigger className="flex min-h-11 w-full items-center gap-2 rounded-xl bg-[var(--surface-2)] px-4 text-sm lg:hidden">
               Order summary
@@ -242,12 +242,13 @@ export function CheckoutScreen() {
       ) : !ready ? (
         <Skeleton role="status" aria-label="Loading checkout" className="h-64 w-full rounded-[var(--card-radius)]" />
       ) : (
-        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(320px,1fr)]">
+        <div className="min-w-0">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={step}
               ref={stepRef}
               data-step={step}
+              className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(320px,1fr)] lg:gap-8"
               initial={reduced ? { opacity: 0 } : { opacity: 0, x: direction * 24 }}
               animate={{ opacity: 1, x: 0 }}
               exit={reduced ? { opacity: 0 } : { opacity: 0, x: direction * -24 }}
@@ -262,7 +263,13 @@ export function CheckoutScreen() {
                 />
               ) : null}
               {step === 1 ? (
-                <PaymentStep onNext={handlePaymentNext} onBack={() => goTo(0)} error={error} />
+                <PaymentStep
+                  onNext={handlePaymentNext}
+                  onBack={() => goTo(0)}
+                  error={error}
+                  summary={summary}
+                  total={formatCents(totals.totalCents)}
+                />
               ) : null}
               {step === 2 ? (
                 <ReviewStep
@@ -274,10 +281,9 @@ export function CheckoutScreen() {
                   error={error}
                 />
               ) : null}
+              {step !== 1 && <div className="hidden lg:sticky lg:top-24 lg:block">{summary}</div>}
             </motion.div>
           </AnimatePresence>
-
-          <div className="hidden lg:sticky lg:top-24 lg:block">{summary}</div>
         </div>
       )}
     </PageShell>

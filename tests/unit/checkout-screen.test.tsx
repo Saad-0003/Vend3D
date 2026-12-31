@@ -261,6 +261,35 @@ describe("CheckoutScreen", () => {
     expect(screen.getByText("4242 4242 4242 4242", { selector: "p" })).toBeInTheDocument();
   });
 
+  it("compares both finishes, flips the card and keeps the order summary on Payment", async () => {
+    seedCart();
+    const user = setupUser();
+    render(<CheckoutScreen />);
+    expect(screen.queryByText("Compare")).not.toBeInTheDocument();
+    await fillDetails(user);
+    expect(screen.getByRole("button", { name: "Black" })).toHaveAttribute("aria-pressed", "true");
+    setField("Cardholder name", "Demo Shopper");
+    await user.click(screen.getByRole("button", { name: "Compare" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Obsidian finishes" }));
+    expect(dialog.getByRole("button", { name: "Use Obsidian Black" })).toBeInTheDocument();
+    expect(dialog.queryByText("Demo Shopper")).not.toBeInTheDocument();
+    await user.click(dialog.getByRole("button", { name: "Show backs" }));
+    expect(dialog.getByRole("button", { name: "Show fronts" })).toBeInTheDocument();
+    await user.click(dialog.getByRole("button", { name: "Use Obsidian Gold" }));
+    expect(screen.getByRole("button", { name: "Gold" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByLabelText("Cardholder name")).toHaveValue("Demo Shopper");
+    await user.click(screen.getByLabelText("CVC"));
+    await user.click(screen.getByRole("button", { name: "Flip card to front of Obsidian Gold" }));
+    expect(screen.getByRole("button", { name: "Flip card to back of Obsidian Gold" })).toBeInTheDocument();
+    const summary = screen.getByText("Order summary", { selector: "summary" });
+    expect(summary.closest("details")).not.toHaveAttribute("open");
+    await user.click(summary);
+    expect(screen.getByTestId("summary-total")).toBeVisible();
+    await fillPayment(user);
+    expect(screen.queryByText("Compare")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Order summary" })).toBeInTheDocument();
+  });
+
   it("discards card fields once the payment step is left", async () => {
     seedCart();
     const user = setupUser();

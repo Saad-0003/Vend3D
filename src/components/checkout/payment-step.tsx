@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ShieldCheck } from "lucide-react";
+import { ChevronDown, ShieldCheck } from "lucide-react";
 
 import { DemoCardPreview } from "@/components/checkout/demo-card-preview";
 import { StepFrame } from "@/components/checkout/step-frame";
@@ -43,10 +43,14 @@ import {
  * There is no gateway to call. Luhn, expiry and CVC checks are client-side only.
  */
 export function PaymentStep({
+  summary,
+  total,
   onNext,
   onBack,
   error,
 }: {
+  summary: ReactNode;
+  total: string;
   onNext: (card: { brand: CardBrand; last4: string }) => void;
   onBack: () => void;
   error: StepError;
@@ -76,7 +80,8 @@ export function PaymentStep({
       <form
         noValidate
         onSubmit={form.handleSubmit(submit)}
-        className="flex flex-col gap-7"
+        className="flex min-w-0 flex-col gap-7"
+        onFocus={(event) => setFlip(event.target instanceof HTMLInputElement && event.target.name === "cvc")}
       >
         <StepFrame
           title="Demo payment"
@@ -115,28 +120,18 @@ export function PaymentStep({
             </p>
           </div>
 
-          <div className="hidden min-[500px]:block">
-          <DemoCardPreview
-            number={values.cardNumber}
-            name={values.cardName}
-            expiry={values.expiry}
-            cvc={values.cvc}
-            flipped={flip}
-            brand={brand}
-          />
-
-          </div>
-          <p className="sr-only" aria-live="polite">
-            {brand ? `${cardBrandLabel(brand)} detected` : ""}
-          </p>
-
           <div className="grid grid-cols-2 gap-4">
             <FormField
               control={form.control}
               name="cardNumber"
               render={({ field }) => (
                 <FormItem className="col-span-2">
-                  <FormLabel className="text-sm text-[var(--muted)]">Card number</FormLabel>
+                  <div className="flex justify-between gap-2">
+                    <FormLabel className="text-sm text-[var(--muted)]">Card number</FormLabel>
+                    <span className="text-sm font-medium" aria-live="polite">
+                      {brand ? cardBrandLabel(brand) : ""}
+                    </span>
+                  </div>
                   <FormControl>
                     <Input
                       {...field}
@@ -215,11 +210,6 @@ export function PaymentStep({
                       maxLength={3}
                       className="h-11"
                       onChange={(event) => field.onChange(digitsOnly(event.target.value).slice(0, 3))}
-                      onFocus={() => setFlip(true)}
-                      onBlur={() => {
-                        setFlip(false);
-                        field.onBlur();
-                      }}
                     />
                   </FormControl>
                   <FormMessage />
@@ -227,9 +217,25 @@ export function PaymentStep({
               )}
             />
           </div>
-
         </StepFrame>
       </form>
+      <div className="mx-auto w-full min-w-0 max-w-[520px] max-lg:order-first lg:sticky lg:top-24">
+        <DemoCardPreview
+          number={values.cardNumber}
+          name={values.cardName}
+          expiry={values.expiry}
+          flipped={flip}
+          onFlip={() => setFlip(!flip)}
+        />
+        <details className="group border-t border-[var(--hairline-strong)]">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
+            Order summary
+            <span className="lux-mono ml-auto">{total}</span>
+            <ChevronDown aria-hidden className="size-4 group-open:rotate-180" />
+          </summary>
+          {summary}
+        </details>
+      </div>
     </Form>
   );
 }
