@@ -1,58 +1,92 @@
-# Vend3D
+<h1 align="center">
+  <a href="https://vend3d.netlify.app/">
+    <img src="public/brand/logo-lockup.png" width="288" alt="Vend3D">
+  </a>
+</h1>
 
-[UI verification and outstanding checks](docs/sqa/excellence.md) · [Initial review](docs/sqa/mega-ui.md)
+<p align="center">
+  <strong>Custom apparel and drinkware in 3D</strong><br>
+  A print-on-demand storefront where you can place artwork on a model and inspect it from every angle.
+</p>
 
-Run `npm run build` followed by `npm run test:public` for guest, studio, help and policy journeys on local Chromium and WebKit. The public tests start their own server on port 3417. Keep authenticated tests on an isolated project. The saved address book requires the migration in `prisma/migrations/20261221000000_address_book`.
+<p align="center">
+  <a href="https://vend3d.netlify.app/"><strong>Live demo</strong></a> &nbsp;·&nbsp;
+  <a href="https://vend3d.netlify.app/products/heavyweight-boxy-tee?color=signal">Studio</a> &nbsp;·&nbsp;
+  <a href="#local-development">Setup</a> &nbsp;·&nbsp;
+  <a href="ARCHITECTURE.md">Architecture</a>
+</p>
 
-**A 3D print-on-demand storefront** — browse blank products, customise them in a live in-browser 3D studio, save designs, cart & check out. All demo, no real charges.
+[![Vend3D Studio showing the Heavyweight Boxy Tee in Signal with the color picker, artwork tools and camera controls](docs/readme/studio.jpg)](https://vend3d.netlify.app/products/heavyweight-boxy-tee?color=signal)
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-vend3d.netlify.app-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)](https://vend3d.netlify.app/)
-[![Next.js](https://img.shields.io/badge/Next.js_15-000000?style=for-the-badge&logo=nextdotjs)](https://nextjs.org)
-[![React](https://img.shields.io/badge/React_19-149ECA?style=for-the-badge&logo=react&logoColor=white)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![three.js](https://img.shields.io/badge/three.js-000000?style=for-the-badge&logo=threedotjs&logoColor=white)](https://threejs.org)
-[![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com)
+## Product workflow
 
-</div>
+- **Browse the [catalog](https://vend3d.netlify.app/shop).** Choose a tee, cap, mug, or bottle. Select a color swatch to open that variant in Studio.
+- **Customize in 3D.** Adjust colors and finishes, upload artwork, or draw a decal in the SVG editor. Each model defines its own printable areas and available options.
+- **Save and order.** Sign in to revisit a design, add it to the cart, and complete a simulated checkout. Order history includes printable receipts.
 
----
+**Demo payments only.** Use test details. The card number, expiry, and CVC stay in the browser. Orders record only the card brand and last four digits. No payment is collected.
 
-## 🚀 What's new
+## Architecture
 
-- 🌐 **Graceful offline handling** — detects mid-session disconnects, verifies reconnect and re-syncs your cart
-- ✏️ **Full-screen SVG decal editor** — draw custom artwork right inside the studio (Konva + opentype)
-- 🔐 **Polished auth** — morphing 3D-cube stage with a single-viewport login/signup
-- 🧾 **Printable demo receipt** — dedicated one-page receipt page
-- 🛒 **Live backend** — designs, cart and orders persist in Supabase Postgres via server actions, protected by middleware & RLS
-- ⚡ **Production hardened** — zero-config Vercel/Netlify deploys, green CI on Node 24, fast-fail env validation
+Vend3D uses Next.js 15, React 19, and strict TypeScript. The browser renders the product and tracks edits. The server verifies ownership, checks current prices, and records orders.
 
-## ✨ Features
-
-|  |  |
+| Layer | Implementation |
 | --- | --- |
-| 🎨 | Live 3D studio — colour, finish/metal, decals, engraving, orbiting stage |
-| 💾 | Save designs, cart merge across sessions (optimistic UI, DB as source of truth) |
-| 🛍️ | Shop → cart → checkout → order history, all backed by Postgres |
-| 👑 | Admin panel — create/edit/archive products, no redeploy needed |
-| 🃏 | Demo checkout — test card `4242 4242 4242 4242`, card number, expiry and CVC stay in the browser. Account and order data can sync to the server |
-| 📴 | Offline-aware UI with verified reconnect & cart re-sync |
+| [Storefront](src/app) | Next.js App Router and Tailwind CSS. Catalog filters and sorting live in the URL so shoppers can share a selection. |
+| [3D Studio](src/components/studio) | React Three Fiber and Three.js render GLB models. Zustand tracks edits, undo, and redo. Konva powers the artwork editor. |
+| [Checkout](src/server/actions/orders.ts) | Server actions validate input with Zod and recalculate totals in integer cents. A unique checkout key prevents duplicate orders on retry. |
+| [Data and access](prisma/schema.prisma) | Prisma maps designs, carts, and orders to PostgreSQL. Supabase provides authentication and file storage. Server actions check access to each account’s records. |
+| [Catalog management](src/server/actions/admin-products.ts) | Administrators can edit product listings and archive items while preserving order history. |
 
-## 🛠️ Tech Stack
+## Local development
 
-`Next.js 15` · `React 19` · `TypeScript strict` · `Tailwind v4` · `shadcn/ui` · `three.js / R3F` · `zustand` · `Supabase (Auth, Postgres, RLS, Storage)` · `Prisma` · `Vitest + Playwright`
+Use **Node.js 24.15 or later**, **npm 11**, and a dedicated **Supabase** project with Auth, PostgreSQL, and Storage.
 
-## ⚡ Quick Start
+### 1. Install dependencies
 
-```bash
-npm install
-cp .env.example .env.local   # fill in Supabase vars
-npm run dev                  # http://localhost:3000
+Run these commands from the repository root.
+
+```sh
+npm ci
+cp .env.example .env.local
 ```
 
-Deploys cleanly to **Vercel** or **Netlify** — just copy the env vars from `.env.example`, set `NEXT_PUBLIC_APP_URL`, run `npm run db:apply && npm run db:seed:local` once, and promote one user to `admin` in the Supabase dashboard.
+In `.env.local`, configure Supabase and the database connections using the [configuration schema](src/env.ts). Set `NEXT_PUBLIC_APP_URL` to `http://localhost:3000`. Keep the service role key and both database URLs server-side.
 
-## 🔗 Links
+### 2. Initialize the database
 
-- **Live demo:** https://vend3d.netlify.app/
-- Docs: `ARCHITECTURE.md` · `DECISIONS.md` · `docs/sqa/test-plan.md`
-- Model credits: `docs/CREDITS.md`
+Apply all [migrations](prisma/migrations), including the address book. The command below loads the local configuration explicitly for Prisma.
+
+```sh
+node --env-file=.env.local node_modules/prisma/build/index.js migrate deploy
+```
+
+In the Supabase SQL editor, run [the database policies](prisma/sql/rls.sql) and then [the storage setup](prisma/sql/storage.sql) once per new project.
+
+### 3. Seed the catalog and start the app
+
+```sh
+node --env-file=.env.local --run db:seed
+npm run dev
+```
+
+Open [localhost:3000](http://localhost:3000) to browse the four seeded products.
+
+## Verification
+
+The [CI workflow](.github/workflows/ci.yml) checks code quality, runs the Vitest suite, builds the application, and tests public journeys in Chromium and WebKit.
+
+```sh
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npx playwright install chromium webkit
+npm run test:public
+```
+
+The public tests start a local server on port `3417`. Use an isolated Supabase project for authenticated tests. See the [test plan](docs/sqa/test-plan.md) for coverage and limitations.
+
+## Project documentation
+
+[Engineering decisions](DECISIONS.md) · [3D model credits](docs/CREDITS.md) · [Initial review](docs/sqa/mega-ui.md) · [UI verification](docs/sqa/excellence.md) · [Known limitations](docs/known-limitations.md)
