@@ -71,11 +71,23 @@ export function ShopScreen() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const isDesktop = useMediaQuery("(min-width: 768px)");
+  const isDesktop = useMediaQuery("(min-width: 1024px)");
   const [filtersOpen, setFiltersOpen] = React.useState(false);
   const [searchOpen, setSearchOpen] = React.useState(false);
   const { products: all, hydrated } = useLiveCatalog();
   const filtersButtonRef = React.useRef<HTMLButtonElement>(null);
+  const categoryRef = React.useRef<HTMLButtonElement>(null);
+  const sortRef = React.useRef<HTMLButtonElement>(null);
+  const pendingFocus = React.useRef<HTMLButtonElement | null>(null);
+
+  // WebKit can drop focus when a URL update removes the selected option.
+  React.useEffect(() => {
+    const trigger = pendingFocus.current;
+    pendingFocus.current = null;
+    if (trigger && document.activeElement === document.body) {
+      trigger.focus({ preventScroll: true });
+    }
+  }, [searchParams]);
 
   // ⌘K / Ctrl-K opens search from anywhere on the screen.
   React.useEffect(() => {
@@ -155,19 +167,19 @@ export function ShopScreen() {
       aria-label="Filters"
       aria-controls="shop-filters"
       className={cn(
-        "min-w-11 shrink-0 gap-1.5 rounded-xl border px-2 text-[13px] sm:px-4",
+        "relative min-w-11 shrink-0 gap-1.5 rounded-xl border px-2 text-[13px] sm:px-4",
         chips.length ? "border-signal text-signal" : "border-[var(--control-border)]",
       )}
     >
       <SlidersHorizontal className="size-4" strokeWidth={1.5} aria-hidden />
-      <span className="max-[399px]:sr-only">Filters</span>
-      {chips.length ? <span className="lux-tabular">{chips.length}</span> : null}
+      <span className="max-[440px]:sr-only">Filters</span>
+      {chips.length ? <span className="lux-tabular max-[440px]:absolute max-[440px]:-top-1 max-[440px]:-right-1 max-[440px]:size-5 max-[440px]:rounded-full max-[440px]:bg-signal max-[440px]:text-on-signal">{chips.length}</span> : null}
     </Button>
   );
 
   return (
     <div className="lux flex flex-col bg-[var(--ink)] text-[var(--ivory)]">
-      <PageShell aria-label="Shop" className="shop-catalog pt-5 md:pt-10">
+      <PageShell aria-label="Shop" className="shop-catalog pt-5 md:pt-7 lg:pt-10">
         <header className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="lux-h2 lux-display">Shop products.</h1>
           <Button
@@ -193,7 +205,7 @@ export function ShopScreen() {
           <Tabs
             value={query.category}
             onValueChange={(v) => update({ category: v as Category })}
-            className="hidden max-w-full min-w-0 md:flex"
+            className="hidden max-w-full min-w-0 lg:flex"
           >
             <TabsList
               aria-label="Product category"
@@ -211,26 +223,40 @@ export function ShopScreen() {
             </TabsList>
           </Tabs>
 
-          <div className="flex w-full items-center gap-2 md:w-auto">
-            <select
-              aria-label="Product category"
-              className="h-11 min-w-0 flex-1 rounded-xl border border-[var(--control-border)] bg-[var(--surface-1)] px-1.5 text-[13px] md:hidden"
-              value={query.category}
-              onChange={(event) => update({ category: event.target.value as Category })}
-            >
-              {CATEGORIES.map((category) => (
-                <option key={category} value={category}>
-                  {category}
-                </option>
-              ))}
-            </select>
+          <div className="flex w-full items-center gap-2 sm:gap-3 lg:w-auto">
             <Select
-              value={query.sort ?? "featured"}
-              onValueChange={(v) => update({ sort: v as Sort })}
+              value={query.category}
+              onValueChange={(category) => {
+                pendingFocus.current = categoryRef.current;
+                update({ category: category as Category });
+              }}
             >
               <SelectTrigger
+                ref={categoryRef}
+                aria-label="Product category"
+                className="min-w-0 flex-1 gap-1 rounded-xl px-2 text-[13px] sm:px-4 sm:text-sm lg:hidden"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {CATEGORIES.map((category) => (
+                  <SelectItem key={category} value={category} className="min-h-11">
+                    {category === "All" ? "All products" : category}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select
+              value={query.sort ?? "featured"}
+              onValueChange={(sort) => {
+                pendingFocus.current = sortRef.current;
+                update({ sort: sort as Sort });
+              }}
+            >
+              <SelectTrigger
+                ref={sortRef}
                 aria-label="Sort products"
-                className="min-w-0 flex-1 gap-1 rounded-xl px-2 text-[13px] md:flex-none md:px-4"
+                className="min-w-0 flex-1 gap-1 rounded-xl px-2 text-[13px] sm:px-4 sm:text-sm lg:flex-none"
               >
                 <SelectValue>
                   <span className="md:hidden">
@@ -245,7 +271,7 @@ export function ShopScreen() {
               </SelectTrigger>
               <SelectContent>
                 {SORTS.map((s) => (
-                  <SelectItem key={s} value={s}>
+                  <SelectItem key={s} value={s} className="max-lg:min-h-11">
                     {SORT_LABELS[s]}
                   </SelectItem>
                 ))}
@@ -296,7 +322,7 @@ export function ShopScreen() {
                       type="button"
                       onClick={() => update(chip.clear)}
                       aria-label={`Remove filter ${chip.label}`}
-                      className="flex size-10 shrink-0 items-center justify-center rounded-full text-[var(--muted)] transition-colors duration-300 hover:bg-[var(--glass)] hover:text-[var(--ivory)]"
+                      className="flex size-11 shrink-0 items-center justify-center rounded-full text-[var(--muted)] transition-colors duration-300 hover:bg-[var(--glass)] hover:text-[var(--ivory)]"
                     >
                       <X className="size-3.5" strokeWidth={1.5} aria-hidden />
                     </button>
@@ -378,13 +404,13 @@ export function ShopScreen() {
               event.preventDefault();
               filtersButtonRef.current?.focus();
             }}
-            className="lux top-auto bottom-0 max-w-none translate-y-0 gap-0 rounded-t-[var(--card-radius)] rounded-b-none border-b-0 p-6 sm:max-w-none"
+            className="lux gap-5 p-5 max-sm:top-auto max-sm:bottom-0 max-sm:max-w-none max-sm:translate-y-0 max-sm:rounded-b-none max-sm:pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:max-w-md sm:p-6"
           >
-            <DialogTitle className="sr-only">Filters</DialogTitle>
+            <DialogTitle className="text-lg">Filters</DialogTitle>
             <FilterPanel query={query} onChange={update} idPrefix="sheet" />
             <Button
               onClick={() => setFiltersOpen(false)}
-              className="bg-signal text-on-signal hover:bg-signal/90 mt-6 h-12 w-full rounded-full text-[15px]"
+              className="bg-signal text-on-signal hover:bg-signal/90 min-h-12 w-full rounded-full text-[15px]"
             >
               Show {visible.length} {visible.length === 1 ? "product" : "products"}
             </Button>

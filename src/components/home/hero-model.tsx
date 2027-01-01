@@ -64,7 +64,7 @@ export function HeroModel({
   return (
     <SilentErrorBoundary onError={() => onFailedRef.current?.()}>
       <ProductViewer3D
-        className={`absolute inset-0 [touch-action:pan-y] transition-opacity duration-300 ease-out [&_canvas]:[touch-action:pan-y] ${
+        className={`absolute inset-0 touch-pan-y motion-safe:transition-opacity motion-safe:duration-300 ease-out [&_*]:touch-pan-y! ${
           ready ? "opacity-100" : "opacity-0"
         }`}
         wrapperProps={{
@@ -146,9 +146,8 @@ function ShirtRig({ color, onLoaded }: { color: string; onLoaded: () => void }) 
 
   const onLoadedRef = useRef(onLoaded);
   onLoadedRef.current = onLoaded;
-  useEffect(() => {
-    onLoadedRef.current();
-  }, [model]);
+  // Fiber runs useFrame before drawing. Reveal only after a full frame has passed.
+  const frames = useRef(0);
 
   useLayoutEffect(() => {
     model.scale.setScalar(1);
@@ -191,6 +190,10 @@ function ShirtRig({ color, onLoaded }: { color: string; onLoaded: () => void }) 
   }, [color]);
 
   useFrame((_, delta) => {
+    if (frames.current < 2) {
+      frames.current += 1;
+      if (frames.current === 2) onLoadedRef.current();
+    }
     // Colourway tween keeps a click from snapping the body colour.
     bodyMaterial.color.lerp(
       targetColor.current,

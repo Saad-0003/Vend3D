@@ -95,7 +95,7 @@ export function SearchDialog({
             aria-activedescendant={results[cursor] ? `shop-search-${results[cursor].id}` : undefined}
             aria-label="Search products"
             placeholder="Search products…"
-            className="min-w-0 w-full bg-transparent text-[15px] text-[var(--ivory)] outline-none placeholder:text-[var(--faint)]"
+            className="min-w-0 w-full bg-transparent text-base text-[var(--ivory)] outline-none placeholder:text-[var(--faint)]"
           />
           <kbd className="lux-mono hidden text-[10px] tracking-[0.14em] text-[var(--faint)] sm:block">
             ESC

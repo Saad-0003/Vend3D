@@ -14,7 +14,7 @@ import type { LucideIcon } from "lucide-react";
 
 import styles from "./workspace.module.css";
 
-const wide = "(min-width: 1024px) and (min-height: 580px)";
+const wide = "(min-width: 1024px) and (min-height: 580px) and ((orientation: landscape) or (min-width: 1100px))";
 function subscribe(listener: () => void) {
   const query = window.matchMedia(wide);
   query.addEventListener("change", listener);

@@ -154,7 +154,7 @@ function BlankCard({ product }: { product: Product }) {
         <Image src={productPreviewSrc(product.image)} alt="" fill sizes="96px" className="object-cover" />
       </Link>
       <div className="min-w-0">
-        <div className="flex flex-wrap items-baseline gap-x-3">
+        <div className="flex flex-col gap-x-3 gap-y-1 sm:flex-row sm:flex-wrap sm:items-baseline">
           <span className="text-sm font-medium tracking-tight [overflow-wrap:anywhere] sm:text-base">
             {product.name}
           </span>
@@ -174,7 +174,7 @@ function BlankCard({ product }: { product: Product }) {
               aria-label={c.name}
               aria-pressed={active === i}
               onClick={() => setActive(i)}
-              className="group grid h-11 w-9 place-items-center rounded-full"
+              className="group grid size-11 place-items-center rounded-full"
             >
               <span
                 className="group-aria-pressed:ring-signal size-4 rounded-full ring-1 ring-white/40 ring-offset-[var(--ink)] group-aria-pressed:ring-offset-3"
@@ -238,7 +238,7 @@ function FeatureStrip() {
       <h2 id="features-heading" className="sr-only">
         What you can adjust
       </h2>
-      <ul className="grid grid-cols-2 gap-5">
+      <ul className="grid grid-cols-2 gap-5 sm:grid-cols-4 lg:grid-cols-2">
         {STRIP.map(({ icon: Icon, label, caption }) => (
           <li key={label} className="flex flex-col gap-2">
             <span className="text-signal">

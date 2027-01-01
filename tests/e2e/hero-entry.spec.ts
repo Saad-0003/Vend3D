@@ -1,15 +1,32 @@
 import { expect, test } from "@playwright/test";
 
 test("the hero keeps the collection below the first viewport", async ({ page }) => {
+  // Software WebGL reallocates its drawing buffer after each rotation.
+  test.setTimeout(150_000);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
-  for (const [width, height] of [[375, 667], [768, 1024], [1264, 639], [1440, 900], [1920, 1200]] as const) {
+  for (const [width, height] of [
+    [320, 568], [375, 667], [390, 844], [568, 320], [667, 375],
+    [768, 1024], [1024, 1366], [1264, 639], [1440, 900], [1920, 1200],
+  ] as const) {
     await page.setViewportSize({ width, height });
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect.poll(() => page.locator("#shop").evaluate(el => el.getBoundingClientRect().top))
       .toBeGreaterThanOrEqual(height - 1);
-    await expect(page.getByRole("button", { name: "Change shirt color" })).toBeInViewport({ ratio: 0.99 });
+    const shirt = page.getByRole("button", { name: "Change shirt color" });
+    await expect(shirt).toBeInViewport({ ratio: 0.99 });
+    const start = page.getByRole("link", { name: "Start designing", exact: true });
+    await expect(start).toBeInViewport({ ratio: 0.99 });
+    const preview = (await shirt.boundingBox())!;
+    const action = (await start.boundingBox())!;
+    if (width < 1100 && width < height) {
+      expect(preview.y).toBeGreaterThan(action.y + action.height);
+      expect(Math.abs(preview.x + preview.width / 2 - width / 2)).toBeLessThan(1);
+    } else {
+      expect(preview.x).toBeGreaterThan(action.x + action.width);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
 });
 
@@ -163,3 +180,38 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     expect(fits).toBe(true);
   });
 }
+
+test("the preview waits for the model and allows vertical touch scrolling", async ({
+  page, browserName,
+}) => {
+  test.skip(browserName !== "chromium", "The Chromium project enables software WebGL.");
+  await page.setViewportSize({ width: 390, height: 844 });
+  let resume!: () => void;
+  const held = new Promise<void>((resolve) => { resume = resolve; });
+  const model = /shirt.*\.glb/;
+  await page.route(model, async (route) => {
+    await held;
+    await route.continue();
+  });
+  const request = page.waitForRequest(model);
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await request;
+  const loader = page.getByTestId("shirt-loader");
+  const shirt = page.getByRole("button", { name: "Change shirt color" });
+  await expect(loader.getByRole("status")).toBeVisible();
+  await expect(loader.locator(".shirt-sheen")).toHaveCSS("animation-name", "scan-tee");
+  const before = await shirt.boundingBox();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(loader.locator(".shirt-sheen")).toHaveCSS("animation-name", "none");
+  resume();
+  await expect(loader).toHaveAttribute("aria-hidden", "true", { timeout: 20000 });
+  await expect(loader).toHaveCSS("opacity", "0");
+  await expect(shirt.locator("canvas")).toBeVisible();
+  expect(await shirt.boundingBox()).toEqual(before);
+  expect(await shirt.locator("canvas").evaluate((canvas) => {
+    for (let node: HTMLElement | null = canvas; node; node = node.parentElement) {
+      if (getComputedStyle(node).touchAction === "none") return false;
+    }
+    return true;
+  })).toBe(true);
+});

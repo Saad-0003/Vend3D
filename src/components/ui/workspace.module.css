@@ -59,7 +59,7 @@
 .bar .resize { color: var(--muted); }
 .bar button { color: var(--lime); min-height: 44px; padding-inline: .75rem; }
 .body { min-width: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-@media (min-width: 760px), (min-width: 550px) and (orientation: landscape) {
+@media (min-width: 1100px), (min-width: 550px) and (orientation: landscape) {
   .shell {
     grid-template: "header header header" auto "tools stage panel" minmax(0, 1fr) / 4.25rem minmax(0, 1fr) auto;
     min-height: 18rem;

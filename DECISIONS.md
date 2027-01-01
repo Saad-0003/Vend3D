@@ -2153,3 +2153,11 @@ The approved finish is Obsidian Gold. This supersedes the temporary comparison i
 Remove the green notice from Payment. The heading, test-card instructions and Gold artwork still identify the demo. The order summary and Review retain their no-charge wording.
 
 Use a pill-shaped search button in the Shop header. Omit the visible shortcut hint and platform detection. Keep keyboard access through Control+K and Command+K and expose both shortcuts to assistive technology.
+
+### D-156 · Hero preview and responsive storefront
+
+Render the tee as a lightweight SVG contour mesh while the interactive model loads. The first completed WebGL frame triggers the reveal. Keep the existing poster, error handler and 20-second timeout. A fixed delay would slow cached visits, and the model download alone cannot measure shader preparation. Reduced motion keeps the mesh still.
+
+On phones and portrait tablets, center the copy above the preview. Use the available width beside the copy in landscape. Keep vertical gestures available for page scrolling over the hero. Below 1024 px, keep the bag and account accessible in the header and use the existing navigation menu. Give Shop category and sort matching dropdowns and move filters into a sheet or dialog. Portrait tablets use two product columns and open Studio tools below the stage so choosing a tool does not squeeze the product sideways.
+
+The layout follows [web.dev’s content-based breakpoints](https://web.dev/articles/responsive-web-design-basics) and [W3C’s reflow guidance](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html). Shrinking the desktop layout left the portrait hero mostly empty and crowded the product controls.

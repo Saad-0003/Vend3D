@@ -8,9 +8,10 @@ import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { ShirtLoader } from "@/components/home/shirt-loader";
 import { EASE } from "@/components/home/motion";
+import styles from "./hero.module.css";
 
 // three.js lives in its own chunk (AGENTS §6.5): loaded client-side only, over
-// the poster PNG, which stays server-rendered so the LCP image never waits.
+// the poster, which stays server-rendered so the LCP image never waits.
 const HeroModel = dynamic(() => import("@/components/home/hero-model").then((m) => m.HeroModel), {
   ssr: false,
 });
@@ -39,24 +40,24 @@ export function Hero() {
   }, [modelReady, modelFailed]);
 
   return (
-    <section className="relative flex min-h-[calc(100dvh-var(--site-header-height))] flex-col justify-center pt-6 sm:pt-9 [@media(max-height:620px)]:pt-3">
-      <div className="mx-auto grid w-full max-w-[1280px] items-center gap-3 px-4 pb-6 sm:gap-6 sm:px-6 md:grid-cols-2 md:px-10 lg:gap-12 lg:pb-10">
-        <div className="flex flex-col items-start gap-3 sm:gap-5 lg:gap-6">
+    <section className={styles.hero}>
+      <div className={styles.layout}>
+        <div className={styles.copy}>
           <motion.h1
             initial={{ opacity: 0.85, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: reduced ? 0 : 0.45, ease: EASE }}
-            className="lux-display text-[clamp(2.625rem,12vw,3.5rem)] leading-[0.98] text-[var(--ivory)] md:text-[clamp(3rem,6.6vw,5.75rem)]"
+            className="lux-display leading-[0.98] text-[var(--ivory)]"
           >
             {headlineLines[0]} <span className="block text-[var(--lime)]">{headlineLines[1]}</span>
           </motion.h1>
-          <p className="max-w-[36ch] text-sm leading-relaxed text-[var(--muted)] sm:text-base lg:text-lg">
+          <p className="max-w-[36ch] text-[15px] leading-relaxed max-lg:text-balance text-[var(--muted)] sm:text-base lg:text-lg">
             Pick a color, add your artwork and preview your heavyweight tee in 3D.
           </p>
-          <div className="flex flex-wrap items-center gap-3 text-sm lg:text-base">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-sm lg:gap-3 lg:text-base">
             <Link
               href={`/products/heavyweight-boxy-tee?color=${selected.key}`}
-              className="group bg-signal text-on-signal inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-medium transition-colors hover:bg-white sm:px-6"
+              className="group bg-signal text-on-signal inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-medium transition-colors hover:bg-white min-[375px]:px-5 sm:px-6"
             >
               Start designing
               <ArrowRight
@@ -74,7 +75,7 @@ export function Hero() {
             </Link>
           </div>
         </div>
-        <div className="flex justify-center">
+        <div className={styles.preview}>
           <div
             role="button"
             tabIndex={0}
@@ -97,19 +98,18 @@ export function Hero() {
                 if (!event.repeat) cycleColor();
               }
             }}
-            className="focus-visible:outline-signal relative aspect-square w-full max-w-[min(88vw,41svh)] cursor-pointer rounded-2xl focus-visible:outline-2 md:max-w-[min(550px,62svh)] [@media(max-height:620px)_and_(max-width:767px)]:max-w-[34svh]"
+            className="focus-visible:outline-signal absolute inset-0 cursor-pointer select-none rounded-2xl focus-visible:outline-2"
           >
             <Image
               src={`/images/shirt-${modelReady && !modelFailed ? "signal" : selected.key}.webp?v=2`}
               alt="Heavyweight boxy tee rendered in the 3D studio"
               fill
               priority
-              sizes="(max-width: 767px) 88vw, (max-width: 1200px) 46vw, 550px"
-              className={`object-contain drop-shadow-[0_40px_50px_rgba(0,0,0,0.5)] transition-opacity duration-300 ${
+              sizes="(max-width: 560px) 92vw, (orientation: portrait) 70vw, (max-width: 1200px) 46vw, 550px"
+              className={`object-contain drop-shadow-[0_40px_50px_rgba(0,0,0,0.5)] motion-safe:transition-opacity motion-safe:duration-300 ${
                 modelReady && !modelFailed ? "opacity-0" : "opacity-100"
               }`}
             />
-            <ShirtLoader visible={!modelReady && !modelFailed} />
             {!modelFailed && (
               <HeroModel
                 onLoaded={() => setModelReady(true)}
@@ -118,6 +118,7 @@ export function Hero() {
               />
             )}
           </div>
+          <ShirtLoader visible={!modelReady && !modelFailed} />
           <span className="sr-only" role="status">
             {selected.name} selected
           </span>

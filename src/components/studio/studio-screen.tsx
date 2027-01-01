@@ -361,7 +361,7 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
         />
 
       </Workspace>
-      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 py-6 lg:px-12">
+      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 py-6 sm:px-6 md:px-10 lg:px-12">
       <StudioPurchase
         editing={!!editingId}
         name={product.name}
@@ -389,12 +389,12 @@ function StudioProduct({ product, catalog }: { product: ProductConfig; catalog: 
           <h2 id="also-like" className="lux-eyebrow text-[var(--lime)]">
             You may also like
           </h2>
-          <ul className="flex snap-x gap-4 overflow-x-auto pb-2 [scrollbar-width:none]">
+          <ul className="flex snap-x gap-4 overflow-x-auto pb-2 [scrollbar-width:none] md:max-lg:grid md:max-lg:grid-cols-3 md:max-lg:gap-6">
             {suggestions.map((p, i) => (
               <ProductCard
                 key={p.id}
                 index={i}
-                className="w-[200px] shrink-0 snap-start sm:w-[220px] lg:w-[232px]"
+                className="w-[200px] shrink-0 snap-start sm:w-[220px] md:max-lg:w-auto lg:w-[232px]"
                 product={{
                   id: p.id,
                   name: p.name,

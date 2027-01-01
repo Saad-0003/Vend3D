@@ -97,18 +97,18 @@ export function ProductCard({
             src={productPreviewSrc(media)}
             alt={media === product.image ? product.name : `${product.name} in ${swatch?.name}`}
             fill
-            sizes="(max-width: 719px) 50vw, (max-width: 1280px) 25vw, 285px"
+            sizes="(max-width: 719px) 50vw, (max-width: 1023px) and (orientation: portrait) 50vw, (max-width: 1280px) 25vw, 285px"
             className="object-cover transition-transform duration-300 ease-out motion-safe:group-hover/card:scale-[1.035]"
           />
           <span className={cn(
             "group-hover/card:bg-signal group-hover/card:text-on-signal absolute right-2 bottom-2 inline-flex items-center gap-1.5 rounded-full bg-black/80 p-2 text-xs text-white transition-colors lg:px-3",
-            textOnlyAction && "px-3",
+            textOnlyAction && "max-lg:hidden",
           )}>
             <span className={textOnlyAction ? undefined : "hidden lg:inline"}>Customize</span>
             {!textOnlyAction && <ArrowUpRight className="size-4" aria-hidden />}
           </span>
         </div>
-        <span className="text-[13px] leading-snug font-medium tracking-tight [overflow-wrap:anywhere] min-[400px]:text-sm lg:text-base">
+        <span className="text-[13px] leading-snug font-medium tracking-tight [overflow-wrap:anywhere] min-[400px]:text-sm md:text-base">
           {product.name}
         </span>
       </Link>
@@ -127,7 +127,7 @@ export function ProductCard({
                 onPointerLeave={() => setActive(null)}
                 onFocus={() => setActive(i)}
                 onBlur={() => setActive(null)}
-                className="grid size-7 place-items-center rounded-full min-[360px]:size-8 lg:size-9"
+                className="grid h-9 w-7 place-items-center rounded-full min-[360px]:w-8 sm:size-11 lg:size-9"
               >
                 <span
                   className={cn(

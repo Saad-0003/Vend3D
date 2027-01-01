@@ -9,11 +9,11 @@ const benefits = [
 export function Benefits() {
   return (
     <Section className="py-8 sm:py-12 lg:py-16">
-      <ul className="grid gap-8 border-y border-white/15 py-10 md:grid-cols-3">
+      <ul className="grid gap-6 border-y border-white/15 py-8 md:grid-cols-3 lg:gap-8 lg:py-10">
         {benefits.map(([title, body]) => (
           <li key={title}>
             <h2 className="lux-display text-3xl text-[var(--ivory)]">{title}</h2>
-            <p className="mt-3 max-w-[34ch] leading-relaxed text-[var(--muted)]">{body}</p>
+            <p className="mt-2 max-w-[44ch] text-[15px] leading-relaxed md:mt-3 md:max-w-[34ch] lg:text-base text-[var(--muted)]">{body}</p>
           </li>
         ))}
       </ul>

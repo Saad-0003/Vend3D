@@ -39,16 +39,17 @@ export function CollectionGrid() {
     // `scroll-mt` clears the sticky navbar (h-14) + 24px so an in-page jump to
     // #shop never hides the section header behind it.
     <Section id="shop" className="scroll-mt-[80px] py-10 sm:py-14 lg:py-20">
-      <header className="flex flex-wrap items-center justify-between gap-2 md:flex-row md:items-end md:justify-between">
+      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 md:items-end">
         <div className="flex flex-col gap-3">
-          <h2 className="lux-h2 lux-display text-[var(--ivory)]">Choose your product.</h2>
+          <h2 className="lux-h2 lux-display text-[var(--ivory)] max-[360px]:text-[1.7rem]!">Choose your product.</h2>
         </div>
         <Link
           href="/shop"
+          aria-label="Shop all products"
           className="group inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-medium text-[var(--lime)] md:self-auto"
         >
           <span className="relative">
-            Shop all products
+            Shop all<span className="hidden sm:inline"> products</span>
             <span className="absolute -bottom-0.5 left-0 h-px w-0 bg-[var(--lime)] transition-all duration-500 group-hover:w-full" />
           </span>
           <ArrowRight
@@ -59,12 +60,12 @@ export function CollectionGrid() {
       </header>
 
       <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="mt-3 w-full">
-        <TabsList aria-label="Product category" className="min-h-11 max-w-full flex-wrap gap-0 rounded-none bg-transparent p-0 group-data-horizontal/tabs:h-auto">
+        <TabsList aria-label="Product category" className="min-h-11 w-full max-w-full flex-wrap gap-0 sm:w-fit rounded-none bg-transparent p-0 group-data-horizontal/tabs:h-auto">
           {tabs.map((t) => (
             <TabsTrigger
               key={t}
               value={t}
-              className="relative min-h-11 rounded-xl px-1.5 sm:px-4 text-xs sm:text-[13px] after:hidden text-[var(--muted)] data-active:bg-transparent data-active:shadow-none"
+              className="relative min-h-11 min-w-11 flex-auto rounded-xl px-1.5 sm:px-4 text-xs min-[360px]:text-[13px] after:hidden text-[var(--muted)] data-active:bg-transparent data-active:shadow-none"
             >
               {tab === t && (
                 <motion.span

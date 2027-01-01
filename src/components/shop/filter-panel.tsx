@@ -39,11 +39,11 @@ export function FilterPanel({
   const priceTouched = min !== priceBounds.min || max !== priceBounds.max;
 
   return (
-    <div className="flex flex-col gap-7">
+    <div className="flex flex-col gap-5 lg:gap-7">
       {/* Colourways — multi-select swatch dots with the 2px lime active ring. */}
       <fieldset className="min-w-0 border-0 p-0">
         <legend className="lux-eyebrow mb-3 text-[var(--muted)]">Color</legend>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-1 lg:gap-3">
           {allColorways.map((c: Colorway) => {
             const on = colors.includes(c.name);
             return (
@@ -53,14 +53,18 @@ export function FilterPanel({
                 aria-pressed={on}
                 aria-label={`Filter by ${c.name}`}
                 onClick={() => onChange({ colors: toggle(colors, c.name) })}
-                className={cn(
-                  "size-8 rounded-full ring-1 transition-shadow duration-300",
-                  on
-                    ? "ring-2 ring-[var(--lime)] ring-offset-2 ring-offset-[var(--surface-1)]"
-                    : "ring-[var(--hairline-strong)] hover:ring-[var(--muted)]",
-                )}
-                style={{ backgroundColor: c.hex }}
-              />
+                className="grid size-11 place-items-center rounded-full lg:size-8"
+              >
+                <span
+                  className={cn(
+                    "size-8 rounded-full ring-1 transition-shadow duration-300",
+                    on
+                      ? "ring-2 ring-[var(--lime)] ring-offset-2 ring-offset-[var(--surface-1)]"
+                      : "ring-[var(--hairline-strong)] hover:ring-[var(--muted)]",
+                  )}
+                  style={{ backgroundColor: c.hex }}
+                />
+              </button>
             );
           })}
         </div>
@@ -106,7 +110,7 @@ export function FilterPanel({
                 aria-pressed={on}
                 onClick={() => onChange({ materials: toggle(materials, m) })}
                 className={cn(
-                  "min-h-10 rounded-lg px-3 text-[13px] transition-colors duration-300",
+                  "min-h-11 rounded-lg px-3 text-[13px] transition-colors duration-300",
                   on
                     ? "bg-[var(--surface-2)] text-[var(--ivory)] ring-1 ring-[var(--lime)]"
                     : "text-[var(--muted)] ring-1 ring-[var(--hairline)] hover:text-[var(--ivory)] hover:ring-[var(--hairline-strong)]",

@@ -96,9 +96,24 @@ for (const [width, height] of [
     await expect(search).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(searchButton).toBeFocused();
-    if (width < 768) {
-      await page.getByRole("button", { name: "Open navigation" }).click();
+    if (width < 1024) {
+      const navigation = page.getByRole("button", { name: "Open navigation" });
+      await navigation.press("Enter");
       await expect(page.getByRole("menuitem", { name: "Studio" })).toBeInViewport();
+      await page.keyboard.press("Escape");
+      await expect(navigation).toBeFocused();
+      const category = page.getByRole("combobox", { name: "Product category" });
+      await category.click();
+      await page.getByRole("option", { name: "Drinkware" }).click();
+      await expect(page).toHaveURL(/category=Drinkware/);
+      await expect(items).toHaveCount(2);
+      await expect(category).toBeFocused();
+      await category.press("Enter");
+      await expect(page.getByRole("option", { name: "Apparel" })).toBeInViewport();
+      await page.keyboard.press("Escape");
+      await expect(category).toBeFocused();
+    } else {
+      await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
     }
   });
 }

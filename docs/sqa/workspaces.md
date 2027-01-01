@@ -211,3 +211,13 @@ The favicon uses a transparent cutout of the cube. The site header and footer re
 ## Phase 47
 
 All 26 pre-rendered HTML pages used the exact title `Vend3D`. The local home, Shop, Studio, tee and cart routes also returned that title. Chromium and WebKit passed the title and transparent icon checks. Lint, typecheck, 565 unit tests and the production build passed.
+
+## Phase 48
+
+The hero reserves the same footprint while loading, displaying the live tee and showing the static fallback. On Chromium, holding the GLB request kept the wireframe visible. Switching to reduced motion stopped the scan. Releasing the request showed the canvas without moving the preview. A touch swipe starting on the tee scrolled the page. With WebGL disabled, keyboard color changes and the Studio link still worked.
+
+Checked portrait and landscape layouts, the hamburger menu, Shop, the Studio picker and editor, the sign-in form and the filter sheet in local browsers. The resize test exercises ten viewports from 320 × 568 to 1920 × 1200. It has a 150-second budget for software rendering. The Studio suite also checks rotation, the ordering controls and the no-WebGL fallback.
+
+WebKit sometimes left focus on the document after a Shop selection updated the URL. The category and sort dropdowns restore focus to the initiating button when the document has lost focus. The test checks the updated URL, product count, trigger focus and keyboard dismissal.
+
+Lint, typecheck, 565 unit tests and the production build passed. The guest, hero, public layout and Studio suites passed across runs after the focused reruns. The held-download WebGL test runs only in Chromium. All 24 catalog checks passed in three consecutive runs per browser at 320, 390, 768 and 1366 px. These checks use browser emulation. No physical devices or live orders were used.
