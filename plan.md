@@ -24,6 +24,7 @@ Track the approved [Phase 18–34 workspace and reliability plan](docs/sqa/works
 - [x] Phase 46 — Make the tab icon transparent around the cube. See [verification](docs/sqa/workspaces.md#phase-46).
 - [x] Phase 47 — Use only Vend3D as the browser tab title. See [verification](docs/sqa/workspaces.md#phase-47).
 - [x] Phase 48 — Show a wireframe tee until the first 3D frame and adapt the storefront and Studio for phones and tablets. See [verification](docs/sqa/workspaces.md#phase-48).
+- [x] Phase 49 — Match Shop’s Customize label to the homepage and wire the Impeccable design hook for Codex. See [verification](docs/sqa/workspaces.md#phase-49).
 - [ ] Verify authenticated and cross-device workflows on an isolated backend, then complete physical device and assistive technology checks before release sign-off.
 
 Track follow-up UI phases 06–17 in [the verification log](docs/sqa/excellence.md).

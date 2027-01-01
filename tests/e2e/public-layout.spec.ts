@@ -67,6 +67,14 @@ for (const [width, height] of [
     await expect(page).toHaveURL(/\/shop\?sort=price-desc$/);
     const items = grid.locator(":scope > li");
     await expect(items).toHaveCount(4);
+    const photos = items.locator(".product-photo");
+    await expect(photos.locator("svg")).toHaveCount(0);
+    const labels = photos.getByText("Customize", { exact: true });
+    await expect(labels).toHaveCount(4);
+    for (const label of await labels.all()) {
+      if (width >= 1024) await expect(label).toBeVisible();
+      else await expect(label).toBeHidden();
+    }
     const first = await items.first().boundingBox();
     const second = await items.nth(1).boundingBox();
     expect(second!.x).toBeGreaterThanOrEqual(first!.x + first!.width);

@@ -20,6 +20,12 @@
 # throwaway verification scripts + screenshots
 .tmp-*
 
+# Impeccable uses the locally installed skill and keeps consent per developer.
+/.agents/skills/impeccable
+/.impeccable/config.local.json
+/.impeccable/hook.cache.json
+/.impeccable/hook.pending.json
+
 # optimized 3D output (generated from models-src by npm run optimize:models)
 /public/models/optimized
 

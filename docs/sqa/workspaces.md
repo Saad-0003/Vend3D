@@ -221,3 +221,11 @@ Checked portrait and landscape layouts, the hamburger menu, Shop, the Studio pic
 WebKit sometimes left focus on the document after a Shop selection updated the URL. The category and sort dropdowns restore focus to the initiating button when the document has lost focus. The test checks the updated URL, product count, trigger focus and keyboard dismissal.
 
 Lint, typecheck, 565 unit tests and the production build passed. The guest, hero, public layout and Studio suites passed across runs after the focused reruns. The held-download WebGL test runs only in Chromium. All 24 catalog checks passed in three consecutive runs per browser at 320, 390, 768 and 1366 px. These checks use browser emulation. No physical devices or live orders were used.
+
+## Phase 49
+
+Shop uses the same text-only Customize action as the homepage. Both show the label at 1024 px and above and leave the photo unobstructed below that width. The product and color links are unchanged.
+
+The Codex hook uses the Impeccable skill at `.agents/skills/impeccable`. This checkout links that path to the existing local installation. The link, local consent and hook cache stay out of Git. Impeccable Doctor returned no findings, and the Windows hook ran against the Shop edit. Codex may require a settings reload and one-time approval in `/hooks`.
+
+Lint, typecheck, 565 unit tests and the production build passed. Chromium and WebKit passed all eight catalog checks at 320, 390, 768 and 1366 px, including label visibility and the absence of arrows on all four product photos.

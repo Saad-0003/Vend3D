@@ -369,6 +369,7 @@ export function ShopScreen() {
                 <ProductCard
                   key={product.id}
                   index={i}
+                  textOnlyAction
                   product={{
                     id: product.id,
                     name: product.name,
